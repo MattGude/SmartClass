@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student - SmartClass</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .navbar-brand {
+            margin-left: 10px;
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .join-class-btn {
+            font-size: 18px;
+            padding: 10px 20px;
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .join-class-btn:hover {
+            background-color: #0056b3;
+        }
+        .class-list {
+            margin-top: 20px;
+        }
+        .class-card {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        .class-card:hover {
+            border-color: #0d6efd;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .class-card h5 {
+            margin-bottom: 10px;
+        }
+        .navbar-nav {
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="index.html">SmartClass</a>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+                <span class="navbar-text" style="padding-right: 15px;">Student</span>
+            </li>
+        </ul>
+    </nav>
+    
+
+    <!-- Student Dashboard -->
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Dashboard</h2>
+            <button class="join-class-btn" data-bs-toggle="modal" data-bs-target="#joinClassModal">Join a Class</button>
+        </div>
+
+        <!-- Class List (empty for now) -->
+        <div class="class-list">
+            <!-- Dynamically added classes will appear here -->
+        </div>
+    </div>
+
+    <!-- Join Class Modal -->
+    <div class="modal fade" id="joinClassModal" tabindex="-1" role="dialog" aria-labelledby="joinClassModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="joinClassModalLabel">Join a Class</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="joinClassForm" onsubmit="joinClass(event)">
+                        <div class="form-group">
+                            <label for="classCode" class="form-label">Class Code</label>
+                            <input type="text" class="form-control" id="classCode" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" form="joinClassForm" class="btn btn-primary">Join Class</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and Popper.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        function joinClass(event) {
+            event.preventDefault();
+
+            // Get form data
+            const form = document.getElementById('joinClassForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            // TODO API call to join class
+            console.log("Joining Class with code:", data.classCode);
+
+            // Close the modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('joinClassModal'));
+            modal.hide();
+
+            // Show success message
+            alert("Successfully joined the class!");
+
+            // Add class to html automatically
+            const classListContainer = document.querySelector('.class-list');
+            const newClassCard = document.createElement('div');
+            newClassCard.classList.add('class-card');
+            newClassCard.innerHTML = `
+                <h5>Class Code: ${data.classCode}</h5>
+                <button class="btn btn-info">View Class</button>
+            `;
+            classListContainer.appendChild(newClassCard);
+        }
+    </script>
+</body>
+</html>

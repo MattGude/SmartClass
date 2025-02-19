@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - SmartClass</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .navbar-brand {
+            margin-left: 10px;
+        }
+        .role-selection {
+            max-width: 800px;
+            margin: 50px auto;
+        }
+        .role-card {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .role-card:hover {
+            border-color: #0d6efd;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .role-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #0d6efd;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .password-field {
+            position: relative;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="index.html">SmartClass</a>
+    </nav>
+
+    <!-- Role Selection -->
+    <div class="container role-selection">
+        <h2 class="text-center mb-4">Create Your Account</h2>
+        <p class="text-center text-muted mb-5">Choose your role to get started</p>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="role-card text-center" data-bs-toggle="modal" data-bs-target="#teacherModal">
+                    <div class="role-icon">👩‍🏫</div>
+                    <h3>I'm a Teacher</h3>
+                    <p class="text-muted">Create and manage classes, assignments, and track student progress</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="role-card text-center" data-bs-toggle="modal" data-bs-target="#studentModal">
+                    <div class="role-icon">👨‍🎓</div>
+                    <h3>I'm a Student</h3>
+                    <p class="text-muted">Join classes, submit assignments, and collaborate with classmates</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Registration  -->
+    <div class="modal fade" id="teacherModal" tabindex="-1" role="dialog" aria-labelledby="teacherModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="teacherModalLabel">Teacher Registration</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="teacherForm" onsubmit="handleRegistration(event, 'teacher')">
+                        <div class="form-group">
+                            <label for="teacherName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="teacherName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="teacherEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherPassword" class="form-label">Password</label>
+                            <div class="password-field">
+                                <input type="password" class="form-control" id="teacherPassword" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('teacherPassword', this)" aria-label="Toggle password visibility">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherSubject" class="form-label">Subject Area</label>
+                            <input type="text" class="form-control" id="teacherSubject" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherSchool" class="form-label">School Name</label>
+                            <input type="text" class="form-control" id="teacherSchool" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" form="teacherForm" class="btn btn-primary">Create Teacher Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Registration Modal -->
+    <div class="modal fade" id="studentModal" tabindex="-1" role="dialog" aria-labelledby="studentModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="studentModalLabel">Student Registration</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="studentForm" onsubmit="handleRegistration(event, 'student')">
+                        <div class="form-group">
+                            <label for="studentName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="studentName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="studentEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentPassword" class="form-label">Password</label>
+                            <div class="password-field">
+                                <input type="password" class="form-control" id="studentPassword" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('studentPassword', this)" aria-label="Toggle password visibility">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentSchool" class="form-label">School Name</label>
+                            <input type="text" class="form-control" id="studentSchool" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" form="studentForm" class="btn btn-primary">Create Student Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and Popper.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        function handleRegistration(event, role) {
+            event.preventDefault();
+            
+            // Get form data
+            const form = document.getElementById(`${role}Form`);
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Here you would typically make an API call to your backend
+            console.log(`${role} registration:`, data);
+            
+            // Close the modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById(`${role}Modal`));
+            modal.hide();
+            
+            // Show success message
+            alert(`${role.charAt(0).toUpperCase() + role.slice(1)} account created successfully!`);
+            
+            // Redirect to login page or dashboard
+            // window.location.href = 'index.html';
+        }
+
+        // Add focus management for both modals
+        ['teacher', 'student'].forEach(role => {
+            const modal = document.getElementById(`${role}Modal`);
+            modal.addEventListener('shown.bs.modal', function () {
+                document.getElementById(`${role}Name`).focus();
+            });
+
+            // Trap focus within modal
+            modal.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    const focusableElements = modal.querySelectorAll(
+                        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                    );
+                    const firstFocusableElement = focusableElements[0];
+                    const lastFocusableElement = focusableElements[focusableElements.length - 1];
+
+                    if (e.shiftKey) {
+                        if (document.activeElement === firstFocusableElement) {
+                            lastFocusableElement.focus();
+                            e.preventDefault();
+                        }
+                    } else {
+                        if (document.activeElement === lastFocusableElement) {
+                            firstFocusableElement.focus();
+                            e.preventDefault();
+                        }
+                    }
+                }
+            });
+        });
+
+        function togglePassword(inputId, button) {
+            const passwordInput = document.getElementById(inputId);
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                button.textContent = '👁️‍🗨️';
+                button.setAttribute('aria-label', 'Hide password');
+            } else {
+                passwordInput.type = 'password';
+                button.textContent = '👁️';
+                button.setAttribute('aria-label', 'Show password');
+            }
+        }
+    </script>
+</body>
+</html>

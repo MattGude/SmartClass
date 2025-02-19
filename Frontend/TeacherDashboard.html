@@ -120,14 +120,14 @@
             // TODO API call to create class
             console.log("New Class Data:", data);
 
-            // Close the modal
+            // Close the model
             const modal = bootstrap.Modal.getInstance(document.getElementById('createClassModal'));
             modal.hide();
 
             // Show success message
             alert("Class created successfully!");
             
-            // Add class to the page automatically
+            // Add class to the page
             const classListContainer = document.querySelector('.class-list');
             const newClassCard = document.createElement('div');
             newClassCard.classList.add('class-card');

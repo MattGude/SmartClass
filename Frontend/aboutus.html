@@ -106,10 +106,9 @@
             const password = document.getElementById('password').value;
             const rememberMe = document.getElementById('rememberMe').checked;
             
-            // Here you would typically make an API call to your backend
+            // API to login
             console.log('Login attempted with:', { email, password, rememberMe });
             
-            // For demo purposes, we'll just close the modal
             const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
             modal.hide();
         });

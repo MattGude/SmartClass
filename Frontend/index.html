@@ -6,6 +6,7 @@
     <title>Home Page</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        /* navbar */
         .navbar-brand {
             margin-left: 10px;
         }
@@ -23,6 +24,66 @@
         }
         .form-group {
             margin-bottom: 15px;
+        }
+        
+        /* Below navbar */
+        body {
+            height: 100vh;
+            margin: 0;
+            background:linear-gradient(to right, #f5f5f5, #ffffff);
+        }
+        .block {
+            display: flex;
+            grid-template-columns: repeat(2,1fr);
+            gap: 5px;
+            max-width:100%;
+            height:auto;
+        }
+        .column-text {
+            flex:1.25;
+            padding:5px;
+        }
+        .column-image{
+            flex:1;
+            padding:2px;
+        }
+        img {
+            max-width:100%;
+            height:auto;
+        }
+        h1 {
+            font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            font-size:48px;
+            color: white;
+            text-align: center;
+            margin-top: 36px;
+            text-shadow: black;
+        }
+        .video-container{
+            height:300px;
+            width:auto;
+            
+        }
+
+        /* Used on the image at the top of the page */
+        .top-image-container {
+            width: 100%;
+            height: 400px;
+            background-image: url('https://images.pexels.com/photos/207684/pexels-photo-207684.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');
+            background-size: cover;
+            background-position: bottom;    /* part of the image shown */
+            position: relative;
+            overflow: hidden;
+        }
+        /* Fade effect on image */
+        .top-image-container::after {
+            content: '';
+            position: absolute;
+            bottom:0;
+            left:0;
+            width:100%;
+            height:30%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgb(243, 243, 243) 100%);
         }
     </style>
 </head>
@@ -136,5 +197,53 @@
             }
         });
     </script>
+
+    <!-- Below the Navbar -->
+    <div class="top-image-container">
+        <h1>Welcome to SmartClass</h1>
+    </div>
+
+    <!-- Intro video -->
+     <div class="video-container">
+        <h2 style="text-align:center">What is SmartClass?</h2>
+     </div>
+    
+    <!-- Professor Highlights -->
+    <div class="block">
+        <div class="column-text">
+            <h3>Professors:</h3>
+            <ul>
+                <li>Schedule Classes</li>
+                <li>Upload Notes</li>
+                <li>Track Student Engagement</li>
+                <li>Create Quizzes with Time Limits</li>
+            </ul>
+            <p>Teachers are always in need of better ways to reach students directly. With large class sizes, getting individual time with a student is tough. SmartClass can help!</p>
+
+        </div>
+        <div class="column-image">
+            <img src="https://images.pexels.com/photos/1708912/pexels-photo-1708912.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Woman Giving Lecture" width="">
+        </div>
+    </div>
+
+    <!-- Student Highlights -->
+    <div class="block">
+        <div class="column-image">
+            <img src="https://images.pexels.com/photos/1708988/pexels-photo-1708988.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Woman Giving Lecture" width="">
+        </div>
+        <div class="column-text">
+            <h3>Students:</h3>
+            <ul>
+                <li>Participate in class</li>
+                <li>Ask for help immediately</li>
+                <li>View all previous class chats</li>
+                <li>Post questions with photos, videos, and documents</li>
+                <li>Anonymous question posting gives you confidence</li>
+            </ul>
+            <p>Students can get lost in the crowd inside large classrooms. Teachers may focus too much on their computers to notice you're raised hand. SmartClass gives you direct access to your teacher during lectures so that you can get the education you deserve.</p>
+
+        </div>
+        
+    </div>
 </body>
 </html>

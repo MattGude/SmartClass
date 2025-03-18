@@ -1,0 +1,50 @@
+/* Navbar */
+.navbar {
+    left: 0px;
+    top: 0px;
+    position: fixed;
+    z-index: 1000;
+    width: 100%;
+}
+.navbar-brand {
+    margin-left: 10px;
+}
+.navbar-nav {
+    display: flex;
+    gap: 10px;
+    flex-direction: row;
+}
+.auth-buttons {
+    margin-left: auto;
+    padding-right: 15px;
+}
+
+/* Hero Section */
+.top-image-container {
+    text-align: center;
+    padding: 50px 0;
+    background-color: #f8f9fa;
+}
+
+/* Video Container */
+.video-container {
+    text-align: center;
+    margin: 40px 0;
+}
+
+/* Blocks */
+.block {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 40px;
+}
+.column-text {
+    flex: 1;
+    padding: 20px;
+}
+.column-image img {
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+}

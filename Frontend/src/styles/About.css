@@ -1,0 +1,47 @@
+/* Navbar */
+.navbar-brand {
+    margin-left: 10px;
+  }
+  .navbar-nav {
+    display: flex;
+    gap: 10px;
+    flex-direction: row;
+  }
+  .auth-buttons {
+    margin-left: auto;
+    padding-right: 15px;
+  }
+  
+  /* About Us Section */
+  .about-container {
+    padding: 80px 20px;
+    text-align: center;
+  }
+  
+  .section-title {
+    margin-top: 30px;
+    font-weight: bold;
+  }
+  
+  .section-content {
+    margin-top: 15px;
+    text-align: left;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  /* Modal */
+  .modal-content {
+    padding: 20px;
+  }
+  
+  .form-group {
+    margin-bottom: 15px;
+  }
+  
+  @media (max-width: 992px) {
+    .about-container {
+      padding-top: 100px; /* ✅ Increase padding for mobile screens */
+    }
+}

@@ -1,17 +1,26 @@
 import React from "react";
-import Navbar from "../components/Navbar";
-import LoginModal from "../components/LoginModal";
-import "../styles/Home.css";
-import blackRectangle from "../assets/images/BlackRectangle.png";
+import Navbar from "../components/Navbar"; // ✅ Universal Navbar
+import LoginModal from "../components/LoginModal"; // ✅ Universal Login Modal
+import "../styles/Home.css"; // ✅ Ensure styles are applied
+import blackRectangle from "../assets/images/BlackRectangle.png"; // ✅ Import local image
+import backgroundImage from "../assets/images/background.jpg"; // ✅ Background image
 
 const Home = () => {
   return (
     <div>
-      <Navbar />
+      <Navbar /> {/* ✅ Universal Navbar */}
 
-      {/* Hero Section */}
-      <div className="top-image-container">
-        <h1>Welcome to SmartClass</h1>
+      {/* Hero Section with Background Image */}
+      <div
+        className="top-image-container"
+        style={{
+          backgroundImage: `url(${backgroundImage})`, // ✅ Background Image
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        <h1 className="hero-title">Welcome to SmartClass</h1>
       </div>
 
       {/* Intro Video */}
@@ -54,7 +63,7 @@ const Home = () => {
         </div>
       </div>
 
-      <LoginModal />
+      <LoginModal /> {/* ✅ Universal Login Modal */}
     </div>
   );
 };

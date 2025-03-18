@@ -1,35 +1,27 @@
 import React from "react";
-import Navbar from "../components/Navbar"; // ✅ Universal Navbar
-import LoginModal from "../components/LoginModal"; // ✅ Universal Login Modal
-import "../styles/Home.css"; // ✅ Ensure styles are applied
-import blackRectangle from "../assets/images/BlackRectangle.png"; // ✅ Import local image
-import backgroundImage from "../assets/images/background.jpg"; // ✅ Background image
+import { Link } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import LoginModal from "../components/LoginModal";
+import "../styles/Home.css";
+import blackRectangle from "../assets/images/BlackRectangle.png";
 
 const Home = () => {
   return (
     <div>
-      <Navbar /> {/* ✅ Universal Navbar */}
+      <Navbar />
 
       {/* Hero Section with Background Image */}
-      <div
-        className="top-image-container"
-        style={{
-          backgroundImage: `url(${backgroundImage})`, // ✅ Background Image
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
+      <div className="top-image-container">
         <h1 className="hero-title">Welcome to SmartClass</h1>
       </div>
 
-      {/* Intro Video */}
+      {/* Intro Video Section */}
       <div className="video-container">
         <h2 style={{ textAlign: "center" }}>What is SmartClass?</h2>
         <img src={blackRectangle} width="400px" alt="Intro Video Placeholder" />
       </div>
 
-      {/* Features Sections */}
+      {/* Professor Section */}
       <div className="block">
         <div className="column-text">
           <h3>Professors:</h3>
@@ -63,7 +55,42 @@ const Home = () => {
         </div>
       </div>
 
-      <LoginModal /> {/* ✅ Universal Login Modal */}
+      {/* Quizzes Section */}
+      <div className="block">
+        <div className="column-text">
+          <h3>Quizzes:</h3>
+          <ul>
+            <li>Quick and easy to make, like mac and cheese</li>
+            <li>Instant feedback</li>
+            <li>Modify on the fly</li>
+            <li>Powerful tool for learning</li>
+          </ul>
+          <p>Easy to create quizzes for quick in-class knowledge checks.</p>
+        </div>
+        <div className="column-image">
+          <img src="https://images.pexels.com/photos/207756/pexels-photo-207756.jpeg" alt="Quizzes" />
+        </div>
+      </div>
+
+      {/* In-Class Section */}
+      <div className="block">
+        <div className="column-image">
+          <img src="https://images.pexels.com/photos/8199166/pexels-photo-8199166.jpeg" alt="Classroom Interaction" />
+        </div>
+        <div className="column-text">
+          <h3>In Class:</h3>
+          <ul>
+            <li>Participate in class</li>
+            <li>Ask for help immediately</li>
+            <li>View all previous class chats</li>
+            <li>Post questions with photos, videos, and documents</li>
+            <li>Anonymous question posting gives you confidence</li>
+          </ul>
+          <p>Students can get lost in the crowd inside large classrooms. SmartClass helps bridge the gap.</p>
+        </div>
+      </div>
+
+      <LoginModal />
     </div>
   );
 };

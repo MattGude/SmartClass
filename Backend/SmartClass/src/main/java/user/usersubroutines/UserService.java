@@ -17,6 +17,9 @@ public class UserService {
     }
 
     public User registerUser(UserDataTransfer udt) {
+        if (udt.getPassword() == null || udt.getEmail() == null || udt.getUsername() == null) {
+            throw new RuntimeException("Invalid field");
+        }
         if(userRepository.findByEmail(udt.getEmail()).isPresent()) {
             throw new RuntimeException("Email in use");
         }
@@ -25,5 +28,15 @@ public class UserService {
         user.setEmail(udt.getEmail());
         user.setPassword(passwordEncoder.encode(udt.getPassword()));
         return userRepository.save(user);
+    }
+
+    public User authenticate(String email, String rawPass) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("No user found with this email"));
+
+        if (!passwordEncoder.matches(rawPass, user.getPassword())) {
+            throw new RuntimeException("Wrong password");
+        }
+        return user;
     }
 }

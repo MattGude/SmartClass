@@ -20,6 +20,6 @@ public class Course {
     private String courseName; // ex. Senior Design Project 1 .... etc.
     private String courseCode; // ex. CPRE-4910-S25
 
-    @OneToMany(mappedBy = "courseEntity", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "courseObject", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CoursesEnrolled> coursesEnrolled = new ArrayList<>();
 }

@@ -23,7 +23,7 @@ public class User {
     private String password;
 
 
-    @OneToMany(mappedBy = "courseObject", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CoursesEnrolled> roles;
 
 }

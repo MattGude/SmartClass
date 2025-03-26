@@ -22,6 +22,9 @@ public class CourseService {
     public void assignUserToClass(Long userId, Long courseId, Role role) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+        if (courseId == null) {
+            return;
+        }
         Course courseObject = courseRepository.findById(courseId)
                 .orElseThrow(() -> new RuntimeException("Course not found"));
 

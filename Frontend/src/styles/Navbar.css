@@ -1,0 +1,28 @@
+.navbar {
+  left: 0;
+  top: 0;
+  position: fixed;
+  z-index: 1000;
+  width: 100%;
+  padding: 10px 20px;
+}
+
+.navbar-brand {
+  margin-left: 10px;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.navbar-nav {
+  gap: 10px;
+}
+
+.auth-buttons {
+  margin-left: auto;
+  padding-right: 15px;
+}
+
+.nav-item .nav-link {
+  font-size: 1rem;
+  padding: 10px 15px;
+}

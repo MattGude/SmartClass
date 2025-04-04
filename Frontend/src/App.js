@@ -3,10 +3,11 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import About from "./pages/About";
-import FAQ from "./pages/FAQ";  // Make sure this is imported
+import FAQ from "./pages/FAQ";
 import StudentDashboard from "./pages/StudentDashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import CreateAccount from "./pages/CreateAccount";
+import ClassManagement from "./pages/ClassManagement";
 
 const App = () => {
   return (
@@ -20,6 +21,7 @@ const App = () => {
         <Route path="/student-dashboard" element={<StudentDashboard />} />
         <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
         <Route path="/create-account" element={<CreateAccount />} />
+        <Route path="/class-management" element={<ClassManagement />} />
       </Routes>
     </Router>
   );

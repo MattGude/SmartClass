@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
+import LoginModal from "../components/LoginModal";
 import "../styles/CreateAccount.css";
 
 const CreateAccount = () => {
@@ -24,62 +25,128 @@ const CreateAccount = () => {
       {/* Role Selection */}
       <div className="container role-selection">
         <h2 className="text-center mb-4">Create Your Account</h2>
-        <p className="text-center text-muted mb-5">Choose your role to get started</p>
+        <p className="text-center text-muted mb-5">
+          Choose your role to get started
+        </p>
 
         <div className="row">
           <div className="col-md-6">
-            <div className="role-card text-center" data-bs-toggle="modal" data-bs-target="#teacherModal">
+            <div
+              className="role-card text-center"
+              data-bs-toggle="modal"
+              data-bs-target="#teacherModal"
+            >
               <div className="role-icon">👩‍🏫</div>
               <h3>I'm a Teacher</h3>
-              <p className="text-muted">Create and manage classes, assignments, and track student progress</p>
+              <p className="text-muted">
+                Create and manage classes, assignments, and track student
+                progress
+              </p>
             </div>
           </div>
           <div className="col-md-6">
-            <div className="role-card text-center" data-bs-toggle="modal" data-bs-target="#studentModal">
+            <div
+              className="role-card text-center"
+              data-bs-toggle="modal"
+              data-bs-target="#studentModal"
+            >
               <div className="role-icon">👨‍🎓</div>
               <h3>I'm a Student</h3>
-              <p className="text-muted">Join classes, submit assignments, and collaborate with classmates</p>
+              <p className="text-muted">
+                Join classes, submit assignments, and collaborate with
+                classmates
+              </p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Teacher Registration Modal */}
-      <div className="modal fade" id="teacherModal" tabIndex="-1" aria-labelledby="teacherModalLabel">
+      <div
+        className="modal fade"
+        id="teacherModal"
+        tabIndex="-1"
+        aria-labelledby="teacherModalLabel"
+      >
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title">Register as a Teacher</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+              ></button>
             </div>
             <div className="modal-body">
               <form>
                 <div className="form-group">
                   <label>Full Name</label>
-                  <input type="text" className="form-control" required placeholder="Enter full name" />
+                  <input
+                    type="text"
+                    className="form-control"
+                    required
+                    placeholder="Enter full name"
+                  />
                 </div>
                 <div className="form-group">
                   <label>Email</label>
-                  <input type="email" className="form-control" required placeholder="Enter email" />
+                  <input
+                    type="email"
+                    className="form-control"
+                    required
+                    placeholder="Enter email"
+                  />
                 </div>
                 <div className="form-group password-field">
                   <label>Password</label>
-                  <input type="password" id="teacherPassword" className="form-control" required placeholder="Enter password" />
-                  <button type="button" className="password-toggle" onClick={() => togglePassword("teacherPassword")}>👁️</button>
+                  <input
+                    type="password"
+                    id="teacherPassword"
+                    className="form-control"
+                    required
+                    placeholder="Enter password"
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => togglePassword("teacherPassword")}
+                  >
+                    👁️
+                  </button>
                 </div>
                 <div className="form-group">
                   <label>Subject Area</label>
-                  <input type="text" className="form-control" required placeholder="Enter subject area" />
+                  <input
+                    type="text"
+                    className="form-control"
+                    required
+                    placeholder="Enter subject area"
+                  />
                 </div>
                 <div className="form-group">
                   <label>School Name</label>
-                  <input type="text" className="form-control" required placeholder="Enter school name" />
+                  <input
+                    type="text"
+                    className="form-control"
+                    required
+                    placeholder="Enter school name"
+                  />
                 </div>
                 <div className="form-check mb-3">
-                  <input type="checkbox" className="form-check-input" id="teacherTerms" required />
-                  <label className="form-check-label">I agree to the Terms and Conditions</label>
+                  <input
+                    type="checkbox"
+                    className="form-check-input"
+                    id="teacherTerms"
+                    required
+                  />
+                  <label className="form-check-label">
+                    I agree to the Terms and Conditions
+                  </label>
                 </div>
-                <button type="submit" className="btn btn-primary w-100">Create Teacher Account</button>
+                <button type="submit" className="btn btn-primary w-100">
+                  Create Teacher Account
+                </button>
               </form>
             </div>
           </div>
@@ -87,42 +154,88 @@ const CreateAccount = () => {
       </div>
 
       {/* Student Registration Modal */}
-      <div className="modal fade" id="studentModal" tabIndex="-1" aria-labelledby="studentModalLabel">
+      <div
+        className="modal fade"
+        id="studentModal"
+        tabIndex="-1"
+        aria-labelledby="studentModalLabel"
+      >
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title">Register as a Student</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+              ></button>
             </div>
             <div className="modal-body">
               <form>
                 <div className="form-group">
                   <label>Full Name</label>
-                  <input type="text" className="form-control" required placeholder="Enter full name" />
+                  <input
+                    type="text"
+                    className="form-control"
+                    required
+                    placeholder="Enter full name"
+                  />
                 </div>
                 <div className="form-group">
                   <label>Email</label>
-                  <input type="email" className="form-control" required placeholder="Enter email" />
+                  <input
+                    type="email"
+                    className="form-control"
+                    required
+                    placeholder="Enter email"
+                  />
                 </div>
                 <div className="form-group password-field">
                   <label>Password</label>
-                  <input type="password" id="studentPassword" className="form-control" required placeholder="Enter password" />
-                  <button type="button" className="password-toggle" onClick={() => togglePassword("studentPassword")}>👁️</button>
+                  <input
+                    type="password"
+                    id="studentPassword"
+                    className="form-control"
+                    required
+                    placeholder="Enter password"
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => togglePassword("studentPassword")}
+                  >
+                    👁️
+                  </button>
                 </div>
                 <div className="form-group">
                   <label>School Name</label>
-                  <input type="text" className="form-control" required placeholder="Enter school name" />
+                  <input
+                    type="text"
+                    className="form-control"
+                    required
+                    placeholder="Enter school name"
+                  />
                 </div>
                 <div className="form-check mb-3">
-                  <input type="checkbox" className="form-check-input" id="studentTerms" required />
-                  <label className="form-check-label">I agree to the Terms and Conditions</label>
+                  <input
+                    type="checkbox"
+                    className="form-check-input"
+                    id="studentTerms"
+                    required
+                  />
+                  <label className="form-check-label">
+                    I agree to the Terms and Conditions
+                  </label>
                 </div>
-                <button type="submit" className="btn btn-primary w-100">Create Student Account</button>
+                <button type="submit" className="btn btn-primary w-100">
+                  Create Student Account
+                </button>
               </form>
             </div>
           </div>
         </div>
       </div>
+      <LoginModal />
     </div>
   );
 };

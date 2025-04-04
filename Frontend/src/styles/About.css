@@ -42,6 +42,6 @@
   
   @media (max-width: 992px) {
     .about-container {
-      padding-top: 100px; /* ✅ Increase padding for mobile screens */
+      padding-top: 100px;
     }
 }

@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import "../styles/Home.css";
@@ -31,17 +30,26 @@ const Home = () => {
             <li>Track Student Engagement</li>
             <li>Create Quizzes with Time Limits</li>
           </ul>
-          <p>Teachers need better tools to reach students directly. SmartClass makes it easier.</p>
+          <p>
+            Teachers need better tools to reach students directly. SmartClass
+            makes it easier.
+          </p>
         </div>
         <div className="column-image">
-          <img src="https://images.pexels.com/photos/1708912/pexels-photo-1708912.jpeg" alt="Lecture" />
+          <img
+            src="https://images.pexels.com/photos/1708912/pexels-photo-1708912.jpeg"
+            alt="Lecture"
+          />
         </div>
       </div>
 
       {/* Student Section */}
       <div className="block">
         <div className="column-image">
-          <img src="https://images.pexels.com/photos/1708988/pexels-photo-1708988.jpeg" alt="Classroom" />
+          <img
+            src="https://images.pexels.com/photos/1708988/pexels-photo-1708988.jpeg"
+            alt="Classroom"
+          />
         </div>
         <div className="column-text">
           <h3>Students:</h3>
@@ -51,7 +59,9 @@ const Home = () => {
             <li>View previous class chats</li>
             <li>Post questions with photos and videos</li>
           </ul>
-          <p>SmartClass provides direct access to teachers in large classrooms.</p>
+          <p>
+            SmartClass provides direct access to teachers in large classrooms.
+          </p>
         </div>
       </div>
 
@@ -68,14 +78,20 @@ const Home = () => {
           <p>Easy to create quizzes for quick in-class knowledge checks.</p>
         </div>
         <div className="column-image">
-          <img src="https://images.pexels.com/photos/207756/pexels-photo-207756.jpeg" alt="Quizzes" />
+          <img
+            src="https://images.pexels.com/photos/207756/pexels-photo-207756.jpeg"
+            alt="Quizzes"
+          />
         </div>
       </div>
 
       {/* In-Class Section */}
       <div className="block">
         <div className="column-image">
-          <img src="https://images.pexels.com/photos/8199166/pexels-photo-8199166.jpeg" alt="Classroom Interaction" />
+          <img
+            src="https://images.pexels.com/photos/8199166/pexels-photo-8199166.jpeg"
+            alt="Classroom Interaction"
+          />
         </div>
         <div className="column-text">
           <h3>In Class:</h3>
@@ -86,7 +102,10 @@ const Home = () => {
             <li>Post questions with photos, videos, and documents</li>
             <li>Anonymous question posting gives you confidence</li>
           </ul>
-          <p>Students can get lost in the crowd inside large classrooms. SmartClass helps bridge the gap.</p>
+          <p>
+            Students can get lost in the crowd inside large classrooms.
+            SmartClass helps bridge the gap.
+          </p>
         </div>
       </div>
 

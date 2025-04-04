@@ -3,12 +3,21 @@ import { Link } from "react-router-dom";
 import "../styles/Dashboard.css";
 
 const TeacherDashboard = () => {
-  const [classDetails, setClassDetails] = useState({ name: "", subject: "", description: "" });
+  const [classDetails, setClassDetails] = useState({
+    name: "",
+    subject: "",
+    description: "",
+  });
   const [classes, setClasses] = useState([]);
 
   const createClass = (event) => {
     event.preventDefault();
-    if (!classDetails.name || !classDetails.subject || !classDetails.description) return;
+    if (
+      !classDetails.name ||
+      !classDetails.subject ||
+      !classDetails.description
+    )
+      return;
 
     setClasses([...classes, classDetails]);
     setClassDetails({ name: "", subject: "", description: "" });
@@ -19,7 +28,9 @@ const TeacherDashboard = () => {
     <div className="dashboard-container">
       {/* Navbar */}
       <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
-        <Link className="navbar-brand" to="/">SmartClass</Link>
+        <Link className="navbar-brand" to="/">
+          SmartClass
+        </Link>
         <ul className="navbar-nav ms-auto">
           <li className="nav-item">
             <span className="navbar-text me-3">Teacher</span>
@@ -31,7 +42,11 @@ const TeacherDashboard = () => {
       <div className="container">
         <div className="dashboard-header">
           <h2>Dashboard</h2>
-          <button className="create-class-btn" data-bs-toggle="modal" data-bs-target="#createClassModal">
+          <button
+            className="create-class-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#createClassModal"
+          >
             Create a Class
           </button>
         </div>
@@ -55,7 +70,11 @@ const TeacherDashboard = () => {
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title">Create a New Class</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+              ></button>
             </div>
             <div className="modal-body">
               <form onSubmit={createClass}>
@@ -65,7 +84,9 @@ const TeacherDashboard = () => {
                     type="text"
                     className="form-control"
                     value={classDetails.name}
-                    onChange={(e) => setClassDetails({ ...classDetails, name: e.target.value })}
+                    onChange={(e) =>
+                      setClassDetails({ ...classDetails, name: e.target.value })
+                    }
                     required
                   />
                 </div>
@@ -75,7 +96,12 @@ const TeacherDashboard = () => {
                     type="text"
                     className="form-control"
                     value={classDetails.subject}
-                    onChange={(e) => setClassDetails({ ...classDetails, subject: e.target.value })}
+                    onChange={(e) =>
+                      setClassDetails({
+                        ...classDetails,
+                        subject: e.target.value,
+                      })
+                    }
                     required
                   />
                 </div>
@@ -84,12 +110,19 @@ const TeacherDashboard = () => {
                   <textarea
                     className="form-control"
                     value={classDetails.description}
-                    onChange={(e) => setClassDetails({ ...classDetails, description: e.target.value })}
+                    onChange={(e) =>
+                      setClassDetails({
+                        ...classDetails,
+                        description: e.target.value,
+                      })
+                    }
                     rows="3"
                     required
                   ></textarea>
                 </div>
-                <button type="submit" className="btn btn-primary mt-3">Create Class</button>
+                <button type="submit" className="btn btn-primary mt-3">
+                  Create Class
+                </button>
               </form>
             </div>
           </div>

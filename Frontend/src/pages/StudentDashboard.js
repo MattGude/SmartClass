@@ -9,7 +9,7 @@ const StudentDashboard = () => {
   const joinClass = (event) => {
     event.preventDefault();
     if (classCode.trim() === "") return;
-    
+
     setClasses([...classes, classCode]);
     setClassCode("");
     alert("Successfully joined the class!");
@@ -19,7 +19,9 @@ const StudentDashboard = () => {
     <div className="dashboard-container">
       {/* Navbar */}
       <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
-        <Link className="navbar-brand" to="/">SmartClass</Link>
+        <Link className="navbar-brand" to="/">
+          SmartClass
+        </Link>
         <ul className="navbar-nav ms-auto">
           <li className="nav-item">
             <span className="navbar-text me-3">Student</span>
@@ -31,7 +33,11 @@ const StudentDashboard = () => {
       <div className="container">
         <div className="dashboard-header">
           <h2>Dashboard</h2>
-          <button className="join-class-btn" data-bs-toggle="modal" data-bs-target="#joinClassModal">
+          <button
+            className="join-class-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#joinClassModal"
+          >
             Join a Class
           </button>
         </div>
@@ -53,7 +59,11 @@ const StudentDashboard = () => {
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title">Join a Class</h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+              ></button>
             </div>
             <div className="modal-body">
               <form onSubmit={joinClass}>
@@ -67,7 +77,9 @@ const StudentDashboard = () => {
                     required
                   />
                 </div>
-                <button type="submit" className="btn btn-primary mt-3">Join Class</button>
+                <button type="submit" className="btn btn-primary mt-3">
+                  Join Class
+                </button>
               </form>
             </div>
           </div>

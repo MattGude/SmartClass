@@ -1,8 +1,8 @@
-/* Hero Section (Top Background) */
+/* Hero Section */
 .top-image-container {
   position: relative;
   width: 100%;
-  height: 400px; /* Adjust based on how much of the image you want visible */
+  height: 400px;
   background: url('../assets/images/background.jpg') center/cover no-repeat;
   display: flex;
   align-items: center;

@@ -82,7 +82,7 @@ const CreateAccount = () => {
         if (backdrop) {
           backdrop.remove(); // Removes the dimming backdrop
         }
-        
+
         const contentType = response.headers.get("content-type");
         if (contentType && contentType.includes("application/json")) {
           const result = await response.json();
@@ -93,8 +93,10 @@ const CreateAccount = () => {
         }
       
         if (role === "student") {
+          window.location.reload();
           navigate("/student-dashboard");
         } else if (role === "teacher") {
+          window.location.reload();
           navigate("/teacher-dashboard");
         }
       } else {

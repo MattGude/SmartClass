@@ -19,7 +19,7 @@ const LoginModal = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError(""); // Clear any previous errors
+    setError("");
 
     try {
       const response = await fetch('http://sddec25-10.ece.iastate.edu:8080/api/auth/login/student', {
@@ -45,9 +45,10 @@ const LoginModal = () => {
         console.log('Login successful:', data);
       
         // Save token and email to localStorage
-        if (data.token) {
-          localStorage.setItem("token", data.token);
-          localStorage.setItem("email", "email"); // Ensure the email is being saved here
+        if (data) {
+          localStorage.setItem("email", email);
+          console.log("Added " + email + " to localStorage");
+
               
 
           if (rememberMe) {
@@ -60,17 +61,18 @@ const LoginModal = () => {
         if (window.bootstrap && window.bootstrap.Modal) {
           const modal = bootstrap.Modal.getInstance(modalElement);
           if (modal) {
-            modal.hide(); // This will properly hide the modal
+            modal.hide();
           }
         }
 
         // Manually remove the backdrop to stop the dimming effect
         const backdrop = document.querySelector('.modal-backdrop');
         if (backdrop) {
-          backdrop.remove(); // Removes the dimming backdrop
+          backdrop.remove();
         }
 
         // Navigate to the student dashboard after successful login
+        window.location.reload();
         navigate("/student-dashboard");
       } else {
         setError(data.message || `Error ${response.status}: Login failed`);

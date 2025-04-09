@@ -47,7 +47,7 @@ const CreateAccount = () => {
     try {
       let response;
       if (role === "student") {
-        response = await fetch("http://localhost:8080/api/auth/createaccount/student", {
+        response = await fetch("http://sddec25-10.ece.iastate.edu:3000/api/auth/createaccount/student", {
           mode: "cors",
           method: "POST",
           headers: {
@@ -56,7 +56,7 @@ const CreateAccount = () => {
           body: JSON.stringify(data),
         });
       } else if (role === "teacher") {
-        response = await fetch("http://localhost:8080/api/auth/createaccount/professor", {
+        response = await fetch("http://sddec25-10.ece.iastate.edu:3000/api/auth/createaccount/professor", {
           mode: "cors",
           method: "POST",
           headers: {

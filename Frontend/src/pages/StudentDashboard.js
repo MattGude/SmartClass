@@ -1,10 +1,20 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "../styles/Dashboard.css";
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
   const [classes, setClasses] = useState([]);
+  const [username, setUsername] = useState(""); // State to hold the username
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("email");
+    console.log("Retrieved email from localStorage:", savedEmail); // Add this line to check
+    if (savedEmail) {
+      setUsername(savedEmail);
+    }
+  }, []);
+  
 
   const joinClass = (event) => {
     event.preventDefault();
@@ -24,7 +34,7 @@ const StudentDashboard = () => {
         </Link>
         <ul className="navbar-nav ms-auto">
           <li className="nav-item">
-            <span className="navbar-text me-3">Student</span>
+            <span className="navbar-text me-3">{username ? `${username}'s` : "Student"} Dashboard</span>
           </li>
         </ul>
       </nav>
@@ -32,7 +42,7 @@ const StudentDashboard = () => {
       {/* Student Dashboard */}
       <div className="container">
         <div className="dashboard-header">
-          <h2>Dashboard</h2>
+          <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
           <button
             className="join-class-btn"
             data-bs-toggle="modal"

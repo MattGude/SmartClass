@@ -72,8 +72,9 @@ const LoginModal = () => {
         }
 
         // Navigate to the student dashboard after successful login
-        window.location.reload();
-        navigate("/student-dashboard");
+        setTimeout(() => {
+          navigate("/student-dashboard");
+        }, 500); // Give the reload some time before navigating
       } else {
         setError(data.message || `Error ${response.status}: Login failed`);
       }

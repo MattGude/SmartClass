@@ -22,7 +22,7 @@ const LoginModal = () => {
     setError(""); // Clear any previous errors
 
     try {
-      const response = await fetch('http://sddec25-10.ece.iastate.edu:3000/api/auth/login/student', {
+      const response = await fetch('http://sddec25-10.ece.iastate.edu:8080/api/auth/login/student', {
         mode: 'cors',
         method: 'POST',
         headers: {

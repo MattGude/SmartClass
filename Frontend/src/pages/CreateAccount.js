@@ -49,7 +49,7 @@ const CreateAccount = () => {
     try {
       let response;
       if (accountType === "student") {
-        response = await fetch("http://http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/student", {
+        response = await fetch("http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/student", {
           mode: "cors",
           method: "POST",
           headers: {
@@ -58,7 +58,7 @@ const CreateAccount = () => {
           body: JSON.stringify(data),
         });
       } else if (accountType === "professor") {
-        response = await fetch("http://http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/professor", {
+        response = await fetch("http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/professor", {
           mode: "cors",
           method: "POST",
           headers: {

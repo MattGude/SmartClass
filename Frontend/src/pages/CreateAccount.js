@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom"; // useNavigate for redirection
 import "../styles/CreateAccount.css";
 
 const CreateAccount = () => {
-  const [role, setRole] = useState(""); // Track the user's role (student/teacher)
+  const [accountType, setRole] = useState(""); // Track the user's role (student/teacher)
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,22 +32,24 @@ const CreateAccount = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(""); // Reset any previous errors
-
     // Prepare data based on the role
     const data = {
       email,
       username: fullName.split(" ")[0], // Assuming username is the first name
       password,
+      accountType
+      
       // schoolName,
       // subjectArea,
     };
+    console.log
 
     console.log(JSON.stringify(data));
 
     try {
       let response;
-      if (role === "student") {
-        response = await fetch("http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/student", {
+      if (accountType === "student") {
+        response = await fetch("http://http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/student", {
           mode: "cors",
           method: "POST",
           headers: {
@@ -55,8 +57,8 @@ const CreateAccount = () => {
           },
           body: JSON.stringify(data),
         });
-      } else if (role === "teacher") {
-        response = await fetch("http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/professor", {
+      } else if (accountType === "professor") {
+        response = await fetch("http://http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/professor", {
           mode: "cors",
           method: "POST",
           headers: {
@@ -66,6 +68,7 @@ const CreateAccount = () => {
         });
       }
 
+      console.log(response);
       if (response.ok) {
 
         // Hide the modal using Bootstrap's API
@@ -92,10 +95,10 @@ const CreateAccount = () => {
           console.log(resultText); // optional
         }
       
-        if (role === "student") {
+        if (accountType === "student") {
           window.location.reload();
           navigate("/student-dashboard");
-        } else if (role === "teacher") {
+        } else if (accountType === "professor") {
           window.location.reload();
           navigate("/teacher-dashboard");
         }
@@ -132,7 +135,7 @@ const CreateAccount = () => {
               className="role-card text-center"
               data-bs-toggle="modal"
               data-bs-target="#teacherModal"
-              onClick={() => setRole("teacher")} // Set role to teacher
+              onClick={() => setRole("professor")} // Set role to teacher
             >
               <div className="role-icon">👩‍🏫</div>
               <h3>I'm a Teacher</h3>

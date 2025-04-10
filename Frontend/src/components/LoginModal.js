@@ -22,7 +22,7 @@ const LoginModal = () => {
     setError("");
 
     try {
-      const response = await fetch('http://sddec25-10.ece.iastate.edu:8080/api/auth/login/student', {
+      const response = await fetch('http://localhost:8080/api/auth/login/student', {
         mode: 'cors',
         method: 'POST',
         headers: {
@@ -48,7 +48,9 @@ const LoginModal = () => {
         if (data) {
           localStorage.setItem("email", email);
           console.log("Added " + email + " to localStorage");
-
+          // TODO ADD account type to local storage
+          // Switch nav bar, if student account only show student dashboard, 
+          // if professor account show professor dashboard, if none, show example dashboard
               
 
           if (rememberMe) {

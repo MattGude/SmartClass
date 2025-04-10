@@ -28,6 +28,7 @@ public class UserService {
         user.setUsername(udt.getUsername());
         user.setEmail(udt.getEmail());
         user.setPassword(passwordEncoder.encode(udt.getPassword()));
+        user.setAccountType(udt.getAccountType());
         return userRepository.save(user);
     }
 
@@ -44,4 +45,9 @@ public class UserService {
     public List<User> getAllUsers() {
     return userRepository.findAll();
 }
+
+    public User getUserById(Long id) {
+        return userRepository.findById(id).orElse(null);
+    
+    }
 }

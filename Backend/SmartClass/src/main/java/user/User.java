@@ -21,6 +21,7 @@ public class User {
     private String username;
     private String email;
     private String password;
+    private String accountType;
 
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)

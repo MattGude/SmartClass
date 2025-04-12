@@ -1,7 +1,7 @@
-package user;
+package application.user;
 
 
-import courses.CoursesEnrolled;
+import application.courses.CoursesEnrolled;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

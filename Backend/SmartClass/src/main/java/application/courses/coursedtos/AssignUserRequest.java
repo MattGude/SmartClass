@@ -1,15 +1,17 @@
-package courses.coursedtos;
+package application.courses.coursedtos;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import application.user.Role;
 
 @Getter
 @Setter
 @NoArgsConstructor
-public class CourseDataTransfer {
-    @NotNull private String courseName;
+public class AssignUserRequest {
+    @NotNull private Long userId;
+    @NotNull private Long courseId;
+    @NotNull private Role role;
     @NotNull private String courseCode;
-    @NotNull private Long creatorId;
 }

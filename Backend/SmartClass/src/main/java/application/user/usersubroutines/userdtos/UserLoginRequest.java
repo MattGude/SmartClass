@@ -1,18 +1,15 @@
-package user.usersubroutines.userdtos;
+package application.user.usersubroutines.userdtos;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import user.Role;
 
 @Getter
 @Setter
 @NoArgsConstructor
-public class UserDataTransfer {
-    @NotNull private String username;
+public class UserLoginRequest {
     @Email private String email;
     @NotNull private String password;
-    @NotNull private Role baseRole;
 }

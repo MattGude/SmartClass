@@ -1,10 +1,9 @@
-package user.usersubroutines.auth;
+package application.user.usersubroutines.auth;
 
-import courses.CourseService;
+import application.courses.CourseService;
+import application.user.User;
+import application.user.usersubroutines.userdtos.UserDataTransfer;
 import jakarta.validation.Valid;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,15 +11,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 
-import java.util.List;
-import user.Role;
-import user.User;
-import user.usersubroutines.userdtos.UserDataTransfer;
-import user.usersubroutines.UserService;
-import user.usersubroutines.userdtos.UserLoginRequest;
+import application.user.Role;
+import application.user.usersubroutines.UserService;
+import application.user.usersubroutines.userdtos.UserLoginRequest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -37,7 +31,6 @@ public class StudentAuthController {
     @PostMapping("/createaccount/student")
     public ResponseEntity<String> studentRegistration(@Valid @RequestBody UserDataTransfer udt) {
         User user = userService.registerUser(udt);
-        courseService.assignUserToCourse(user.getId(), null, Role.STUDENT);
         return ResponseEntity.ok("Student registered successfully!");
     }
 

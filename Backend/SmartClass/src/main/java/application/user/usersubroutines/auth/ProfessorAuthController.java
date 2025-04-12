@@ -1,6 +1,8 @@
-package user.usersubroutines.auth;
+package application.user.usersubroutines.auth;
 
-import courses.CourseService;
+import application.courses.CourseService;
+import application.user.User;
+import application.user.usersubroutines.userdtos.UserDataTransfer;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -9,11 +11,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import user.Role;
-import user.User;
-import user.usersubroutines.userdtos.UserDataTransfer;
-import user.usersubroutines.userdtos.UserLoginRequest;
-import user.usersubroutines.UserService;
+import application.user.Role;
+import application.user.usersubroutines.userdtos.UserLoginRequest;
+import application.user.usersubroutines.UserService;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -30,7 +30,6 @@ public class ProfessorAuthController {
     @PostMapping("/createaccount/professor")
     public ResponseEntity<String> professorRegistration(@Valid @RequestBody UserDataTransfer udt) {
         User user = userService.registerUser(udt);
-        courseService.assignUserToCourse(user.getId(), null, Role.PROFESSOR);
         return ResponseEntity.ok("Professor registered successfully!");
     }
 

@@ -1,10 +1,10 @@
-package courses;
+package application.courses;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import user.Role;
-import user.User;
+import application.user.Role;
+import application.user.User;
 
 @Entity
 @Getter
@@ -22,6 +22,6 @@ public class CoursesEnrolled {
     @JoinColumn(name = "course_id", nullable = false)
     private Course courseObject;
 
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     private Role role;
 }

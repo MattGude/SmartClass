@@ -1,11 +1,12 @@
-package user.usersubroutines;
+package application.user.usersubroutines;
 
 import java.util.List;
+
+import application.user.User;
+import application.user.usersubroutines.userdtos.UserDataTransfer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import user.User;
-import user.usersubroutines.userdtos.UserDataTransfer;
 
 @Service
 public class UserService {

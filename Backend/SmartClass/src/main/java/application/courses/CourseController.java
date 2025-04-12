@@ -1,18 +1,14 @@
-package courses;
+package application.courses;
 
-import courses.coursedtos.AssignUserRequest;
-import courses.coursedtos.CourseDataTransfer;
-import courses.coursedtos.RoleChangeRequest;
+import application.courses.coursedtos.AssignUserRequest;
+import application.courses.coursedtos.CourseDataTransfer;
+import application.courses.coursedtos.RoleChangeRequest;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import user.Role;
-import user.User;
-import user.usersubroutines.UserRepository;
-
-import java.nio.file.AccessDeniedException;
-import java.util.Enumeration;
+import application.user.Role;
+import application.user.User;
+import application.user.usersubroutines.UserRepository;
 
 @RestController
 @RequestMapping("/api/course")
@@ -38,12 +34,13 @@ public class CourseController {
         courseService.assignUserToCourse(
                 aur.getUserId(),
                 aur.getCourseId(),
-                aur.getRole()
+                aur.getRole(),
+                aur.getCourseCode()
         );
         String username = userRepository.findById(aur.getUserId())
                 .map(User::getUsername)
                 .orElse("Unknown user");
-        return ResponseEntity.ok("User" + username + " assigned to course: " + aur.getCourseId() + " as " + aur.getRole());
+        return ResponseEntity.ok("User " + username + " assigned to course: " + aur.getCourseId() + " as " + aur.getRole());
     }
 
     @PostMapping("/newRole")

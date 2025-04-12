@@ -1,14 +1,12 @@
-package courses;
+package application.courses;
 
 
-import courses.coursedtos.CourseDataTransfer;
-import jakarta.persistence.EntityNotFoundException;
+import application.courses.coursedtos.CourseDataTransfer;
 import org.springframework.stereotype.Service;
-import user.Role;
-import user.User;
-import user.usersubroutines.UserRepository;
+import application.user.Role;
+import application.user.User;
+import application.user.usersubroutines.UserRepository;
 
-import java.nio.file.AccessDeniedException;
 import java.util.Optional;
 
 @Service
@@ -24,15 +22,15 @@ public class CourseService {
     }
 
 
-    public void assignUserToCourse(Long userId, Long courseId, Role role) {
+    public void assignUserToCourse(Long userId, Long courseId, Role role, String courseCode) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        if (courseId == null) {
-            return;
-        }
         Course courseObject = courseRepository.findById(courseId)
                 .orElseThrow(() -> new RuntimeException("Course not found"));
 
+        if (!courseCode.equals(courseObject.getCourseCode())) {
+            throw new RuntimeException("Course code mismatch!");
+        }
         CoursesEnrolled coursesEnrolled = new CoursesEnrolled();
         coursesEnrolled.setUser(user);
         coursesEnrolled.setCourseObject(courseObject);

@@ -1,4 +1,4 @@
-package courses;
+package application.courses;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

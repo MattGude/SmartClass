@@ -1,4 +1,4 @@
-package courses;
+package application.courses;
 
 import jakarta.persistence.*;
 import lombok.Getter;

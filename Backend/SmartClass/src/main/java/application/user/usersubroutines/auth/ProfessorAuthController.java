@@ -32,15 +32,4 @@ public class ProfessorAuthController {
         User user = userService.registerUser(udt);
         return ResponseEntity.ok("Professor registered successfully!");
     }
-
-    @PostMapping("/login/professor")
-    public ResponseEntity<String> professorLogin(@Valid @RequestBody UserLoginRequest userLogin) {
-        try {
-            User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
-            return ResponseEntity.ok("Professor logged in!");
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
-        }
-
-    }
 }

@@ -33,15 +33,4 @@ public class StudentAuthController {
         User user = userService.registerUser(udt);
         return ResponseEntity.ok("Student registered successfully!");
     }
-
-    @PostMapping("/login/student")
-    public ResponseEntity<String> studentLogin(@Valid @RequestBody UserLoginRequest userLogin) {
-        try {
-            User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
-            return ResponseEntity.ok("Student logged in!");
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
-        }
-    }
-
 }

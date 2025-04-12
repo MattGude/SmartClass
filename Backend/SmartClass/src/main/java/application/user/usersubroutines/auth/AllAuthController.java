@@ -25,10 +25,10 @@ public class AllAuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> professorLogin(@Valid @RequestBody UserLoginRequest userLogin) {
+    public ResponseEntity<String> allLogin(@Valid @RequestBody UserLoginRequest userLogin) {
         try {
             User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
-            return ResponseEntity.ok("Professor logged in!");
+            return ResponseEntity.ok("User logged in!");
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
         }

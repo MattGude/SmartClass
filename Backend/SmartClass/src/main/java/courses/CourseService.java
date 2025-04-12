@@ -1,10 +1,15 @@
 package courses;
 
 
+import courses.coursedtos.CourseDataTransfer;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import user.Role;
 import user.User;
 import user.usersubroutines.UserRepository;
+
+import java.nio.file.AccessDeniedException;
+import java.util.Optional;
 
 @Service
 public class CourseService {
@@ -19,7 +24,7 @@ public class CourseService {
     }
 
 
-    public void assignUserToClass(Long userId, Long courseId, Role role) {
+    public void assignUserToCourse(Long userId, Long courseId, Role role) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         if (courseId == null) {
@@ -33,5 +38,49 @@ public class CourseService {
         coursesEnrolled.setCourseObject(courseObject);
         coursesEnrolled.setRole(role);
         coursesEnrolledRepository.save(coursesEnrolled);
+    }
+
+    public void newCourseRole(Long profId, Long stuId, Long courseId, Role roleToAssign) {
+        User prof = userRepository.findById(profId)
+                .orElseThrow(() -> new RuntimeException("Professor not found"));
+        User student = userRepository.findById(stuId)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        Optional<CoursesEnrolled> profRole = coursesEnrolledRepository.findByUserIdAndCourseObjectId(profId, courseId);
+        if (profRole.isEmpty() || profRole.get().getRole() != Role.PROFESSOR) {
+            throw new RuntimeException("Unauthorized action, only a professor can assign roles");
+        }
+
+        CoursesEnrolled enrolled = coursesEnrolledRepository
+                .findByUserIdAndCourseObjectId(stuId, courseId)
+                .orElseThrow(() -> new RuntimeException("Student not in course"));
+        if (enrolled.getRole() == roleToAssign) {
+            throw new RuntimeException("Student already has this role");
+        }
+        enrolled.setRole(roleToAssign);
+        coursesEnrolledRepository.save(enrolled);
+    }
+
+    public Course createCourse(CourseDataTransfer cdt) {
+        User user = userRepository.findById(cdt.getCreatorId())
+                .orElseThrow(() -> new RuntimeException("No user found"));
+
+        if (user.getBaseRole() != Role.PROFESSOR) {
+            throw new RuntimeException("Only certified professors can create courses");
+        }
+
+        Course course = new Course();
+        course.setCourseName(cdt.getCourseName());
+        course.setCourseCode(cdt.getCourseCode());
+        Course newSavedCourse = courseRepository.save(course);
+
+        CoursesEnrolled enrolled = new CoursesEnrolled();
+        enrolled.setUser(user);
+        enrolled.setCourseObject(newSavedCourse);
+        enrolled.setRole(Role.PROFESSOR);
+        coursesEnrolledRepository.save(enrolled);
+        return newSavedCourse;
     }
 }

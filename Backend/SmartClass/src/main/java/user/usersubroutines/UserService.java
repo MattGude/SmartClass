@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import user.User;
+import user.usersubroutines.userdtos.UserDataTransfer;
 
 @Service
 public class UserService {
@@ -28,7 +29,7 @@ public class UserService {
         user.setUsername(udt.getUsername());
         user.setEmail(udt.getEmail());
         user.setPassword(passwordEncoder.encode(udt.getPassword()));
-        user.setAccountType(udt.getAccountType());
+        user.setBaseRole(udt.getBaseRole());
         return userRepository.save(user);
     }
 

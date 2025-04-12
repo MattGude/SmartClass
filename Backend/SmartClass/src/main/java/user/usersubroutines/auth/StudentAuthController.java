@@ -1,6 +1,7 @@
 package user.usersubroutines.auth;
 
 import courses.CourseService;
+import jakarta.validation.Valid;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,8 +18,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.util.List;
 import user.Role;
 import user.User;
-import user.usersubroutines.UserDataTransfer;
+import user.usersubroutines.userdtos.UserDataTransfer;
 import user.usersubroutines.UserService;
+import user.usersubroutines.userdtos.UserLoginRequest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -33,14 +35,14 @@ public class StudentAuthController {
     }
 
     @PostMapping("/createaccount/student")
-    public ResponseEntity<String> studentRegistration(@RequestBody UserDataTransfer udt) {
+    public ResponseEntity<String> studentRegistration(@Valid @RequestBody UserDataTransfer udt) {
         User user = userService.registerUser(udt);
-        courseService.assignUserToClass(user.getId(), null, Role.STUDENT);
+        courseService.assignUserToCourse(user.getId(), null, Role.STUDENT);
         return ResponseEntity.ok("Student registered successfully!");
     }
 
     @PostMapping("/login/student")
-    public ResponseEntity<String> studentLogin(@RequestBody UserLogin userLogin) {
+    public ResponseEntity<String> studentLogin(@Valid @RequestBody UserLoginRequest userLogin) {
         try {
             User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
             return ResponseEntity.ok("Student logged in!");
@@ -49,23 +51,4 @@ public class StudentAuthController {
         }
     }
 
-    @GetMapping("/users")
-    public ResponseEntity<List<User>> getAllUsers() {
-    List<User> users = userService.getAllUsers();
-    return ResponseEntity.ok(users);
-    }
-
-    @GetMapping("/user/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
-        User user = userService.getUserById(id);
-        return ResponseEntity.ok(user);
-    }
-
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    public static class UserLogin {
-        private String email;
-        private String password;
-    }
 }

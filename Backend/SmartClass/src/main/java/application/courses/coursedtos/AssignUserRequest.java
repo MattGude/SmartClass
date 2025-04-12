@@ -6,6 +6,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import application.user.Role;
 
+/**
+ * DTO for assigning a user into a course
+ * @author Michael Geltz
+ */
 @Getter
 @Setter
 @NoArgsConstructor

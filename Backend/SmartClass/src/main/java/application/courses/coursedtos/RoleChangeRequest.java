@@ -6,6 +6,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import application.user.Role;
 
+/**
+ * DTO for changing a user's role in a course
+ * @author Michael Geltz
+ */
 @Getter
 @Setter
 @NoArgsConstructor

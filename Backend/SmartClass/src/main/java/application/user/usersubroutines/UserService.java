@@ -8,6 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+/**
+ * Service layer handling business logic for user operations.
+ * Includes user registration, user authentication.
+ * @author Michael Geltz
+ * @co-author Matthew Gudenkauf - all user retrieval and individual user retrieval
+ */
 @Service
 public class UserService {
     private final UserRepository userRepository;
@@ -19,6 +25,12 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /**
+     * Register a new user,
+     * Redundant checks for invalid fields and already in use email.
+     * @param udt DTO containing, username, user email, and user password
+     * @return successfully registered user
+     */
     public User registerUser(UserDataTransfer udt) {
         if (udt.getPassword() == null || udt.getEmail() == null || udt.getUsername() == null) {
             throw new RuntimeException("Invalid field");
@@ -34,6 +46,12 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    /**
+     * Authenticates a login request by decrypting user password and finding an existing user by email
+     * @param email user email
+     * @param rawPass user input password
+     * @return successfully logged in user
+     */
     public User authenticate(String email, String rawPass) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("No user found with this email"));
@@ -44,10 +62,20 @@ public class UserService {
         return user;
     }
 
+    /**
+     * Gets a list of all registered users
+     * @return all registered user
+     */
     public List<User> getAllUsers() {
     return userRepository.findAll();
 }
 
+
+    /**
+     * Gets a single user via their ID
+     * @param id user id
+     * @return user
+     */
     public User getUserById(Long id) {
         return userRepository.findById(id).orElse(null);
     

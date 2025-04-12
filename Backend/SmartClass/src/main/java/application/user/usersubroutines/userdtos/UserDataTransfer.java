@@ -7,6 +7,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import application.user.Role;
 
+/**
+ * DTO for registering a new user
+ * @author Michael Geltz
+ */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -11,6 +11,10 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * User entity
+ * @author Michael Geltz
+ */
 @Entity
 @Getter
 @Setter
@@ -21,17 +25,32 @@ public class User {
     private long id;
 
     private String username;
+    /**
+     * unique, valid email, Ex. tester@tester.com
+     */
     private String email;
     private String password;
+    /**
+     * Real name asked for post registration
+     */
     private String realName;
+    /**
+     * Tracks when an account was created
+     */
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
+    /**
+     * A user's defined role on creation, STUDENT or PROFESSOR
+     */
     @Enumerated(EnumType.STRING)
     private Role baseRole;
 
 
+    /**
+     * A list of course enrollments for the user and what their role is within those courses
+     */
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CoursesEnrolled> roles;
 

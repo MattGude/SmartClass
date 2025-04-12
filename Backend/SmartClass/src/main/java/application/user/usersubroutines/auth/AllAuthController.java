@@ -12,6 +12,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * REST Controller for more generalized user operations, retrieval of users, login of users
+ *
+ * @author Michael Geltz
+ * @co-author Matthew Gudenkauf - all user retrieval and user by ID
+ */
 @RestController
 @RequestMapping("api/auth")
 public class AllAuthController {
@@ -24,6 +30,11 @@ public class AllAuthController {
         this.courseService = courseService;
     }
 
+    /**
+     * Logs a user in
+     * @param userLogin DTO containing user email and password
+     * @return Response of successful or unsuccessful login attempt
+     */
     @PostMapping("/login")
     public ResponseEntity<String> allLogin(@Valid @RequestBody UserLoginRequest userLogin) {
         try {
@@ -35,12 +46,21 @@ public class AllAuthController {
 
     }
 
+    /**
+     *Retrieves a list of all users
+     * @return list of all users
+     */
     @GetMapping("/users")
     public ResponseEntity<List<User>> getAllUsers() {
         List<User> users = userService.getAllUsers();
         return ResponseEntity.ok(users);
     }
 
+    /**
+     * Retrieves a single use via ID
+     * @param id user ID
+     * @return user found by ID
+     */
     @GetMapping("/user/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         User user = userService.getUserById(id);

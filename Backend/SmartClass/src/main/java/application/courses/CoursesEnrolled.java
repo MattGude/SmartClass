@@ -6,6 +6,10 @@ import lombok.Setter;
 import application.user.Role;
 import application.user.User;
 
+/**
+ *Courses Enrolled entity
+ * @author Michael Geltz
+ */
 @Entity
 @Getter
 @Setter

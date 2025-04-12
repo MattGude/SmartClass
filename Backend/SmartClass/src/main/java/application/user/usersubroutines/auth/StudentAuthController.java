@@ -16,6 +16,10 @@ import application.user.Role;
 import application.user.usersubroutines.UserService;
 import application.user.usersubroutines.userdtos.UserLoginRequest;
 
+/**
+ * REST Controller for registering a student
+ * @author Michael Geltz
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class StudentAuthController {
@@ -28,6 +32,11 @@ public class StudentAuthController {
         this.courseService = courseService;
     }
 
+    /**
+     * Registers a new student user
+     * @param udt DTO containing username, email, and password
+     * @return Response of student registered successfully
+     */
     @PostMapping("/createaccount/student")
     public ResponseEntity<String> studentRegistration(@Valid @RequestBody UserDataTransfer udt) {
         User user = userService.registerUser(udt);

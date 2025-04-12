@@ -9,6 +9,17 @@ import application.user.usersubroutines.UserRepository;
 
 import java.util.Optional;
 
+/**
+ * Service layer handling business logic for course operations
+ * Includes course creation, user enrollment, and role assignments within courses.
+ *
+ * Responsibilities:
+ * - Only professors can create new courses.
+ * - Validates course codes when assigning users.
+ * - Enforces rule-based permissions.
+ *
+ * @author Michael Geltz
+ */
 @Service
 public class CourseService {
     private final UserRepository userRepository;
@@ -22,6 +33,13 @@ public class CourseService {
     }
 
 
+    /**
+     * Assign a user to a course with a specific role after validating the course code
+     * @param userId ID of the user to assign
+     * @param courseId ID of the course
+     * @param role role to assign to user within the course
+     * @param courseCode secure code used for verification
+     */
     public void assignUserToCourse(Long userId, Long courseId, Role role, String courseCode) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -38,6 +56,13 @@ public class CourseService {
         coursesEnrolledRepository.save(coursesEnrolled);
     }
 
+    /**
+     * Change the role of a user in a course. Must be initiated by a professor in the same course.
+     * @param profId ID of the professor performing the change
+     * @param stuId ID of the student whose role is being changed
+     * @param courseId ID of the course
+     * @param roleToAssign new role to assign to the student
+     */
     public void newCourseRole(Long profId, Long stuId, Long courseId, Role roleToAssign) {
         User prof = userRepository.findById(profId)
                 .orElseThrow(() -> new RuntimeException("Professor not found"));
@@ -61,6 +86,12 @@ public class CourseService {
         coursesEnrolledRepository.save(enrolled);
     }
 
+    /**
+     * Creates a new course with the given details. Only users with the PROFESSOR base role can create courses.
+     * Automatically enrolls the creator as the professor of the course.
+     * @param cdt DTO containing course name, code, and creator ID
+     * @return the newly created course object
+     */
     public Course createCourse(CourseDataTransfer cdt) {
         User user = userRepository.findById(cdt.getCreatorId())
                 .orElseThrow(() -> new RuntimeException("No user found"));

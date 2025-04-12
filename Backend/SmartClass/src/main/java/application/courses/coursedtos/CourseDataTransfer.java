@@ -5,6 +5,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * DTO for creating a course
+ * @author Michael Geltz
+ */
 @Getter
 @Setter
 @NoArgsConstructor

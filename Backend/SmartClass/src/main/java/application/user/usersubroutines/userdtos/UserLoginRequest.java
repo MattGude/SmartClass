@@ -6,6 +6,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * DTO for logging in an existing user
+ * @author Michael Geltz
+ */
 @Getter
 @Setter
 @NoArgsConstructor

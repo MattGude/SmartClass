@@ -10,6 +10,12 @@ import application.user.Role;
 import application.user.User;
 import application.user.usersubroutines.UserRepository;
 
+/**
+ * REST Controller for managing course-related operations such as creating courses, assigning users to courses,
+ * and modifying roles within courses.
+ *
+ * @author Michael Geltz
+ */
 @RestController
 @RequestMapping("/api/course")
 public class CourseController {
@@ -17,18 +23,34 @@ public class CourseController {
     private final UserRepository userRepository;
     private final CoursesEnrolledRepository coursesEnrolledRepository;
 
+    /**
+     * Initialize services and repositories
+     * @param courseService course service layer
+     * @param userRepository repository for accessing user data
+     * @param coursesEnrolledRepository repository for course enrollment relations
+     */
     public CourseController(CourseService courseService, UserRepository userRepository, CoursesEnrolledRepository coursesEnrolledRepository) {
         this.courseService = courseService;
         this.userRepository = userRepository;
         this.coursesEnrolledRepository = coursesEnrolledRepository;
     }
 
+    /**
+     * Endpoint to create a new course, requires the creator to have a base role of PROFESSOR.
+     * @param cdt DTO containing the course name, course code, and creator ID
+     * @return a response with the ID of the newly created course
+     */
     @PostMapping("/create")
     public ResponseEntity<String> createCourse(@Valid @RequestBody CourseDataTransfer cdt) {
         Course createdCourse = courseService.createCourse(cdt);
         return ResponseEntity.ok("Course created with ID: " + createdCourse.getId());
     }
 
+    /**
+     * Assigns a user to an existing course with a specific role (STUDENT, TA)
+     * @param aur DTO containing user ID, course ID, role to assign, and course code (for validation)
+     * @return a response confirming the assignment of the user to the course
+     */
     @PostMapping("/assign")
     public ResponseEntity<String> assignUserToCourse(@Valid @RequestBody AssignUserRequest aur) {
         courseService.assignUserToCourse(
@@ -43,6 +65,12 @@ public class CourseController {
         return ResponseEntity.ok("User " + username + " assigned to course: " + aur.getCourseId() + " as " + aur.getRole());
     }
 
+    /**
+     * Modifies a user's role within a course (upgrading a STUDENT to a TA)
+     * Only a user with a PROFESSOR role in this course can perform this action
+     * @param roleChangeRequest DTO containing the professor ID, student ID, course ID, and new role.
+     * @return a response showing the username and the role change
+     */
     @PostMapping("/newRole")
     public ResponseEntity<String> newCourseRole(@Valid @RequestBody RoleChangeRequest roleChangeRequest) {
         Role oldRole = coursesEnrolledRepository.findByUserIdAndCourseObjectId(roleChangeRequest.getStuId(), roleChangeRequest.getCourseId())

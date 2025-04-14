@@ -22,6 +22,7 @@ const TeacherDashboard = () => {
 
     setClasses([...classes, classDetails]);
     setClassDetails({ name: "", subject: "", description: "" });
+    console.log("classes = " + classes);
     alert("Class created successfully!");
   };
 

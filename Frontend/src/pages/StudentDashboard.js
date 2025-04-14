@@ -15,7 +15,6 @@ const StudentDashboard = () => {
       setUsername(savedEmail);
     }
   }, []);
-  
 
   const joinClass = (event) => {
     event.preventDefault();
@@ -35,7 +34,9 @@ const StudentDashboard = () => {
         </Link>
         <ul className="navbar-nav ms-auto">
           <li className="nav-item">
-            <span className="navbar-text me-3">{username ? `${username}'s` : "Student"} Dashboard</span>
+            <span className="navbar-text me-3">
+              {username ? `${username}'s` : "Student"} Dashboard
+            </span>
           </li>
         </ul>
       </nav>
@@ -52,7 +53,8 @@ const StudentDashboard = () => {
             Join a Class
           </button>
         </div>
-    <>
+      </div>
+
       <Navbar />
       <div className="dashboard-container">
         {/* Student Dashboard */}
@@ -112,7 +114,7 @@ const StudentDashboard = () => {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

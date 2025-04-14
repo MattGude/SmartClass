@@ -196,8 +196,6 @@ const CreateAccount = () => {
                     onChange={(e) => setFullName(e.target.value)}
                     required
                     placeholder="Enter full name"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
                   />
                 </div>
                 <div className="form-group">
@@ -209,8 +207,6 @@ const CreateAccount = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     placeholder="Enter email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
                 <div className="form-group password-field">
@@ -223,8 +219,6 @@ const CreateAccount = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Enter password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
                   />
                   <button
                     type="button"
@@ -243,8 +237,6 @@ const CreateAccount = () => {
                     onChange={(e) => setSubjectArea(e.target.value)}
                     required
                     placeholder="Enter subject area"
-                    value={subjectArea}
-                    onChange={(e) => setSubjectArea(e.target.value)}
                   />
                 </div>
                 <div className="form-group">
@@ -256,8 +248,6 @@ const CreateAccount = () => {
                     onChange={(e) => setSchoolName(e.target.value)}
                     required
                     placeholder="Enter school name"
-                    value={school}
-                    onChange={(e) => setSchool(e.target.value)}
                   />
                 </div>
                 <div className="form-check mb-3">
@@ -310,8 +300,6 @@ const CreateAccount = () => {
                     onChange={(e) => setFullName(e.target.value)}
                     required
                     placeholder="Enter full name"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
                   />
                 </div>
                 <div className="form-group">
@@ -323,8 +311,6 @@ const CreateAccount = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     placeholder="Enter email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
                 <div className="form-group password-field">
@@ -337,8 +323,6 @@ const CreateAccount = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Enter password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
                   />
                   <button
                     type="button"
@@ -357,8 +341,6 @@ const CreateAccount = () => {
                     onChange={(e) => setSchoolName(e.target.value)}
                     required
                     placeholder="Enter school name"
-                    value={school}
-                    onChange={(e) => setSchool(e.target.value)}
                   />
                 </div>
                 <div className="form-check mb-3">

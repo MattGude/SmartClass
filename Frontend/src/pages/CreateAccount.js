@@ -18,6 +18,35 @@ const CreateAccount = () => {
     }
   };
 
+  // Create hooks for sending name, email, and password to backend
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [subjectArea, setSubjectArea] = useState("");
+  const [school, setSchool] = useState("");
+
+  // Send info to backend to be saved on server
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const newUser = { username, email, password, subjectArea, school };
+    // http://localhost:8080/api/users
+    //http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/professor
+    const response = await fetch("http://localhost:8080/api/users", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newUser),
+    });
+    if (response.ok) {
+      const data = await response.json();
+      console.log("User created:", data);
+    } else {
+      console.error("Failed to create user");
+    }
+  };
+
   return (
     <div>
       <Navbar />
@@ -79,7 +108,7 @@ const CreateAccount = () => {
               ></button>
             </div>
             <div className="modal-body">
-              <form>
+              <form onSubmit={handleSubmit}>
                 <div className="form-group">
                   <label>Full Name</label>
                   <input
@@ -87,6 +116,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter full name"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
                   />
                 </div>
                 <div className="form-group">
@@ -96,6 +127,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
                 <div className="form-group password-field">
@@ -106,6 +139,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                   />
                   <button
                     type="button"
@@ -122,6 +157,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter subject area"
+                    value={subjectArea}
+                    onChange={(e) => setSubjectArea(e.target.value)}
                   />
                 </div>
                 <div className="form-group">
@@ -131,6 +168,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter school name"
+                    value={school}
+                    onChange={(e) => setSchool(e.target.value)}
                   />
                 </div>
                 <div className="form-check mb-3">
@@ -171,7 +210,7 @@ const CreateAccount = () => {
               ></button>
             </div>
             <div className="modal-body">
-              <form>
+              <form onSubmit={handleSubmit}>
                 <div className="form-group">
                   <label>Full Name</label>
                   <input
@@ -179,6 +218,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter full name"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
                   />
                 </div>
                 <div className="form-group">
@@ -188,6 +229,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
                 <div className="form-group password-field">
@@ -198,6 +241,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                   />
                   <button
                     type="button"
@@ -214,6 +259,8 @@ const CreateAccount = () => {
                     className="form-control"
                     required
                     placeholder="Enter school name"
+                    value={school}
+                    onChange={(e) => setSchool(e.target.value)}
                   />
                 </div>
                 <div className="form-check mb-3">

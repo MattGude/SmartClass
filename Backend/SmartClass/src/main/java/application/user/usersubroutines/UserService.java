@@ -47,6 +47,15 @@ public class UserService {
     }
 
     /**
+     * Remove a user
+     * @param user
+     * @return
+     */
+    public void deregisterUser(User user) {
+        userRepository.delete(user);
+    }
+
+    /**
      * Authenticates a login request by decrypting user password and finding an existing user by email
      * @param email user email
      * @param rawPass user input password

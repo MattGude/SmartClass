@@ -17,6 +17,7 @@ import java.util.List;
  *
  * @author Michael Geltz
  * @co-author Matthew Gudenkauf - all user retrieval and user by ID
+ * @co-author Josh Dwight - User Deletion
  */
 @RestController
 @RequestMapping("api/auth")
@@ -44,6 +45,21 @@ public class AllAuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
         }
 
+    }
+
+    /**
+     * Deletes a user
+     * @return
+     */
+    @PostMapping("/delete_user")
+    public ResponseEntity<String> deleteUser(@Valid @RequestBody UserLoginRequest ulr) {
+        try {
+            User user = userService.authenticate(ulr.getEmail(), ulr.getPassword());
+            userService.deregisterUser(user);
+            return ResponseEntity.ok("User successfully deleted");
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Deletion failed: " + e.getMessage());
+        }
     }
 
     /**

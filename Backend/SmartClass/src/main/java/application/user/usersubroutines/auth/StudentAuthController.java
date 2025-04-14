@@ -42,22 +42,4 @@ public class StudentAuthController {
         User user = userService.registerUser(udt);
         return ResponseEntity.ok("Student registered successfully!");
     }
-
-    /**
-     * Deletes a student account
-     * @param udt
-     */
-    @PostMapping("/deleteaccount/student")
-    public ResponseEntity<String> studentDeregistration(@Valid @RequestBody UserLoginRequest ulr) {
-        try {
-            String email = ulr.getEmail();
-            String password = ulr.getPassword();
-
-            User user = userService.authenticate(email, password);
-            userService.deregisterUser(user);
-            return ResponseEntity.ok("User successfully deregistered.");
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authentication failed: " + e.getMessage());
-        }
-    }
 }

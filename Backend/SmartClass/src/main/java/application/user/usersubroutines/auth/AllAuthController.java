@@ -10,10 +10,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * REST Controller for more generalized user operations, retrieval of users, login of users
+ * REST Controller for more generalized user operations, retrieval of users,
+ * login of users
  *
  * @author Michael Geltz
  * @co-author Matthew Gudenkauf - all user retrieval and user by ID
@@ -32,22 +35,29 @@ public class AllAuthController {
 
     /**
      * Logs a user in
+     * 
      * @param userLogin DTO containing user email and password
      * @return Response of successful or unsuccessful login attempt
      */
     @PostMapping("/login")
-    public ResponseEntity<String> allLogin(@Valid @RequestBody UserLoginRequest userLogin) {
+    public ResponseEntity<?> allLogin(@Valid @RequestBody UserLoginRequest userLogin) {
         try {
             User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
-            return ResponseEntity.ok("User logged in!");
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "User logged in!");
+            response.put("user", user);
+
+            return ResponseEntity.ok(response);
+
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
         }
-
     }
 
     /**
-     *Retrieves a list of all users
+     * Retrieves a list of all users
+     * 
      * @return list of all users
      */
     @GetMapping("/users")
@@ -58,6 +68,7 @@ public class AllAuthController {
 
     /**
      * Retrieves a single use via ID
+     * 
      * @param id user ID
      * @return user found by ID
      */

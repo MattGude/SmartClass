@@ -82,7 +82,6 @@ const CreateAccount = () => {
       if (response.ok) {
         // Hide the modal using Bootstrap's API
         const modalElement = document.getElementById("loginModal");
-        const modalElement = document.getElementById("loginModal");
         if (window.bootstrap && window.bootstrap.Modal) {
           const modal = bootstrap.Modal.getInstance(modalElement);
           if (modal) {
@@ -91,7 +90,6 @@ const CreateAccount = () => {
         }
 
         // Manually remove the backdrop to stop the dimming effect
-        const backdrop = document.querySelector(".modal-backdrop");
         const backdrop = document.querySelector(".modal-backdrop");
         if (backdrop) {
           backdrop.remove(); // Removes the dimming backdrop

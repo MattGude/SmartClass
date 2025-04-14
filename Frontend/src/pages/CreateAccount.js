@@ -6,8 +6,8 @@ import "../styles/CreateAccount.css";
 import { BACKEND_URL } from "../config.js";
 
 const CreateAccount = () => {
-  const [accountType, setRole] = useState(""); // Track the user's role (student/teacher)
-  const [fullName, setFullName] = useState("");
+  const [baseRole, setbaseRole] = useState(""); // Track the user's role (student/teacher)
+  const [realName, setrealName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -29,30 +29,23 @@ const CreateAccount = () => {
     }
   };
 
-  // Handle form submission for student or teacher registration
+  // Handle form submission for student or professor registration
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(""); // Reset any previous errors
-    // Prepare data based on the role
+  
     const data = {
       email,
-      username: fullName.split(" ")[0], // Assuming username is the first name
+      username,
       password,
-      accountType,
-
-      accountType,
-
-      // schoolName,
-      // subjectArea,
+      realName,
+      baseRole
     };
-    console.log;
-    console.log;
-
-    console.log(JSON.stringify(data));
-
+  
     try {
       let response;
-      if (accountType === "student") {
+      console.log("Sending: " + JSON.stringify(data));
+      if (baseRole === "STUDENT") {
         response = await fetch(
           BACKEND_URL + "/api/auth/createaccount/student",
           {
@@ -64,7 +57,7 @@ const CreateAccount = () => {
             body: JSON.stringify(data),
           }
         );
-      } else if (accountType === "professor") {
+      } else if (baseRole === "PROFESSOR") {
         response = await fetch(
           BACKEND_URL + "/api/auth/createaccount/professor",
           {
@@ -77,48 +70,35 @@ const CreateAccount = () => {
           }
         );
       }
-
-      console.log(response);
+  
       if (response.ok) {
-        // Hide the modal using Bootstrap's API
-        const modalElement = document.getElementById("loginModal");
-        if (window.bootstrap && window.bootstrap.Modal) {
-          const modal = bootstrap.Modal.getInstance(modalElement);
-          if (modal) {
-            modal.hide(); // This will properly hide the modal
-          }
-        }
-
-        // Manually remove the backdrop to stop the dimming effect
-        const backdrop = document.querySelector(".modal-backdrop");
-        if (backdrop) {
-          backdrop.remove(); // Removes the dimming backdrop
-        }
-
-        const contentType = response.headers.get("content-type");
+        const contentType = response.headers.get("Content-Type");
+  
+        let result;
         if (contentType && contentType.includes("application/json")) {
-          const result = await response.json();
-          // you can log result.message if you need it
+          result = await response.json(); // If response is JSON, parse it
         } else {
-          const resultText = await response.text(); // fallback for plain text
-          console.log(resultText); // optional
+          const resultText = await response.text();
+          console.log(resultText); // Log the plain text response
+          setError(resultText || "Registration failed. Please try again.");
         }
-
-
-        if (accountType === "student") {
-          window.location.reload();
+  
+        // Redirect the user based on their role
+        if (baseRole === "STUDENT") {
           navigate("/student-dashboard");
-        } else if (accountType === "professor") {
-          window.location.reload();
+        } else if (baseRole === "PROFESSOR") {
           navigate("/teacher-dashboard");
         }
+        window.location.reload(); // Reload the page to reflect changes
       } else {
-        try {
-          const result = await response.json();
+        const contentType = response.headers.get("Content-Type");
+        let result;
+        if (contentType && contentType.includes("application/json")) {
+          result = await response.json();
           setError(result.message || "Registration failed. Please try again.");
-        } catch (err) {
-          const errorText = await response.text();
-          setError(errorText || "Registration failed. Please try again.");
+        } else {
+          const resultText = await response.text();
+          setError(resultText || "Registration failed. Please try again.");
         }
       }
     } catch (err) {
@@ -126,6 +106,7 @@ const CreateAccount = () => {
       setError("An error occurred. Please try again.");
     }
   };
+  
 
   return (
     <div>
@@ -144,15 +125,14 @@ const CreateAccount = () => {
               className="role-card text-center"
               data-bs-toggle="modal"
               data-bs-target="#teacherModal"
-              onClick={() => setRole("professor")} // Set role to teacher
+              onClick={() => setbaseRole("PROFESSOR")} // Set role to teacher
             >
               <div className="role-icon">👩‍🏫</div>
               <h3>I'm a Teacher</h3>
               <p className="text-muted">
                 Create and manage classes, assignments, and track student
-                progress
-                Create and manage classes, assignments, and track student
-                progress
+                progress Create and manage classes, assignments, and track
+                student progress
               </p>
             </div>
           </div>
@@ -161,15 +141,14 @@ const CreateAccount = () => {
               className="role-card text-center"
               data-bs-toggle="modal"
               data-bs-target="#studentModal"
-              onClick={() => setRole("student")} // Set role to student
+              onClick={() => setbaseRole("STUDENT")} // Set role to student
             >
               <div className="role-icon">👨‍🎓</div>
               <h3>I'm a Student</h3>
               <p className="text-muted">
                 Join classes, submit assignments, and collaborate with
-                classmates
-                Join classes, submit assignments, and collaborate with
-                classmates
+                classmates Join classes, submit assignments, and collaborate
+                with classmates
               </p>
             </div>
           </div>
@@ -201,8 +180,8 @@ const CreateAccount = () => {
                   <input
                     type="text"
                     className="form-control"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    value={realName}
+                    onChange={(e) => setrealName(e.target.value)}
                     required
                     placeholder="Enter full name"
                   />
@@ -306,8 +285,8 @@ const CreateAccount = () => {
                   <input
                     type="text"
                     className="form-control"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    value={realName}
+                    onChange={(e) => setrealName(e.target.value)}
                     required
                     placeholder="Enter full name"
                   />

@@ -28,8 +28,7 @@ const StudentDashboard = () => {
   return (
     <div className="dashboard-container">
       {/* Navbar */}
-      {/* not in use currently*/}
-      {/* <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+      <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
         <Link className="navbar-brand" to="/">
           SmartClass
         </Link>
@@ -40,28 +39,14 @@ const StudentDashboard = () => {
             </span>
           </li>
         </ul>
-      </nav> */}
-
-      {/* Student Dashboard */}
-      <div className="container">
-        <div className="dashboard-header">
-          <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
-          <button
-            className="join-class-btn"
-            data-bs-toggle="modal"
-            data-bs-target="#joinClassModal"
-          >
-            Join a Class
-          </button>
-        </div>
-      </div>
+      </nav>
 
       <Navbar />
       <div className="dashboard-container">
         {/* Student Dashboard */}
         <div className="container">
           <div className="dashboard-header">
-            <h2>Dashboard</h2>
+          <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
             <button
               className="join-class-btn"
               data-bs-toggle="modal"

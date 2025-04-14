@@ -60,16 +60,7 @@ const StudentDashboard = () => {
       <div className="dashboard-container">
         {/* Student Dashboard */}
         <div className="container">
-          <div className="dashboard-header">
-            <h2>Dashboard</h2>
-            <button
-              className="join-class-btn"
-              data-bs-toggle="modal"
-              data-bs-target="#joinClassModal"
-            >
-              Join a Class
-            </button>
-          </div>
+          
 
           {/* Class List */}
           <div className="class-list">

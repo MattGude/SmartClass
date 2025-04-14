@@ -33,14 +33,14 @@ const LoginModal = () => {
         body: JSON.stringify({ email, password }),
       });
 
-      const contentType = response.headers.get('content-type');
+      const contentType = response.headers.get("content-type");
       let data;
 
-      if (contentType && contentType.includes('application/json')) {
+      if (contentType && contentType.includes("application/json")) {
         data = await response.json();
       } else {
         const text = await response.text();
-        data = { message: text || 'Login failed' };
+        data = { message: text || "Login failed" };
       }
 
       if (response.ok) {
@@ -64,9 +64,8 @@ const LoginModal = () => {
         localStorage.setItem("roles", JSON.stringify(user.roles));
         console.log( "Added " + user.roles + " to localStorage");
           // TODO ADD account type to local storage
-          // Switch nav bar, if student account only show student dashboard, 
+          // Switch nav bar, if student account only show student dashboard,
           // if professor account show professor dashboard, if none, show example dashboard
-              
 
           if (rememberMe) {
             localStorage.setItem("rememberMe", "true");
@@ -74,7 +73,7 @@ const LoginModal = () => {
         }
 
         // Hide the modal using Bootstrap's API
-        const modalElement = document.getElementById('loginModal');
+        const modalElement = document.getElementById("loginModal");
         if (window.bootstrap && window.bootstrap.Modal) {
           const modal = bootstrap.Modal.getInstance(modalElement);
           if (modal) {
@@ -83,7 +82,7 @@ const LoginModal = () => {
         }
 
         // Manually remove the backdrop to stop the dimming effect
-        const backdrop = document.querySelector('.modal-backdrop');
+        const backdrop = document.querySelector(".modal-backdrop");
         if (backdrop) {
           backdrop.remove();
         }
@@ -96,8 +95,8 @@ const LoginModal = () => {
         setError(data.message || `Error ${response.status}: Login failed`);
       }
     } catch (error) {
-      console.error('Error during login:', error);
-      setError('Network error. Please try again.');
+      console.error("Error during login:", error);
+      setError("Network error. Please try again.");
     }
   };
 
@@ -122,6 +121,7 @@ const LoginModal = () => {
             <form onSubmit={handleLogin}>
               <div className="form-group mb-3">
                 <label>Email</label>
+                {/* Email input */}
                 <input
                   type="email"
                   className="form-control"
@@ -133,6 +133,7 @@ const LoginModal = () => {
               </div>
               <div className="form-group mb-3">
                 <label>Password</label>
+                {/* Password Input */}
                 <input
                   type="password"
                   className="form-control"
@@ -151,7 +152,11 @@ const LoginModal = () => {
                 />
                 <label className="form-check-label">Remember me</label>
               </div>
-              <button type="submit" className="btn btn-primary">
+              <button
+                type="submit"
+                className="btn btn-primary"
+                onClick={handleLogin}
+              >
                 Login
               </button>
             </form>

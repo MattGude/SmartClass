@@ -40,9 +40,12 @@ const CreateAccount = () => {
       password,
       accountType,
 
+      accountType,
+
       // schoolName,
       // subjectArea,
     };
+    console.log;
     console.log;
 
     console.log(JSON.stringify(data));
@@ -79,6 +82,7 @@ const CreateAccount = () => {
       if (response.ok) {
         // Hide the modal using Bootstrap's API
         const modalElement = document.getElementById("loginModal");
+        const modalElement = document.getElementById("loginModal");
         if (window.bootstrap && window.bootstrap.Modal) {
           const modal = bootstrap.Modal.getInstance(modalElement);
           if (modal) {
@@ -87,6 +91,7 @@ const CreateAccount = () => {
         }
 
         // Manually remove the backdrop to stop the dimming effect
+        const backdrop = document.querySelector(".modal-backdrop");
         const backdrop = document.querySelector(".modal-backdrop");
         if (backdrop) {
           backdrop.remove(); // Removes the dimming backdrop
@@ -100,6 +105,7 @@ const CreateAccount = () => {
           const resultText = await response.text(); // fallback for plain text
           console.log(resultText); // optional
         }
+
 
         if (accountType === "student") {
           window.location.reload();
@@ -147,6 +153,8 @@ const CreateAccount = () => {
               <p className="text-muted">
                 Create and manage classes, assignments, and track student
                 progress
+                Create and manage classes, assignments, and track student
+                progress
               </p>
             </div>
           </div>
@@ -160,6 +168,8 @@ const CreateAccount = () => {
               <div className="role-icon">👨‍🎓</div>
               <h3>I'm a Student</h3>
               <p className="text-muted">
+                Join classes, submit assignments, and collaborate with
+                classmates
                 Join classes, submit assignments, and collaborate with
                 classmates
               </p>

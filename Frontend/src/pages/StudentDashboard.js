@@ -8,13 +8,12 @@ const StudentDashboard = () => {
   const [username, setUsername] = useState(""); // State to hold the username
 
   useEffect(() => {
-    const savedEmail = localStorage.getItem("email");
-    console.log("Retrieved email from localStorage:", savedEmail); // Add this line to check
-    if (savedEmail) {
-      setUsername(savedEmail);
+    const savedUsername = localStorage.getItem("username");
+    console.log("Retrieved username from localStorage:", savedUsername); // Add this line to check
+    if (savedUsername) {
+      setUsername(savedUsername);
     }
   }, []);
-  
 
   const joinClass = (event) => {
     event.preventDefault();
@@ -28,7 +27,8 @@ const StudentDashboard = () => {
   return (
     <div className="dashboard-container">
       {/* Navbar */}
-      <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+      {/* not in use currently*/}
+      {/* <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
         <Link className="navbar-brand" to="/">
           SmartClass
         </Link>
@@ -37,7 +37,7 @@ const StudentDashboard = () => {
             <span className="navbar-text me-3">{username ? `${username}'s` : "Student"} Dashboard</span>
           </li>
         </ul>
-      </nav>
+      </nav> */}
 
       {/* Student Dashboard */}
       <div className="container">

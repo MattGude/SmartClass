@@ -1,5 +1,7 @@
+
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { BACKEND_URL } from "../config.js";
 
 const LoginModal = () => {
   const [email, setEmail] = useState("");
@@ -22,7 +24,7 @@ const LoginModal = () => {
     setError("");
 
     try {
-      const response = await fetch('http://sddec25-10.ece.iastate.edu:8080/api/auth/login/student', {
+      const response = await fetch(BACKEND_URL + "/api/auth/login", {
         mode: 'cors',
         method: 'POST',
         headers: {
@@ -43,11 +45,24 @@ const LoginModal = () => {
 
       if (response.ok) {
         console.log('Login successful:', data);
-      
-        // Save token and email to localStorage
+
         if (data) {
-          localStorage.setItem("email", email);
-          console.log("Added " + email + " to localStorage");
+          const user = data.user;
+        // Store user fields in localStorage
+        localStorage.setItem("id", user.id);
+        console.log("Added " + user.id + " to localStorage");
+        localStorage.setItem("username", user.username);
+        console.log("Added " + user.username + " to localStorage");
+        localStorage.setItem("email", user.email);
+        console.log("Added " + user.email + " to localStorage");
+        localStorage.setItem("baseRole", user.baseRole);
+        console.log("Added " + user.baseRole + " to localStorage");
+        localStorage.setItem("realName", user.realName);
+        console.log("Added " + user.realName + " to localStorage");
+        localStorage.setItem("createdAt", user.createdAt);
+        console.log("Added " + user.createdAt + " to localStorage");
+        localStorage.setItem("roles", JSON.stringify(user.roles));
+        console.log( "Added " + user.roles + " to localStorage");
           // TODO ADD account type to local storage
           // Switch nav bar, if student account only show student dashboard, 
           // if professor account show professor dashboard, if none, show example dashboard

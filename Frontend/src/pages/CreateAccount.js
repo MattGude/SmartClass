@@ -3,13 +3,14 @@ import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import { useNavigate } from "react-router-dom"; // useNavigate for redirection
 import "../styles/CreateAccount.css";
+import { BACKEND_URL } from "../config.js";
 
 const CreateAccount = () => {
   const [accountType, setRole] = useState(""); // Track the user's role (student/teacher)
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [schoolName, setSchoolName] = useState("");
+  const [username, setUsername] = useState("");
   const [subjectArea, setSubjectArea] = useState(""); // Only for teacher registration
   const [error, setError] = useState("");
   const navigate = useNavigate(); // Hook to navigate to other pages
@@ -37,42 +38,47 @@ const CreateAccount = () => {
       email,
       username: fullName.split(" ")[0], // Assuming username is the first name
       password,
-      accountType
-      
+      accountType,
+
       // schoolName,
       // subjectArea,
     };
-    console.log
+    console.log;
 
     console.log(JSON.stringify(data));
 
     try {
       let response;
       if (accountType === "student") {
-        response = await fetch("http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/student", {
-          mode: "cors",
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-        });
+        response = await fetch(
+          BACKEND_URL + "/api/auth/createaccount/student",
+          {
+            mode: "cors",
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+          }
+        );
       } else if (accountType === "professor") {
-        response = await fetch("http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/professor", {
-          mode: "cors",
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-        });
+        response = await fetch(
+          BACKEND_URL + "/api/auth/createaccount/professor",
+          {
+            mode: "cors",
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+          }
+        );
       }
 
       console.log(response);
       if (response.ok) {
-
         // Hide the modal using Bootstrap's API
-        const modalElement = document.getElementById('loginModal');
+        const modalElement = document.getElementById("loginModal");
         if (window.bootstrap && window.bootstrap.Modal) {
           const modal = bootstrap.Modal.getInstance(modalElement);
           if (modal) {
@@ -81,7 +87,7 @@ const CreateAccount = () => {
         }
 
         // Manually remove the backdrop to stop the dimming effect
-        const backdrop = document.querySelector('.modal-backdrop');
+        const backdrop = document.querySelector(".modal-backdrop");
         if (backdrop) {
           backdrop.remove(); // Removes the dimming backdrop
         }
@@ -94,7 +100,7 @@ const CreateAccount = () => {
           const resultText = await response.text(); // fallback for plain text
           console.log(resultText); // optional
         }
-      
+
         if (accountType === "student") {
           window.location.reload();
           navigate("/student-dashboard");
@@ -111,7 +117,6 @@ const CreateAccount = () => {
           setError(errorText || "Registration failed. Please try again.");
         }
       }
-      
     } catch (err) {
       console.error("Registration error", err);
       setError("An error occurred. Please try again.");
@@ -140,7 +145,8 @@ const CreateAccount = () => {
               <div className="role-icon">👩‍🏫</div>
               <h3>I'm a Teacher</h3>
               <p className="text-muted">
-                Create and manage classes, assignments, and track student progress
+                Create and manage classes, assignments, and track student
+                progress
               </p>
             </div>
           </div>
@@ -154,7 +160,8 @@ const CreateAccount = () => {
               <div className="role-icon">👨‍🎓</div>
               <h3>I'm a Student</h3>
               <p className="text-muted">
-                Join classes, submit assignments, and collaborate with classmates
+                Join classes, submit assignments, and collaborate with
+                classmates
               </p>
             </div>
           </div>
@@ -234,16 +241,17 @@ const CreateAccount = () => {
                   />
                 </div>
                 <div className="form-group">
-                  <label>School Name</label>
+                  <label>Username</label>
                   <input
                     type="text"
                     className="form-control"
-                    value={schoolName}
-                    onChange={(e) => setSchoolName(e.target.value)}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
                     required
-                    placeholder="Enter school name"
+                    placeholder="Enter username"
                   />
                 </div>
+
                 <div className="form-check mb-3">
                   <input
                     type="checkbox"
@@ -327,16 +335,17 @@ const CreateAccount = () => {
                   </button>
                 </div>
                 <div className="form-group">
-                  <label>School Name</label>
+                  <label>Username</label>
                   <input
                     type="text"
                     className="form-control"
-                    value={schoolName}
-                    onChange={(e) => setSchoolName(e.target.value)}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
                     required
-                    placeholder="Enter school name"
+                    placeholder="Enter username"
                   />
                 </div>
+
                 <div className="form-check mb-3">
                   <input
                     type="checkbox"

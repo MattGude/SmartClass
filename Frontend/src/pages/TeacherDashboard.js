@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "../styles/Dashboard.css";
 
@@ -9,6 +9,15 @@ const TeacherDashboard = () => {
     description: "",
   });
   const [classes, setClasses] = useState([]);
+  const [username, setUsername] = useState(""); // State to hold the username
+
+  useEffect(() => {
+    const savedUsername = localStorage.getItem("username");
+    console.log("Retrieved username from localStorage:", savedUsername); // Add this line to check
+    if (savedUsername) {
+      setUsername(savedUsername);
+    }
+  }, []);
 
   const createClass = (event) => {
     event.preventDefault();
@@ -27,21 +36,22 @@ const TeacherDashboard = () => {
   return (
     <div className="dashboard-container">
       {/* Navbar */}
-      <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+      {/* not in use currently */}
+      {/* <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
         <Link className="navbar-brand" to="/">
           SmartClass
         </Link>
         <ul className="navbar-nav ms-auto">
           <li className="nav-item">
-            <span className="navbar-text me-3">Teacher</span>
+            <span className="navbar-text me-3">{username ? `${username}'s` : "Teacher"} Dashboard</span>
           </li>
         </ul>
-      </nav>
+      </nav> */}
 
       {/* Teacher Dashboard */}
       <div className="container">
         <div className="dashboard-header">
-          <h2>Dashboard</h2>
+          <h2>{username ? `${username}'s` : "Teacher"} Dashboard</h2>
           <button
             className="create-class-btn"
             data-bs-toggle="modal"

@@ -42,7 +42,7 @@ const TeacherDashboard = () => {
         {/* Teacher Dashboard */}
         <div className="container">
           <div className="dashboard-header">
-            <h2>Dashboard</h2>
+          <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
             <button
               className="create-class-btn"
               data-bs-toggle="modal"

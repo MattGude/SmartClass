@@ -23,7 +23,7 @@ import java.util.Map;
  * @co-author Josh Dwight - User Deletion
  */
 @RestController
-@RequestMapping("api/auth")
+@RequestMapping("/api/auth")
 public class AllAuthController {
     private final UserService userService;
     private final CourseService courseService;

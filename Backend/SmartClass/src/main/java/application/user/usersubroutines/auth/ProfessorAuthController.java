@@ -1,9 +1,9 @@
-package user.usersubroutines.auth;
+package application.user.usersubroutines.auth;
 
-import courses.CourseService;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import application.courses.CourseService;
+import application.user.User;
+import application.user.usersubroutines.userdtos.UserDataTransfer;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,11 +11,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import user.Role;
-import user.User;
-import user.usersubroutines.UserDataTransfer;
-import user.usersubroutines.UserService;
+import application.user.Role;
+import application.user.usersubroutines.userdtos.UserLoginRequest;
+import application.user.usersubroutines.UserService;
 
+/**
+ * REST Controller for professor registration
+ * @author Michael Geltz
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class ProfessorAuthController {
@@ -28,21 +31,14 @@ public class ProfessorAuthController {
         this.courseService = courseService;
     }
 
+    /**
+     * Register a new professor user
+     * @param udt DTO containing username, password, and email
+     * @return Response of professor registered successfully
+     */
     @PostMapping("/createaccount/professor")
-    public ResponseEntity<String> professorRegistration(@RequestBody UserDataTransfer udt) {
+    public ResponseEntity<String> professorRegistration(@Valid @RequestBody UserDataTransfer udt) {
         User user = userService.registerUser(udt);
-        courseService.assignUserToClass(user.getId(), null, Role.PROFESSOR);
         return ResponseEntity.ok("Professor registered successfully!");
-    }
-
-    @PostMapping("/login/professor")
-    public ResponseEntity<String> studentLogin(@RequestBody StudentAuthController.UserLogin userLogin) {
-        try {
-            User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
-            return ResponseEntity.ok("Professor logged in!");
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
-        }
-
     }
 }

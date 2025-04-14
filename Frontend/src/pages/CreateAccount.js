@@ -1,9 +1,19 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
+import { useNavigate } from "react-router-dom"; // useNavigate for redirection
 import "../styles/CreateAccount.css";
 
 const CreateAccount = () => {
+  const [accountType, setRole] = useState(""); // Track the user's role (student/teacher)
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [schoolName, setSchoolName] = useState("");
+  const [subjectArea, setSubjectArea] = useState(""); // Only for teacher registration
+  const [error, setError] = useState("");
+  const navigate = useNavigate(); // Hook to navigate to other pages
+
   useEffect(() => {
     import("bootstrap/dist/js/bootstrap.bundle.min");
   }, []);
@@ -18,32 +28,97 @@ const CreateAccount = () => {
     }
   };
 
-  // Create hooks for sending name, email, and password to backend
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [subjectArea, setSubjectArea] = useState("");
-  const [school, setSchool] = useState("");
-
-  // Send info to backend to be saved on server
+  // Handle form submission for student or teacher registration
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(""); // Reset any previous errors
+    // Prepare data based on the role
+    const data = {
+      email,
+      username: fullName.split(" ")[0], // Assuming username is the first name
+      password,
+      accountType,
 
-    const newUser = { username, email, password, subjectArea, school };
-    // http://localhost:8080/api/users
-    //http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/professor
-    const response = await fetch("http://localhost:8080/api/users", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(newUser),
-    });
-    if (response.ok) {
-      const data = await response.json();
-      console.log("User created:", data);
-    } else {
-      console.error("Failed to create user");
+      // schoolName,
+      // subjectArea,
+    };
+    console.log;
+
+    console.log(JSON.stringify(data));
+
+    try {
+      let response;
+      if (accountType === "student") {
+        response = await fetch(
+          "http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/student",
+          {
+            mode: "cors",
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+          }
+        );
+      } else if (accountType === "professor") {
+        response = await fetch(
+          "http://sddec25-10.ece.iastate.edu:8080/api/auth/createaccount/professor",
+          {
+            mode: "cors",
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+          }
+        );
+      }
+
+      console.log(response);
+      if (response.ok) {
+        // Hide the modal using Bootstrap's API
+        const modalElement = document.getElementById("loginModal");
+        if (window.bootstrap && window.bootstrap.Modal) {
+          const modal = bootstrap.Modal.getInstance(modalElement);
+          if (modal) {
+            modal.hide(); // This will properly hide the modal
+          }
+        }
+
+        // Manually remove the backdrop to stop the dimming effect
+        const backdrop = document.querySelector(".modal-backdrop");
+        if (backdrop) {
+          backdrop.remove(); // Removes the dimming backdrop
+        }
+
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+          const result = await response.json();
+          // you can log result.message if you need it
+        } else {
+          const resultText = await response.text(); // fallback for plain text
+          console.log(resultText); // optional
+        }
+
+        if (accountType === "student") {
+          window.location.reload();
+          navigate("/student-dashboard");
+        } else if (accountType === "professor") {
+          window.location.reload();
+          navigate("/teacher-dashboard");
+        }
+      } else {
+        try {
+          const result = await response.json();
+          setError(result.message || "Registration failed. Please try again.");
+        } catch (err) {
+          const errorText = await response.text();
+          setError(errorText || "Registration failed. Please try again.");
+        }
+      }
+    } catch (err) {
+      console.error("Registration error", err);
+      setError("An error occurred. Please try again.");
     }
   };
 
@@ -64,6 +139,7 @@ const CreateAccount = () => {
               className="role-card text-center"
               data-bs-toggle="modal"
               data-bs-target="#teacherModal"
+              onClick={() => setRole("professor")} // Set role to teacher
             >
               <div className="role-icon">👩‍🏫</div>
               <h3>I'm a Teacher</h3>
@@ -78,6 +154,7 @@ const CreateAccount = () => {
               className="role-card text-center"
               data-bs-toggle="modal"
               data-bs-target="#studentModal"
+              onClick={() => setRole("student")} // Set role to student
             >
               <div className="role-icon">👨‍🎓</div>
               <h3>I'm a Student</h3>
@@ -96,6 +173,7 @@ const CreateAccount = () => {
         id="teacherModal"
         tabIndex="-1"
         aria-labelledby="teacherModalLabel"
+        aria-hidden="true"
       >
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
@@ -114,6 +192,8 @@ const CreateAccount = () => {
                   <input
                     type="text"
                     className="form-control"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     required
                     placeholder="Enter full name"
                     value={username}
@@ -125,6 +205,8 @@ const CreateAccount = () => {
                   <input
                     type="email"
                     className="form-control"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                     placeholder="Enter email"
                     value={email}
@@ -137,6 +219,8 @@ const CreateAccount = () => {
                     type="password"
                     id="teacherPassword"
                     className="form-control"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Enter password"
                     value={password}
@@ -155,6 +239,8 @@ const CreateAccount = () => {
                   <input
                     type="text"
                     className="form-control"
+                    value={subjectArea}
+                    onChange={(e) => setSubjectArea(e.target.value)}
                     required
                     placeholder="Enter subject area"
                     value={subjectArea}
@@ -166,6 +252,8 @@ const CreateAccount = () => {
                   <input
                     type="text"
                     className="form-control"
+                    value={schoolName}
+                    onChange={(e) => setSchoolName(e.target.value)}
                     required
                     placeholder="Enter school name"
                     value={school}
@@ -187,6 +275,7 @@ const CreateAccount = () => {
                   Create Teacher Account
                 </button>
               </form>
+              {error && <p className="text-danger">{error}</p>}
             </div>
           </div>
         </div>
@@ -198,6 +287,7 @@ const CreateAccount = () => {
         id="studentModal"
         tabIndex="-1"
         aria-labelledby="studentModalLabel"
+        aria-hidden="true"
       >
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
@@ -216,6 +306,8 @@ const CreateAccount = () => {
                   <input
                     type="text"
                     className="form-control"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     required
                     placeholder="Enter full name"
                     value={username}
@@ -227,6 +319,8 @@ const CreateAccount = () => {
                   <input
                     type="email"
                     className="form-control"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                     placeholder="Enter email"
                     value={email}
@@ -239,6 +333,8 @@ const CreateAccount = () => {
                     type="password"
                     id="studentPassword"
                     className="form-control"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Enter password"
                     value={password}
@@ -257,6 +353,8 @@ const CreateAccount = () => {
                   <input
                     type="text"
                     className="form-control"
+                    value={schoolName}
+                    onChange={(e) => setSchoolName(e.target.value)}
                     required
                     placeholder="Enter school name"
                     value={school}
@@ -278,10 +376,12 @@ const CreateAccount = () => {
                   Create Student Account
                 </button>
               </form>
+              {error && <p className="text-danger">{error}</p>}
             </div>
           </div>
         </div>
       </div>
+
       <LoginModal />
     </div>
   );

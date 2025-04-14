@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
@@ -6,6 +6,16 @@ import "../styles/Dashboard.css";
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
   const [classes, setClasses] = useState([]);
+  const [username, setUsername] = useState(""); // State to hold the username
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("email");
+    console.log("Retrieved email from localStorage:", savedEmail); // Add this line to check
+    if (savedEmail) {
+      setUsername(savedEmail);
+    }
+  }, []);
+  
 
   const joinClass = (event) => {
     event.preventDefault();
@@ -17,6 +27,31 @@ const StudentDashboard = () => {
   };
 
   return (
+    <div className="dashboard-container">
+      {/* Navbar */}
+      <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <Link className="navbar-brand" to="/">
+          SmartClass
+        </Link>
+        <ul className="navbar-nav ms-auto">
+          <li className="nav-item">
+            <span className="navbar-text me-3">{username ? `${username}'s` : "Student"} Dashboard</span>
+          </li>
+        </ul>
+      </nav>
+
+      {/* Student Dashboard */}
+      <div className="container">
+        <div className="dashboard-header">
+          <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
+          <button
+            className="join-class-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#joinClassModal"
+          >
+            Join a Class
+          </button>
+        </div>
     <>
       <Navbar />
       <div className="dashboard-container">

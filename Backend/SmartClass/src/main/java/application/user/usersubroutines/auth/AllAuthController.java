@@ -1,0 +1,69 @@
+package application.user.usersubroutines.auth;
+
+import application.courses.CourseService;
+import application.user.User;
+import application.user.usersubroutines.UserService;
+import application.user.usersubroutines.userdtos.UserLoginRequest;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * REST Controller for more generalized user operations, retrieval of users, login of users
+ *
+ * @author Michael Geltz
+ * @co-author Matthew Gudenkauf - all user retrieval and user by ID
+ */
+@RestController
+@RequestMapping("api/auth")
+public class AllAuthController {
+    private final UserService userService;
+    private final CourseService courseService;
+
+    @Autowired
+    public AllAuthController(UserService userService, CourseService courseService) {
+        this.userService = userService;
+        this.courseService = courseService;
+    }
+
+    /**
+     * Logs a user in
+     * @param userLogin DTO containing user email and password
+     * @return Response of successful or unsuccessful login attempt
+     */
+    @PostMapping("/login")
+    public ResponseEntity<String> allLogin(@Valid @RequestBody UserLoginRequest userLogin) {
+        try {
+            User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
+            return ResponseEntity.ok("User logged in!");
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
+        }
+
+    }
+
+    /**
+     *Retrieves a list of all users
+     * @return list of all users
+     */
+    @GetMapping("/users")
+    public ResponseEntity<List<User>> getAllUsers() {
+        List<User> users = userService.getAllUsers();
+        return ResponseEntity.ok(users);
+    }
+
+    /**
+     * Retrieves a single use via ID
+     * @param id user ID
+     * @return user found by ID
+     */
+    @GetMapping("/user/{id}")
+    public ResponseEntity<User> getUserById(@PathVariable Long id) {
+        User user = userService.getUserById(id);
+        return ResponseEntity.ok(user);
+    }
+}

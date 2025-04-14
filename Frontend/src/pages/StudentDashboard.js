@@ -35,7 +35,7 @@ const StudentDashboard = () => {
         <ul className="navbar-nav ms-auto">
           <li className="nav-item">
             <span className="navbar-text me-3">
-              {username ? `${username}'s` : "Student"} dDashboard
+              {username ? `${username}'s` : "Student"} Dashboard
             </span>
           </li>
         </ul>

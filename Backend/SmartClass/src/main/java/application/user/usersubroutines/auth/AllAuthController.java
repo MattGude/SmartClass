@@ -48,8 +48,9 @@ public class AllAuthController {
     }
 
     /**
-     * Deletes a user
-     * @return
+     * Delete a user
+     * @param ulr UserLoginRequest object with email and password
+     * @return ok on success or UNAUTHORIZED on RuntimeError in authenticate
      */
     @PostMapping("/delete_user")
     public ResponseEntity<String> deleteUser(@Valid @RequestBody UserLoginRequest ulr) {

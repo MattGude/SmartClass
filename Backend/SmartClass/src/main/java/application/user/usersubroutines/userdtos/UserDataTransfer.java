@@ -19,4 +19,5 @@ public class UserDataTransfer {
     @Email private String email;
     @NotNull private String password;
     @NotNull private Role baseRole;
+    @NotNull private String realName;
 }

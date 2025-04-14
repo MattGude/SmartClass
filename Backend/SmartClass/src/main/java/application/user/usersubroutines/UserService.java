@@ -43,6 +43,7 @@ public class UserService {
         user.setEmail(udt.getEmail());
         user.setPassword(passwordEncoder.encode(udt.getPassword()));
         user.setBaseRole(udt.getBaseRole());
+        user.setRealName(udt.getRealName());
         return userRepository.save(user);
     }
 

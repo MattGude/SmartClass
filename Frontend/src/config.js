@@ -1,6 +1,6 @@
 /*
-When running backend on localmachine use localhost:8080 for url
-When running backend on server use sddec25-10.ece.iastate.edu:8080 for url
+When running frontend/backend on localmachine use localhost:8080 for url
+When running frontend/backend on server use sddec25-10.ece.iastate.edu:8080 for url
 */
 export const BACKEND_URL =  "http://sddec25-10.ece.iastate.edu:8080"
 // export const BACKEND_URL = "http://localhost:8080"

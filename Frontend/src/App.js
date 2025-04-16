@@ -8,6 +8,7 @@ import StudentDashboard from "./pages/StudentDashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import CreateAccount from "./pages/CreateAccount";
 import ClassManagement from "./pages/ClassManagement";
+import LiveClass from "./pages/LiveClass";
 
 const App = () => {
   return (
@@ -22,6 +23,7 @@ const App = () => {
         <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
         <Route path="/create-account" element={<CreateAccount />} />
         <Route path="/class-management" element={<ClassManagement />} />
+        <Route path="/live-class" element={<LiveClass />} />
       </Routes>
     </Router>
   );

@@ -96,6 +96,9 @@ const Navbar = () => {
                 <Link className="dropdown-item" to="/class-management">
                   Class Management
                 </Link>
+                <Link className="dropdown-item" to="/live-class">
+                  Live Class
+                </Link>
               </div>
             </li>
           </ul>

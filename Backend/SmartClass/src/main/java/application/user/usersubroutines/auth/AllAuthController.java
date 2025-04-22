@@ -3,6 +3,7 @@ package application.user.usersubroutines.auth;
 import application.courses.CourseService;
 import application.user.User;
 import application.user.usersubroutines.UserService;
+import application.user.usersubroutines.userdtos.UserDTO;
 import application.user.usersubroutines.userdtos.UserLoginRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,8 +80,10 @@ public class AllAuthController {
      * @return list of all users
      */
     @GetMapping("/users")
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> users = userService.getAllUsers();
+    public ResponseEntity<List<UserDTO>> getAllUsers() {
+        List<UserDTO> users = userService.getAllUsers().stream()
+                .map(u -> new UserDTO(u.getId(), u.getUsername(), u.getEmail(), u.getRealName(), u.getBaseRole()))
+                .toList();
         return ResponseEntity.ok(users);
     }
 

@@ -2,6 +2,9 @@ package application.courses;
 
 
 import application.courses.coursedtos.CourseDataTransfer;
+import application.courses.coursedtos.CourseInformationDTO;
+import application.courses.coursedtos.UserSummaryDTO;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import application.user.Role;
@@ -9,6 +12,7 @@ import application.user.User;
 import application.user.usersubroutines.UserRepository;
 import application.user.usersubroutines.UserService;
 
+import java.util.List;
 import java.util.Optional;
 
 import static application.user.Role.STUDENT;
@@ -71,6 +75,40 @@ public class CourseService {
         courseObject.setNumPeople(courseObject.getNumPeople() - 1);
         courseRepository.save(courseObject);
         coursesEnrolledRepository.delete(coursesEnrolled);
+    }
+
+    /**
+     * Builds a custom object for returning information about a course, a solution to the infinite recursion issue
+     * @param courseId the course Id
+     * @return object containing all information on a course, including all enrollments
+     */
+    public CourseInformationDTO courseInformationBuilder(Long courseId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(()-> new RuntimeException("Course not found"));
+        List<UserSummaryDTO> users = course.getCoursesEnrolled().stream()
+                .map(enrollment-> {
+                    User user = enrollment.getUser();
+                    return new UserSummaryDTO(
+                            user.getId(),
+                            user.getUsername(),
+                            user.getEmail(),
+                            user.getRealName(),
+                            user.getBaseRole(),
+                            enrollment.getRole()
+                    );
+                }).toList();
+
+        CourseInformationDTO courseInfo = new CourseInformationDTO(
+                course.getId(),
+                course.getCourseName(),
+                course.getCreatedAt(),
+                course.getNumStudents(),
+                course.getNumPeople(),
+                course.getNumTAs(),
+                users
+        );
+
+        return courseInfo;
     }
 
 

@@ -24,6 +24,7 @@ const LoginModal = () => {
     setError("");
 
     try {
+      console.log(JSON.stringify({ email, password }));
       const response = await fetch(BACKEND_URL + "/api/auth/login", {
         mode: 'cors',
         method: 'POST',
@@ -42,6 +43,7 @@ const LoginModal = () => {
         const text = await response.text();
         data = { message: text || "Login failed" };
       }
+
 
       if (response.ok) {
         console.log('Login successful:', data);

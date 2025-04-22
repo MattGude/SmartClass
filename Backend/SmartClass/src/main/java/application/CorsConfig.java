@@ -14,8 +14,8 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://sddec25-10.ece.iastate.edu:3000") // When running on server
-                        // .allowedOrigins("http://localhost:3000") // Testing on local machine 
+                        //.allowedOrigins("http://sddec25-10.ece.iastate.edu:3000") // When running on server
+                        .allowedOrigins("http://localhost:3000") // Testing on local machine 
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*");
             }

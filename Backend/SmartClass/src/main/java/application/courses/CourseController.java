@@ -1,14 +1,14 @@
 package application.courses;
 
-import application.courses.coursedtos.AssignUserRequest;
-import application.courses.coursedtos.CourseDataTransfer;
-import application.courses.coursedtos.RoleChangeRequest;
+import application.courses.coursedtos.*;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import application.user.Role;
 import application.user.User;
 import application.user.usersubroutines.UserRepository;
+
+import java.util.List;
 
 /**
  * REST Controller for managing course-related operations such as creating courses, assigning users to courses,
@@ -33,6 +33,23 @@ public class CourseController {
         this.courseService = courseService;
         this.userRepository = userRepository;
         this.coursesEnrolledRepository = coursesEnrolledRepository;
+    }
+
+    /**
+     * Retrieve information on all enrollments for a user
+     * @param userId the User id
+     * @return all enrollments for the user
+     */
+    @GetMapping("/enrollments/{userId}")
+    public ResponseEntity<List<EnrollmentDTO>> listAllEnrollments(@PathVariable Long userId) {
+        List<EnrollmentDTO> enrollments = coursesEnrolledRepository.findByUserId(userId).stream()
+                .map(e -> new EnrollmentDTO(
+                        e.getUser().getUsername(),
+                        e.getCourseObject().getCourseName(),
+                        e.getCourseObject().getId(),
+                        e.getRole()
+                )).toList();
+        return ResponseEntity.ok(enrollments);
     }
 
     /**
@@ -63,6 +80,25 @@ public class CourseController {
                 .map(User::getUsername)
                 .orElse("Unknown user");
         return ResponseEntity.ok("User " + username + " assigned to course: " + aur.getCourseId() + " as " + aur.getRole());
+    }
+
+    /**
+     * Un-enrolls a user from a course
+     * @param uer DTO containing user ID, course ID, and raw password
+     * @return response confirming a successful unenrollment
+     */
+    @PostMapping("/unenroll")
+    public ResponseEntity<String> unenrollFromCourse(@Valid @RequestBody UnenrollRequest uer) {
+        courseService.unenrollFromCourse(
+                uer.getUserId(),
+                uer.getCourseId(),
+                uer.getRawPass()
+        );
+        String username = userRepository.findById(uer.getUserId())
+                .map(User::getUsername)
+                .orElse("Unknown user");
+        return ResponseEntity.ok("User " + username + " unenrolled from course: " +
+                uer.getCourseId());
     }
 
     /**

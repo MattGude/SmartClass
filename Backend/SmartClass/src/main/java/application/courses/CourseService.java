@@ -2,12 +2,17 @@ package application.courses;
 
 
 import application.courses.coursedtos.CourseDataTransfer;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import application.user.Role;
 import application.user.User;
 import application.user.usersubroutines.UserRepository;
+import application.user.usersubroutines.UserService;
 
 import java.util.Optional;
+
+import static application.user.Role.STUDENT;
+import static application.user.Role.TA;
 
 /**
  * Service layer handling business logic for course operations
@@ -25,11 +30,47 @@ public class CourseService {
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
     private final CoursesEnrolledRepository coursesEnrolledRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CourseService(UserRepository userRepository, CourseRepository courseRepository, CoursesEnrolledRepository coursesEnrolledRepository) {
+    public CourseService(UserRepository userRepository, CourseRepository courseRepository,
+                         CoursesEnrolledRepository coursesEnrolledRepository,
+                         PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
         this.coursesEnrolledRepository = coursesEnrolledRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    /**
+     * Un-enrolls either a student or TA from a provided course
+     * @param userId id of user to be un-enrolled
+     * @param courseId id of course for user to be un-enrolled from
+     * @param rawPass unencrypted password of user to be un-enrolled
+     */
+    public void unenrollFromCourse(Long userId, Long courseId, String rawPass) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        if (!passwordEncoder.matches(rawPass, user.getPassword())) {
+            throw new RuntimeException("Password mismatch!");
+        }
+        Course courseObject = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+        if (!coursesEnrolledRepository.existsByUserIdAndCourseObjectId(userId, courseId)) {
+            throw new RuntimeException("User not in course");
+        }
+        CoursesEnrolled coursesEnrolled = coursesEnrolledRepository.getByUserIdAndCourseObjectId(userId, courseId);
+        if (coursesEnrolled.getRole() == STUDENT) {
+            courseObject.setNumStudents(courseObject.getNumStudents() - 1);
+        }
+        else if (coursesEnrolled.getRole() == TA) {
+            courseObject.setNumTAs(courseObject.getNumTAs() - 1);
+        }
+        else {
+            throw new RuntimeException("Professor cannot leave course!");
+        }
+        courseObject.setNumPeople(courseObject.getNumPeople() - 1);
+        courseRepository.save(courseObject);
+        coursesEnrolledRepository.delete(coursesEnrolled);
     }
 
 
@@ -49,10 +90,21 @@ public class CourseService {
         if (!courseCode.equals(courseObject.getCourseCode())) {
             throw new RuntimeException("Course code mismatch!");
         }
+        if (coursesEnrolledRepository.existsByUserIdAndCourseObjectId(userId, courseId)) {
+            throw new RuntimeException("Student already in course!");
+        }
+        if (role == STUDENT) {
+            courseObject.setNumStudents(courseObject.getNumStudents() + 1);
+        }
+        else {
+            courseObject.setNumTAs(courseObject.getNumTAs() + 1);
+        }
+        courseObject.setNumPeople(courseObject.getNumPeople() + 1);
         CoursesEnrolled coursesEnrolled = new CoursesEnrolled();
         coursesEnrolled.setUser(user);
         coursesEnrolled.setCourseObject(courseObject);
         coursesEnrolled.setRole(role);
+        courseRepository.save(courseObject);
         coursesEnrolledRepository.save(coursesEnrolled);
     }
 
@@ -82,7 +134,16 @@ public class CourseService {
         if (enrolled.getRole() == roleToAssign) {
             throw new RuntimeException("Student already has this role");
         }
+        else if (enrolled.getRole() == STUDENT && roleToAssign == TA) {
+            course.setNumTAs(course.getNumTAs() + 1);
+            course.setNumStudents(course.getNumStudents() - 1);
+        }
+        else {
+            course.setNumTAs(course.getNumTAs() - 1);
+            course.setNumStudents(course.getNumStudents() + 1);
+        }
         enrolled.setRole(roleToAssign);
+        courseRepository.save(course);
         coursesEnrolledRepository.save(enrolled);
     }
 
@@ -103,6 +164,7 @@ public class CourseService {
         Course course = new Course();
         course.setCourseName(cdt.getCourseName());
         course.setCourseCode(cdt.getCourseCode());
+        course.setNumPeople(1);
         Course newSavedCourse = courseRepository.save(course);
 
         CoursesEnrolled enrolled = new CoursesEnrolled();

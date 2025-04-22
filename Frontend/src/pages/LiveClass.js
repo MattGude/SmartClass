@@ -17,6 +17,8 @@ const LiveClass = () => {
     console.log("Retrieved username from localStorage:", savedUsername); // Add this line to check
     if (savedUsername) {
       setUsername(savedUsername);
+    } else {
+      setUsername("Unknown");
     }
 
     // Recieve a message from socket
@@ -36,8 +38,9 @@ const LiveClass = () => {
   }, []);
   // Sending message to socket
   const sendMessage = () => {
+    // Check if message is empty string
     if (input.trim() !== "") {
-      socket.current.send(input); // Send message to server
+      socket.current.send(username + ": " + input); // Send message to server
       setInput(""); // Empty text box
     }
   };

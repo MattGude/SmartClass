@@ -77,6 +77,11 @@ public class CourseService {
         coursesEnrolledRepository.delete(coursesEnrolled);
     }
 
+    /**
+     * Builds a custom object for returning information about a course, a solution to the infinite recursion issue
+     * @param courseId the course Id
+     * @return object containing all information on a course, including all enrollments
+     */
     public CourseInformationDTO courseInformationBuilder(Long courseId) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(()-> new RuntimeException("Course not found"));

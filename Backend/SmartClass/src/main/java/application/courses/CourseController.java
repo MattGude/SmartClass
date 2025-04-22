@@ -54,6 +54,11 @@ public class CourseController {
         return ResponseEntity.ok(enrollments);
     }
 
+    /**
+     * Retrieve all information for a course
+     * @param courseId the Course id
+     * @return all information for the course
+     */
     @GetMapping("/info/{courseId}")
     public ResponseEntity<CourseInformationDTO> courseInformation(@PathVariable Long courseId) {
         CourseInformationDTO courseInfo = courseService.courseInformationBuilder(courseId);

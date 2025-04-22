@@ -1,0 +1,18 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\Backend",
+    "\\Backend\\SmartClass",
+    "\\Backend\\SmartClass\\src",
+    "\\Backend\\SmartClass\\src\\main",
+    "\\Backend\\SmartClass\\src\\main\\java",
+    "\\Backend\\SmartClass\\src\\main\\java\\application",
+    "\\Backend\\SmartClass\\src\\main\\java\\application\\courses",
+    "\\Backend\\SmartClass\\src\\main\\java\\application\\courses\\coursedtos",
+    "\\Frontend",
+    "\\Frontend\\src",
+    "\\Frontend\\src\\pages"
+  ],
+  "SelectedNode": "\\Frontend\\src\\pages",
+  "PreviewInSolutionExplorer": false
+}

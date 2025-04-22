@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import blackRectangle from "../assets/images/BlackRectangle.png";
+import { BACKEND_WS } from "../config.js";
 
 const LiveClass = () => {
   const [messages, setMessages] = useState([]);
@@ -11,7 +12,7 @@ const LiveClass = () => {
 
   useEffect(() => {
     // Connect to web socket
-    socket.current = new WebSocket("ws://localhost:8080/live-class");
+    socket.current = new WebSocket(BACKEND_WS + "live-class");
     // Get the username for messages
     const savedUsername = localStorage.getItem("username");
     console.log("Retrieved username from localStorage:", savedUsername); // Add this line to check

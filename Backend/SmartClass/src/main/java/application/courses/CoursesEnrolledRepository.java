@@ -34,4 +34,20 @@ public interface CoursesEnrolledRepository extends JpaRepository<CoursesEnrolled
      * @return the enrollment record, if found
      */
     Optional<CoursesEnrolled> findByUserIdAndCourseObjectId(Long userId, Long courseId);
+
+    /**
+     * Gets a specific enrollment between a user and a course, if it exists
+     * @param userId the user ID
+     * @param courseId the course ID
+     * @return the enrollment, if found
+     */
+    CoursesEnrolled getByUserIdAndCourseObjectId(Long userId, Long courseId);
+
+    /**
+     * Checks if a specific enrollment between a user and course exists
+     * @param userId the user ID
+     * @param courseId the courseId
+     * @return boolean value of if course exists
+     */
+    boolean existsByUserIdAndCourseObjectId(Long userId, Long courseId);
 }

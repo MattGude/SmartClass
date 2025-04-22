@@ -2,6 +2,7 @@ package application.user;
 
 
 import application.courses.CoursesEnrolled;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

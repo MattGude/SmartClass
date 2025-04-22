@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,12 +27,22 @@ public class Course {
      * Ex. Senior Design Project 1
      */
     private String courseName;
+
+    @Column(updatable = false)
+    @CreationTimestamp
+    LocalDateTime createdAt;
     /**
      * A secure code given to the professor on course creation(eventually)
      * Used by a student to enroll in the course
      * Ex. ABC123
      */
     private String courseCode;
+
+    private long numStudents;
+
+    private long numTAs;
+
+    private long numPeople;
 
     /**
      * The list of users enrolled in this course, with their specific roles.

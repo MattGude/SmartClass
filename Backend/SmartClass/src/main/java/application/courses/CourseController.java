@@ -3,6 +3,7 @@ package application.courses;
 import application.courses.coursedtos.AssignUserRequest;
 import application.courses.coursedtos.CourseDataTransfer;
 import application.courses.coursedtos.RoleChangeRequest;
+import application.courses.coursedtos.UnenrollRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -63,6 +64,25 @@ public class CourseController {
                 .map(User::getUsername)
                 .orElse("Unknown user");
         return ResponseEntity.ok("User " + username + " assigned to course: " + aur.getCourseId() + " as " + aur.getRole());
+    }
+
+    /**
+     * Un-enrolls a user from a course
+     * @param uer DTO containing user ID, course ID, and raw password
+     * @return response confirming a successful unenrollment
+     */
+    @PostMapping("/unenroll")
+    public ResponseEntity<String> unenrollFromCourse(@Valid @RequestBody UnenrollRequest uer) {
+        courseService.unenrollFromCourse(
+                uer.getUserId(),
+                uer.getCourseId(),
+                uer.getRawPass()
+        );
+        String username = userRepository.findById(uer.getUserId())
+                .map(User::getUsername)
+                .orElse("Unknown user");
+        return ResponseEntity.ok("User " + username + " unenrolled from course: " +
+                uer.getCourseId());
     }
 
     /**

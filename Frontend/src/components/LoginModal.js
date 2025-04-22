@@ -63,8 +63,8 @@ const LoginModal = () => {
         console.log("Added " + user.realName + " to localStorage");
         localStorage.setItem("createdAt", user.createdAt);
         console.log("Added " + user.createdAt + " to localStorage");
-        localStorage.setItem("roles", JSON.stringify(user.roles));
-        console.log( "Added " + user.roles + " to localStorage");
+        // localStorage.setItem("roles", JSON.stringify(user.roles));
+        // console.log( "Added " + user.roles + " to localStorage");
           // TODO ADD account type to local storage
           // Switch nav bar, if student account only show student dashboard,
           // if professor account show professor dashboard, if none, show example dashboard

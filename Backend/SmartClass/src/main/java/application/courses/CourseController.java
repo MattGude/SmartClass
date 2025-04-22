@@ -22,6 +22,7 @@ public class CourseController {
     private final CourseService courseService;
     private final UserRepository userRepository;
     private final CoursesEnrolledRepository coursesEnrolledRepository;
+    private final CourseRepository courseRepository;
 
     /**
      * Initialize services and repositories
@@ -29,10 +30,11 @@ public class CourseController {
      * @param userRepository repository for accessing user data
      * @param coursesEnrolledRepository repository for course enrollment relations
      */
-    public CourseController(CourseService courseService, UserRepository userRepository, CoursesEnrolledRepository coursesEnrolledRepository) {
+    public CourseController(CourseService courseService, UserRepository userRepository, CoursesEnrolledRepository coursesEnrolledRepository, CourseRepository courseRepository) {
         this.courseService = courseService;
         this.userRepository = userRepository;
         this.coursesEnrolledRepository = coursesEnrolledRepository;
+        this.courseRepository = courseRepository;
     }
 
     /**
@@ -50,6 +52,12 @@ public class CourseController {
                         e.getRole()
                 )).toList();
         return ResponseEntity.ok(enrollments);
+    }
+
+    @GetMapping("/info/{courseId}")
+    public ResponseEntity<CourseInformationDTO> courseInformation(@PathVariable Long courseId) {
+        CourseInformationDTO courseInfo = courseService.courseInformationBuilder(courseId);
+        return ResponseEntity.ok(courseInfo);
     }
 
     /**

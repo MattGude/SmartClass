@@ -45,17 +45,26 @@ public class AllAuthController {
     public ResponseEntity<?> allLogin(@Valid @RequestBody UserLoginRequest userLogin) {
         try {
             User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
-
+            
+            // Convert User entity to UserDTO to avoid circular references
+            UserDTO userDTO = new UserDTO(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getRealName(),
+                user.getBaseRole()
+            );
+            
+            // Build response with the DTO instead of the entity
             Map<String, Object> response = new HashMap<>();
             response.put("message", "User logged in!");
-            response.put("user", user);
-
+            response.put("user", userDTO);
+            
             return ResponseEntity.ok(response);
-
+            
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
         }
-
     }
 
     /**

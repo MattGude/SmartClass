@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
@@ -13,9 +12,20 @@ const LoginModal = () => {
   // Check if user is already logged in
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (token) {
-      // If token exists, redirect to dashboard
-      navigate("/student-dashboard");
+    const rawUser = localStorage.getItem("user");
+    const user = rawUser ? JSON.parse(rawUser) : null;
+    const role = user?.base_role?.toLowerCase();
+
+    if (token && role) {
+      let destination = "/";
+      if (role === "student") {
+        destination = "/student-dashboard";
+      } else if (role === "professor") {
+        destination = "/teacher-dashboard";
+      } else if (role === "ta") {
+        destination = "/ta-dashboard";
+      }
+      navigate(destination);
     }
   }, [navigate]);
 
@@ -25,10 +35,10 @@ const LoginModal = () => {
 
     try {
       const response = await fetch(BACKEND_URL + "/api/auth/login", {
-        mode: 'cors',
-        method: 'POST',
+        mode: "cors",
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ email, password }),
       });
@@ -44,53 +54,72 @@ const LoginModal = () => {
       }
 
       if (response.ok) {
-        console.log('Login successful:', data);
+        console.log("Login successful:", data);
 
         if (data) {
           const user = data.user;
-        // Store user fields in localStorage
-        localStorage.setItem("id", user.id);
-        console.log("Added " + user.id + " to localStorage");
-        localStorage.setItem("username", user.username);
-        console.log("Added " + user.username + " to localStorage");
-        localStorage.setItem("email", user.email);
-        console.log("Added " + user.email + " to localStorage");
-        localStorage.setItem("baseRole", user.baseRole);
-        console.log("Added " + user.baseRole + " to localStorage");
-        localStorage.setItem("realName", user.realName);
-        console.log("Added " + user.realName + " to localStorage");
-        localStorage.setItem("createdAt", user.createdAt);
-        console.log("Added " + user.createdAt + " to localStorage");
-        localStorage.setItem("roles", JSON.stringify(user.roles));
-        console.log( "Added " + user.roles + " to localStorage");
-          // TODO ADD account type to local storage
-          // Switch nav bar, if student account only show student dashboard,
-          // if professor account show professor dashboard, if none, show example dashboard
+
+          // Store individual user fields
+          localStorage.setItem("id", user.id);
+          console.log("Added " + user.id + " to localStorage");
+          localStorage.setItem("username", user.username);
+          console.log("Added " + user.username + " to localStorage");
+          localStorage.setItem("email", user.email);
+          console.log("Added " + user.email + " to localStorage");
+          localStorage.setItem("baseRole", user.baseRole);
+          console.log("Added " + user.baseRole + " to localStorage");
+          localStorage.setItem("realName", user.realName);
+          console.log("Added " + user.realName + " to localStorage");
+          localStorage.setItem("createdAt", user.createdAt);
+          console.log("Added " + user.createdAt + " to localStorage");
+          localStorage.setItem("roles", JSON.stringify(user.roles));
+          console.log("Added " + user.roles + " to localStorage");
+
+          // Store full user object for navbar
+          const userPayload = {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            base_role: user.baseRole?.toLowerCase(),
+            realName: user.realName,
+            createdAt: user.createdAt,
+            roles: user.roles,
+          };
+          localStorage.setItem("user", JSON.stringify(userPayload));
+          console.log("Saved full user object:", userPayload);
 
           if (rememberMe) {
             localStorage.setItem("rememberMe", "true");
           }
-        }
 
-        // Hide the modal using Bootstrap's API
-        const modalElement = document.getElementById("loginModal");
-        if (window.bootstrap && window.bootstrap.Modal) {
-          const modal = bootstrap.Modal.getInstance(modalElement);
-          if (modal) {
-            modal.hide();
+          // Hide the modal using Bootstrap's API
+          const modalElement = document.getElementById("loginModal");
+          if (window.bootstrap && window.bootstrap.Modal) {
+            const modal = bootstrap.Modal.getInstance(modalElement);
+            if (modal) {
+              modal.hide();
+            }
           }
-        }
 
-        // Manually remove the backdrop to stop the dimming effect
-        const backdrop = document.querySelector(".modal-backdrop");
-        if (backdrop) {
-          backdrop.remove();
-        }
+          // Manually remove the backdrop
+          const backdrop = document.querySelector(".modal-backdrop");
+          if (backdrop) {
+            backdrop.remove();
+          }
 
-        // Navigate to the student dashboard after successful login
-        setTimeout(() => {
-          navigate("/student-dashboard");
-        }, 500); // Give the reload some time before navigating
+          const normalizedRole = user.baseRole?.toLowerCase();
+          let destination = "/";
+
+          if (normalizedRole === "student") {
+            destination = "/student-dashboard";
+          } else if (normalizedRole === "professor") {
+            destination = "/teacher-dashboard";
+          }
+
+          setTimeout(() => {
+            navigate(destination);
+          }, 500);
+        }
       } else {
         setError(data.message || `Error ${response.status}: Login failed`);
       }

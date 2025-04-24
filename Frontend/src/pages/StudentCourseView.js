@@ -5,7 +5,7 @@ import LoginModal from "../components/LoginModal";
 import "../styles/ClassManagement.css";
 import { BACKEND_URL } from "../config";
 
-const ClassDetails = () => {
+const StudentCourseView = () => {
   const { courseId } = useParams();
   const [activeTab, setActiveTab] = useState("announcements");
   const [classData, setClassData] = useState(null);
@@ -20,6 +20,7 @@ const ClassDetails = () => {
         if (response.ok) {
           const data = await response.json();
           setClassData(data);
+          console.log(data);
         } else {
           console.error("Failed to fetch class data");
           setClassData({ failed: true });
@@ -173,4 +174,4 @@ const ClassDetails = () => {
   );
 };
 
-export default ClassDetails;
+export default StudentCourseView;

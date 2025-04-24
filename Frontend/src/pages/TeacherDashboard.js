@@ -34,7 +34,9 @@ const TeacherDashboard = () => {
             name: item.courseName,
             subject: item.role,
             description: `Course ID: ${item.courseId}` + ` Course Code: ${item.courseCode}`,
-            courseCode: item.courseCode
+            courseCode: item.courseCode,
+            courseId: item.courseId,
+            role: item.role,
           }));
           setClasses(formattedClasses);
           
@@ -132,7 +134,12 @@ const TeacherDashboard = () => {
                 <h5>{classItem.name}</h5>
                 <p>Subject: {classItem.subject}</p>
                 <p>Description: {classItem.description}</p>
-                <button className="btn btn-info">Manage Class</button>
+                <Link
+                  to={`/manage/${classItem.courseId}`}
+                  className="btn btn-primary"
+                >
+                  View Class
+                </Link>
               </div>
             ))}
           </div>

@@ -10,6 +10,8 @@ import TeacherDashboard from "./pages/TeacherDashboard";
 import CreateAccount from "./pages/CreateAccount";
 import ClassManagement from "./pages/ClassManagement";
 import './styles/App.css';
+import StudentCourseView from "./pages/StudentCourseView";
+import TeacherCourseView from "./pages/TeacherCourseView";
 
 const App = () => {
   return (
@@ -26,6 +28,8 @@ const App = () => {
             <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
             <Route path="/create-account" element={<CreateAccount />} />
             <Route path="/class-management" element={<ClassManagement />} />
+            <Route path="/class/:courseId" element={<StudentCourseView />} />
+            <Route path="/manage/:courseId" element={<TeacherCourseView />} />
           </Routes>
         </div>
         <Footer />

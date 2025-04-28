@@ -5,6 +5,7 @@ import application.user.User;
 import application.user.usersubroutines.UserService;
 import application.user.usersubroutines.userdtos.UserDTO;
 import application.user.usersubroutines.userdtos.UserLoginRequest;
+import application.user.usersubroutines.userdtos.UserModificationDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -82,6 +83,12 @@ public class AllAuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Deletion failed: " + e.getMessage());
         }
     }
+
+    @PostMapping("/modifyuser")
+    public ResponseEntity<String> modifyUser(@Valid  @RequestBody UserModificationDTO umdto) {
+        return ResponseEntity.ok("TODO :(");
+    }
+
 
     /**
      * Retrieves a list of all users

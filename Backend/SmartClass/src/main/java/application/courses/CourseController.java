@@ -55,6 +55,7 @@ public class CourseController {
         return ResponseEntity.ok(enrollments);
     }
 
+
     /**
      * Retrieve all information for a course
      * @param courseId the Course id
@@ -75,6 +76,15 @@ public class CourseController {
     public ResponseEntity<String> createCourse(@Valid @RequestBody CourseDataTransfer cdt) {
         Course createdCourse = courseService.createCourse(cdt);
         return ResponseEntity.ok("Course created with ID: " + createdCourse.getId());
+    }
+    @PostMapping("/changename")
+    public ResponseEntity<String> updateCourseName(@Valid @RequestBody CourseChangeDTO courseChangeDTO) {
+
+        Course oldCourse = courseRepository.getById(courseChangeDTO.getCourseId());
+        String oldCourseName = oldCourse.getCourseName();
+        Course updatedCourse = courseService.updateCourseName(courseChangeDTO);
+        return ResponseEntity.ok("Course: " + oldCourseName + " changed to: " +
+                updatedCourse.getCourseName());
     }
 
     /**

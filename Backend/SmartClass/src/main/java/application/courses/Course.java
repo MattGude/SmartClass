@@ -38,6 +38,8 @@ public class Course {
      */
     private String courseCode;
 
+    private String courseSubject;
+
     private long numStudents;
 
     private long numTAs;

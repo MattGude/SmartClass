@@ -1,6 +1,7 @@
 package application.courses;
 
 
+import application.courses.coursedtos.CourseChangeDTO;
 import application.courses.coursedtos.CourseDataTransfer;
 import application.courses.coursedtos.CourseInformationDTO;
 import application.courses.coursedtos.UserSummaryDTO;
@@ -203,6 +204,7 @@ public class CourseService {
         course.setCourseName(cdt.getCourseName());
         course.setCourseCode(cdt.getCourseCode());
         course.setNumPeople(1);
+        course.setCourseSubject(cdt.getCourseSubject());
         Course newSavedCourse = courseRepository.save(course);
 
         CoursesEnrolled enrolled = new CoursesEnrolled();
@@ -211,5 +213,20 @@ public class CourseService {
         enrolled.setRole(Role.PROFESSOR);
         coursesEnrolledRepository.save(enrolled);
         return newSavedCourse;
+    }
+
+    public Course updateCourseName(CourseChangeDTO courseChangeDTO) {
+        User user = userRepository.findById(courseChangeDTO.getCreatorId())
+                .orElseThrow(() -> new RuntimeException("No user found"));
+
+        if (user.getBaseRole() != Role.PROFESSOR) {
+            throw new RuntimeException("Only certified professors can update courses");
+        }
+
+        Course courseToUpdate = courseRepository.getById(courseChangeDTO.getCourseId());
+        courseToUpdate.setCourseName(courseChangeDTO.getUpdatedCourseName());
+        Course newUpdatedCourse = courseRepository.save(courseToUpdate);
+
+        return newUpdatedCourse;
     }
 }

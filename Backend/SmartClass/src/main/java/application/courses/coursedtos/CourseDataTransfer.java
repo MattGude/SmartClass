@@ -16,4 +16,5 @@ public class CourseDataTransfer {
     @NotNull private String courseName;
     @NotNull private String courseCode;
     @NotNull private Long creatorId;
+    @NotNull private String courseSubject;
 }

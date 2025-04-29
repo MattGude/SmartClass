@@ -44,5 +44,21 @@ public class Message {
         user_name = name;
     }
 
+//    public Long getConversationId() {
+//        return conversationId;
+//    }
+//    public Long getSenderId() {
+//        return senderId;
+//    }
+//    public LocalDateTime getSentAt() {
+//        return sentAt;
+//    }
+    public String getUsername() {
+        return user_name;
+    }
+    public String getMessage() {
+        return message;
+    }
+
 }
 

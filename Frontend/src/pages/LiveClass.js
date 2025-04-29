@@ -4,6 +4,7 @@ import LoginModal from "../components/LoginModal";
 import blackRectangle from "../assets/images/BlackRectangle.png";
 import { BACKEND_WS } from "../config.js";
 import { useParams } from 'react-router-dom';
+import { BACKEND_URL } from "../config.js";
 
 const LiveClass = () => {
   const [messages, setMessages] = useState([]);
@@ -13,8 +14,25 @@ const LiveClass = () => {
   const [anonymous, setAnonymous] = useState(false);
   const [userId, setUserId] = useState();
   const { conversationId } = useParams(); // <- read the room id from URL!
+  const [loadingHistory, setLoadingHistory] = useState(true);
 
   useEffect(() => {
+    // Fetch Previous messages from database and display them in the chat window
+    const fetchPreviousMessages = async () => {
+      try {
+        const response = await fetch(BACKEND_URL + `/api/messages/conversation/${conversationId}`);
+        const data = await response.json();
+        console.log("Fetched previous messages:", data);
+  
+        // Pre-load previous messages
+        setMessages(data.map(msg => `${msg.username}: ${msg.message}`)); // Assuming your message object structure
+        setLoadingHistory(false);
+      } catch (error) {
+        console.error("Failed to load previous messages", error);
+      }
+    };
+  
+    fetchPreviousMessages();
     // Connect to web socket
     socket.current = new WebSocket(BACKEND_WS + "/live-class");
     // Get the username for messages
@@ -46,7 +64,7 @@ const LiveClass = () => {
     return () => {
       socket.current.close();
     };
-  }, []);
+  }, [conversationId]);
   // Sending message to socket
   const sendMessage = () => {
     // Check if message is empty string

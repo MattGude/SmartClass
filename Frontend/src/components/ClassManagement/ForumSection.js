@@ -216,6 +216,7 @@ const ForumSection = ({ classId }) => {
             >
               {showReplyBox[post.id] ? "Cancel" : "Reply"}
             </button>
+
             {posts.some((p) => p.parentId === post.id) && (
               <button
                 className="btn btn-sm btn-outline-secondary"
@@ -229,30 +230,36 @@ const ForumSection = ({ classId }) => {
                 {expandedThreads[post.id] ? "Hide Thread" : "Show Thread"}
               </button>
             )}
-            <button
-              className="btn btn-sm btn-outline-warning"
-              onClick={() => {
-                setEditingPostId(post.id);
-                setEditText(post.content);
-              }}
-            >
-              Edit
-            </button>
-            <button
-              className="btn btn-sm btn-outline-danger"
-              onClick={() => handleDelete(post.id)}
-            >
-              Delete
-            </button>
-            {editingPostId === post.id && (
-              <button
-                className="btn btn-sm btn-success"
-                onClick={() => handleEditSubmit(post.id)}
-              >
-                Save
-              </button>
+
+            {String(post.userId) === String(userId) && (
+              <>
+                <button
+                  className="btn btn-sm btn-outline-warning"
+                  onClick={() => {
+                    setEditingPostId(post.id);
+                    setEditText(post.content);
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  className="btn btn-sm btn-outline-danger"
+                  onClick={() => handleDelete(post.id)}
+                >
+                  Delete
+                </button>
+                {editingPostId === post.id && (
+                  <button
+                    className="btn btn-sm btn-success"
+                    onClick={() => handleEditSubmit(post.id)}
+                  >
+                    Save
+                  </button>
+                )}
+              </>
             )}
           </div>
+          
           {showReplyBox[post.id] && (
             <form onSubmit={(e) => handleReplySubmit(e, post.id)}>
               <textarea

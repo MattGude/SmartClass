@@ -2,17 +2,25 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
+import ConversationList from "../components/ConversationList";
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
   const [classes, setClasses] = useState([]);
   const [username, setUsername] = useState(""); // State to hold the username
+  const [userId, setUserId] = useState(""); // State to hold the username
+  const [selectedConversation, setSelectedConversation] = useState(null); // Holds list of conversations for this student
+  const [conversations, setConversations] = useState([]);
 
   useEffect(() => {
+    // Get username and userId from storage and save them to local variables username and userId
     const savedUsername = localStorage.getItem("username");
-    console.log("Retrieved username from localStorage:", savedUsername); // Add this line to check
+    const savedUserId = localStorage.getItem("id");
     if (savedUsername) {
       setUsername(savedUsername);
+    }
+    if (savedUserId) {
+      setUserId(savedUserId);
     }
   }, []);
 
@@ -46,7 +54,7 @@ const StudentDashboard = () => {
         {/* Student Dashboard */}
         <div className="container">
           <div className="dashboard-header">
-          <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
+            <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
             <button
               className="join-class-btn"
               data-bs-toggle="modal"
@@ -98,6 +106,25 @@ const StudentDashboard = () => {
               </div>
             </div>
           </div>
+        </div>
+        {/* Joinable Live Lectures */}
+        <div id="lectures">
+          <h1>Live Chat</h1>
+
+          {!selectedConversation ? (
+            <ConversationList
+              userId={userId}
+              onSelect={(conv) => {
+                console.log("Joining conversation:", conv);
+                setSelectedConversation(conv);
+              }}
+            />
+          ) : (
+            <div>
+              <h2>Chatroom: {selectedConversation.title}</h2>
+              {/* Replace with WebSocketChatRoom component */}
+            </div>
+          )}
         </div>
       </div>
     </div>

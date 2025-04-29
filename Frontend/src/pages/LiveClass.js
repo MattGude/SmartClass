@@ -18,7 +18,7 @@ const LiveClass = () => {
     socket.current = new WebSocket(BACKEND_WS + "/live-class");
     // Get the username for messages
     const savedUsername = localStorage.getItem("username");
-    // console.log("Retrieved username from localStorage:", savedUsername); // Add this line to check
+    
     // Check if user's data is saved. They shouldn't be allowed to access this page without it, but let's play it safe
     if (savedUsername) {
       setUsername(savedUsername);

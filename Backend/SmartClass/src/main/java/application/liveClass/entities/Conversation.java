@@ -1,9 +1,12 @@
 package application.liveClass.entities;
 
 import application.liveClass.entities.ConversationParticipant;
+import application.user.User;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Conversation is the "chatroom" which holds all the information for a conversation.
@@ -34,8 +37,24 @@ public class Conversation {
      * List of users in this conversation
      * Map to backend table "conversations"
      */
-    @OneToMany(mappedBy = "conversation")
-    private List<ConversationParticipant> participants;
+//    @OneToMany(mappedBy = "conversation")
+//    private List<ConversationParticipant> participants;
+
+    @ManyToMany
+    @JoinTable(
+            name = "conversation_participants",
+            joinColumns = @JoinColumn(name = "conversation_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set<User> participants = new HashSet<>();
 
     // Getters, Setters, Constructors
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
 }

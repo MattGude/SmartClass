@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom"; // <- added useNavigate
+import { useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import ForumSection from "../components/ClassManagement/ForumSection"; // <- import your ForumSection
@@ -33,66 +33,66 @@ const StudentCourseView = () => {
     fetchClassData();
   }, [courseId]);
 
-  const handleUnenroll = async (courseId) => {
-    const rawPass = prompt("Enter your course password to confirm unenrollment:");
-    if (!rawPass) {
-      return alert("Password is required to unenroll.");
-    }
-    try {
-      const response = await fetch(`${BACKEND_URL}/api/course/unenroll`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          userId: userId,
-          courseId: courseId,
-          rawPass,
-        }),
-      });
+ const handleUnenroll = async (courseId) => {
+  const rawPass = prompt("Enter your course password to confirm unenrollment:");
+  
+  if (!rawPass) {
+    return alert("Password is required to unenroll.");
+  }
 
-      if (response.ok) {
-        alert("You have successfully unenrolled from the course.");
-        setTimeout(() => {
-          navigate("/student-dashboard");
-        }, 500);
-      } else {
-        alert("Failed to unenroll. Please check the password and try again.");
-      }
-    } catch (error) {
-      console.error("Error unenrolling from course:", error);
-      alert("An error occurred. Please try again later.");
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/course/unenroll`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        userId: userId,  // Use the userId passed explicitly
+        courseId: courseId,  // Use the courseId passed explicitly
+        rawPass,
+      }),
+    });
+
+    if (response.ok) {
+      alert("You have successfully unenrolled from the course.");
+      setTimeout(() => {
+        navigate("/student-dashboard"); // Navigate to the student dashboard after unenrolling
+      }, 500); // Give the reload some time before navigating
+    } else {
+      alert("Failed to unenroll. Please check the password and try again.");
     }
-  };
+  } catch (error) {
+    console.error("Error unenrolling from course:", error);
+    alert("An error occurred. Please try again later.");
+  }
+};
+
+  
 
   const renderStudents = (students) => {
     const studentList = students.filter((user) => user.courseRole === "STUDENT");
 
-    if (studentList.length === 0) {
-      return <p className="text-muted">No students enrolled yet.</p>;
-    }
+  if (studentList.length === 0) {
+    return <p className="text-muted">No students enrolled yet.</p>;
+  }
 
-    return studentList.map((student) => (
-      <div
-        key={student.id}
-        className="border-bottom py-2 d-flex justify-content-between align-items-center"
-      >
-        <div>
-          <div>{student.username}</div>
-          <small className="text-muted">{student.email}</small>
-        </div>
-        <span className="badge bg-primary">{student.courseRole}</span>
+  return studentList.map((student) => (
+    <div
+      key={student.id}
+      className="border-bottom py-2 d-flex justify-content-between align-items-center"
+    >
+      <div>
+        <div>{student.username}</div>
+        <small className="text-muted">{student.email}</small>
       </div>
-    ));
+      <span className="badge bg-primary">{student.courseRole}</span>
+    </div>
+  ));
   };
 
   if (!classData) {
     return <div className="text-center mt-5">Loading class details...</div>;
   }
-
-  const currentUser = {
-    fullName: localStorage.getItem("username") || "Unknown Student",
-  };
 
   return (
     <div className="bg-light min-vh-100 pt-5">
@@ -104,8 +104,20 @@ const StudentCourseView = () => {
             <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
             <p className="text-muted">Not currently tracked</p>
           </div>
+          <div className="d-flex gap-2">
+            <button className="btn btn-outline-secondary">Students</button>
+            <button className="btn btn-outline-secondary">Materials</button>
+            <button
+              className="btn btn-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#createQuestionModal"
+            >
+              Create Question
+            </button>
+          </div>
         </div>
 
+        {/* Tabs reordered: Announcements first */}
         <ul className="nav nav-tabs mb-3">
           {["announcements", "questions", "students", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">

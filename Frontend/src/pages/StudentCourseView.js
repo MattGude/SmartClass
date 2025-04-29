@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
+import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
 import { BACKEND_URL } from "../config";
 
 const StudentCourseView = () => {
   const { courseId } = useParams();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("announcements");
   const [classData, setClassData] = useState(null);
   const userId = parseInt(localStorage.getItem("id"));
-
-
 
   useEffect(() => {
     const fetchClassData = async () => {
@@ -67,8 +67,6 @@ const StudentCourseView = () => {
   }
 };
 
-  
-
   const renderStudents = (students) => {
     const studentList = students.filter((user) => user.courseRole === "STUDENT");
 
@@ -93,6 +91,10 @@ const StudentCourseView = () => {
   if (!classData) {
     return <div className="text-center mt-5">Loading class details...</div>;
   }
+
+  const currentUser = {
+    fullName: localStorage.getItem("username") || "Unknown Student",
+  };
 
   return (
     <div className="bg-light min-vh-100 pt-5">
@@ -139,9 +141,10 @@ const StudentCourseView = () => {
         )}
 
         {activeTab === "questions" && (
-          <div className="question-list">
-            <p className="text-muted">No questions created yet.</p>
-          </div>
+          <ForumSection
+            user={currentUser}
+            classId={courseId}
+          />
         )}
 
         {activeTab === "students" && (

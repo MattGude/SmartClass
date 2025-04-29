@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
 import ConversationList from "../components/ConversationList";
+import { useNavigate } from 'react-router-dom';
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
@@ -11,6 +12,7 @@ const StudentDashboard = () => {
   const [userId, setUserId] = useState(""); // State to hold the username
   const [selectedConversation, setSelectedConversation] = useState(null); // Holds list of conversations for this student
   const [conversations, setConversations] = useState([]);
+  const navigate = useNavigate(); // Navigates to the live class page when link is clicked
 
   useEffect(() => {
     // Get username and userId from storage and save them to local variables username and userId
@@ -116,7 +118,8 @@ const StudentDashboard = () => {
               userId={userId}
               onSelect={(conv) => {
                 console.log("Joining conversation:", conv);
-                setSelectedConversation(conv);
+                // setSelectedConversation(conv);
+                navigate(`/live-class/${conv.id}`);
               }}
             />
           ) : (

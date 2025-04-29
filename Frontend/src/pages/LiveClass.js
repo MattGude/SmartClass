@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import blackRectangle from "../assets/images/BlackRectangle.png";
 import { BACKEND_WS } from "../config.js";
+import { useParams } from 'react-router-dom';
 
 const LiveClass = () => {
   const [messages, setMessages] = useState([]);
@@ -11,14 +12,14 @@ const LiveClass = () => {
   const [username, setUsername] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [userId, setUserId] = useState();
-  const [conversationId, setConversationId] = useState();
+  const { conversationId } = useParams(); // <- read the room id from URL!
 
   useEffect(() => {
     // Connect to web socket
     socket.current = new WebSocket(BACKEND_WS + "/live-class");
     // Get the username for messages
     const savedUsername = localStorage.getItem("username");
-    
+
     // Check if user's data is saved. They shouldn't be allowed to access this page without it, but let's play it safe
     if (savedUsername) {
       setUsername(savedUsername);
@@ -30,7 +31,7 @@ const LiveClass = () => {
     const savedUserId = localStorage.getItem("id");
     setUserId(savedUserId);
     // console.log("Retrieved username from localStorage:", savedUserId); // Add this line to check
-
+  
     // Recieve a message from socket
     socket.current.onmessage = (event) => {
       // Add message to list
@@ -54,7 +55,7 @@ const LiveClass = () => {
       const messagejson = {
         name: username,
         senderId: userId,
-        conversationId: 1,
+        conversationId: conversationId,
         message: input
       }
 

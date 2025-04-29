@@ -23,7 +23,8 @@ const App = () => {
         <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
         <Route path="/create-account" element={<CreateAccount />} />
         <Route path="/class-management" element={<ClassManagement />} />
-        <Route path="/live-class" element={<LiveClass />} />
+        {/* <Route path="/live-class" element={<LiveClass />} /> */}
+        <Route path="/live-class/:conversationId" element={<LiveClass  />} />
       </Routes>
     </Router>
   );

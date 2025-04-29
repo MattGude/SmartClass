@@ -1,4 +1,4 @@
-package application.liveClass;
+package application.liveClass.entities;
 
 import application.user.User;
 import jakarta.persistence.*;

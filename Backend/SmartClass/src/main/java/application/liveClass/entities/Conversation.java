@@ -1,5 +1,6 @@
-package application.liveClass;
+package application.liveClass.entities;
 
+import application.liveClass.entities.ConversationParticipant;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;

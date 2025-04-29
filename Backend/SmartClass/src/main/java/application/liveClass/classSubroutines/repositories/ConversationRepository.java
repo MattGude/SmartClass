@@ -1,6 +1,6 @@
-package application.liveClass.classSubroutines;
+package application.liveClass.classSubroutines.repositories;
 
-import application.liveClass.Conversation;
+import application.liveClass.entities.Conversation;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**

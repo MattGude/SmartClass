@@ -91,15 +91,19 @@ const TeacherDashboard = () => {
       });
   
       if (response.ok) {
-        const data = await response.json();
-        console.log("Course created:", data);
+          const contentType = response.headers.get("content-type");
+          const isJson = contentType && contentType.includes("application/json");
+          const data = isJson ? await response.json() : await response.text();
+          console.log("Course created:", data);
+        
   
         // Optionally update class list or UI here
         setClasses([...classes, classDetails]);
-        alert("Class created successfully!");
+        window.location.reload();
+        // alert("Class created successfully!");
       } else {
         console.error("Failed to create course.");
-        alert("Failed to create class.");
+        // alert("Failed to create class.");
       }
     } catch (error) {
       console.error("Error creating course:", error);
@@ -117,7 +121,7 @@ const TeacherDashboard = () => {
         {/* Teacher Dashboard */}
         <div className="container">
           <div className="dashboard-header">
-          <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
+          <h2>{username ? `${username}'s` : "Teacher"} Dashboard</h2>
             <button
               className="create-class-btn"
               data-bs-toggle="modal"

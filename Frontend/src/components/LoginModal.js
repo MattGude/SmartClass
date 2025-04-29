@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
+import "../utils/handleLogin.js";
+import { loginUser } from "../utils/handleLogin.js";
 
 const LoginModal = () => {
   const [email, setEmail] = useState("");
@@ -32,102 +34,14 @@ const LoginModal = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
-
-    try {
-      console.log(JSON.stringify({ email, password }));
-      const response = await fetch(BACKEND_URL + "/api/auth/login", {
-        mode: "cors",
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const contentType = response.headers.get("content-type");
-      let data;
-
-      if (contentType && contentType.includes("application/json")) {
-        data = await response.json();
-      } else {
-        const text = await response.text();
-        data = { message: text || "Login failed" };
-      }
-
-
-      if (response.ok) {
-        console.log("Login successful:", data);
-
-        if (data) {
-          const user = data.user;
-
-          // Store individual user fields
-          localStorage.setItem("id", user.id);
-          console.log("Added " + user.id + " to localStorage");
-          localStorage.setItem("username", user.username);
-          console.log("Added " + user.username + " to localStorage");
-          localStorage.setItem("email", user.email);
-          console.log("Added " + user.email + " to localStorage");
-          localStorage.setItem("baseRole", user.baseRole);
-          console.log("Added " + user.baseRole + " to localStorage");
-          localStorage.setItem("realName", user.realName);
-          console.log("Added " + user.realName + " to localStorage");
-          localStorage.setItem("createdAt", user.createdAt);
-          console.log("Added " + user.createdAt + " to localStorage");
-          localStorage.setItem("roles", JSON.stringify(user.roles));
-          console.log("Added " + user.roles + " to localStorage");
-
-          // Store full user object for navbar
-          const userPayload = {
-            id: user.id,
-            username: user.username,
-            email: user.email,
-            base_role: user.baseRole?.toLowerCase(),
-            realName: user.realName,
-            createdAt: user.createdAt,
-            roles: user.roles,
-          };
-          localStorage.setItem("user", JSON.stringify(userPayload));
-          console.log("Saved full user object:", userPayload);
-
-          if (rememberMe) {
-            localStorage.setItem("rememberMe", "true");
-          }
-
-          // Hide the modal using Bootstrap's API
-          const modalElement = document.getElementById("loginModal");
-          if (window.bootstrap && window.bootstrap.Modal) {
-            const modal = bootstrap.Modal.getInstance(modalElement);
-            if (modal) {
-              modal.hide();
-            }
-          }
-
-          // Manually remove the backdrop
-          const backdrop = document.querySelector(".modal-backdrop");
-          if (backdrop) {
-            backdrop.remove();
-          }
-
-          const normalizedRole = user.baseRole?.toLowerCase();
-          let destination = "/";
-
-          if (normalizedRole === "student") {
-            destination = "/student-dashboard";
-          } else if (normalizedRole === "professor") {
-            destination = "/teacher-dashboard";
-          }
-
-          setTimeout(() => {
-            navigate(destination);
-          }, 500);
-        }
-      } else {
-        setError(data.message || `Error ${response.status}: Login failed`);
-      }
-    } catch (error) {
-      console.error("Error during login:", error);
-      setError("Network error. Please try again.");
+    console.log("Logging in with", email, password);
+    const {user, destination, error } = await loginUser(email, password);
+    if (error) {
+      setError(error);
+    } else {
+      console.log(destination)
+      navigate(destination);
+      window.location.reload();
     }
   };
 

@@ -144,7 +144,7 @@ const StudentDashboard = () => {
                   <p>Class Id: {classItem.courseId}</p>
                   <Link
                     to={`/class/${classItem.courseId}`}
-                    className="btn btn-info"
+                    className="view-class-btn"
                   >
                     View Class
                   </Link>

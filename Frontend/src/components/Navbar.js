@@ -26,9 +26,16 @@ const Navbar = () => {
 
   const handleLogout = () => {
     // Remove the JWT token and any other stored user data from localStorage
-    localStorage.removeItem("token");
-    localStorage.removeItem("email");
-    localStorage.removeItem("username");
+    localStorage.clear();
+    // localStorage.removeItem("token");
+    // localStorage.removeItem("email");
+    // localStorage.removeItem("username");
+    // localStorage.removeItem("classes");
+    // localStorage.removeItem("id");
+    // localStorage.removeItem("baseRole");
+    // localStorage.removeItem("realName");
+    // localStorage.removeItem("createdAt");
+    // localStorage.removeItem("roles");
 
     // Optionally, you can also clear any other relevant data (e.g., rememberMe)
     localStorage.removeItem("rememberMe");

@@ -106,17 +106,6 @@ const StudentCourseView = () => {
             <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
             <p className="text-muted">Not currently tracked</p>
           </div>
-          <div className="d-flex gap-2">
-            <button className="btn btn-outline-secondary">Students</button>
-            <button className="btn btn-outline-secondary">Materials</button>
-            <button
-              className="btn btn-primary"
-              data-bs-toggle="modal"
-              data-bs-target="#createQuestionModal"
-            >
-              Create Question
-            </button>
-          </div>
         </div>
 
         {/* Tabs reordered: Announcements first */}

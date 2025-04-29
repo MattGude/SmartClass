@@ -4,6 +4,8 @@ import LoginModal from "../components/LoginModal";
 import { useNavigate } from "react-router-dom"; // useNavigate for redirection
 import "../styles/CreateAccount.css";
 import { BACKEND_URL } from "../config.js";
+import "../utils/handleLogin.js";
+import { loginUser } from "../utils/handleLogin.js";
 
 const CreateAccount = () => {
   const [baseRole, setbaseRole] = useState(""); // Track the user's role (student/teacher)
@@ -89,7 +91,18 @@ const CreateAccount = () => {
         } else if (baseRole === "PROFESSOR") {
           navigate("/teacher-dashboard");
         }
-        window.location.reload(); // Reload the page to reflect changes
+        // window.location.reload(); // Reload the page to reflect changes
+         console.log("Logging in with", data.email, data.password);
+            const {user, destination, error } = await loginUser(data.email, data.password);
+            if (error) {
+              setError(error);
+            } else {
+              console.log(destination)
+              navigate(destination);
+              window.location.reload();
+            }
+          
+        
       } else {
         const contentType = response.headers.get("Content-Type");
         let result;
@@ -105,6 +118,7 @@ const CreateAccount = () => {
       console.error("Registration error", err);
       setError("An error occurred. Please try again.");
     }
+
   };
   
 

@@ -20,6 +20,17 @@
     cursor: pointer;
     transition: background-color 0.3s;
   }
+
+  .view-class-btn{
+    font-size: 18px;
+    padding: 10px 20px;
+    background-color: #0d6efd;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+  }
   
   .join-class-btn:hover,
   .create-class-btn:hover {

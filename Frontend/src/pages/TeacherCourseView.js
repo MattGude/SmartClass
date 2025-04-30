@@ -161,7 +161,7 @@ const TeacherCourseView = () => {
   
       try {
         setUploadSuccess(false);
-        const response = await fetch(`${BACKEND_URL}/api/course/upload`, {
+        const response = await fetch(`${BACKEND_URL}/api/class/upload`, {
           method: "POST",
           body: formData,
         });

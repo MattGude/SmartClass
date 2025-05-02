@@ -2,6 +2,7 @@ package application.user;
 
 
 import application.courses.CoursesEnrolled;
+import application.liveClass.entities.Conversation;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -10,7 +11,9 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * User entity
@@ -54,6 +57,13 @@ public class User {
      */
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CoursesEnrolled> roles;
+
+
+    /**
+     * A list of conversations the user is registered for in the database
+     */
+    @ManyToMany(mappedBy = "participants")
+    private Set<Conversation> conversations = new HashSet<>();
 
 }
 

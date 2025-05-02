@@ -12,6 +12,7 @@ import ClassManagement from "./pages/ClassManagement";
 import './styles/App.css';
 import StudentCourseView from "./pages/StudentCourseView";
 import TeacherCourseView from "./pages/TeacherCourseView";
+import LiveClass from "./pages/LiveClass";
 
 const App = () => {
   return (
@@ -30,7 +31,9 @@ const App = () => {
             <Route path="/class-management" element={<ClassManagement />} />
             <Route path="/class/:courseId" element={<StudentCourseView />} />
             <Route path="/manage/:courseId" element={<TeacherCourseView />} />
-          </Routes>
+            {/* <Route path="/live-class" element={<LiveClass />} /> */}
+        <Route path="/live-class/:conversationId" element={<LiveClass  />} />
+      </Routes>
         </div>
         <Footer />
       </div>

@@ -3,17 +3,25 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
 import { BACKEND_URL } from "../config";
+import ConversationList from "../components/ConversationList";
+import { useNavigate } from 'react-router-dom';
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
   const [courseId, setCourseId] = useState(""); // State for courseId
   const [enrolledClasses, setEnrolledClasses] = useState([]); // State to hold enrolled classes
   const [username, setUsername] = useState(""); // State to hold the username
+  const [userId, setUserId] = useState(""); // State to hold the username
+  const [selectedConversation, setSelectedConversation] = useState(null); // Holds list of conversations for this student
+  const [conversations, setConversations] = useState([]);
+  const navigate = useNavigate(); // Navigates to the live class page when link is clicked
 
   // Fetch user data from localStorage and set it on load
   useEffect(() => {
+    // Get username and userId from storage and save them to local variables username and userId
     const savedUsername = localStorage.getItem("username");
     const savedClasses = localStorage.getItem("classes");
+    const savedUserId = localStorage.getItem("id");
 
     if (savedUsername) {
       setUsername(savedUsername);
@@ -27,6 +35,9 @@ const StudentDashboard = () => {
 
     if (userId) {
       fetchEnrollments(userId); // Fetch the enrolled classes when the component loads
+    }
+    if (savedUserId) {
+      setUserId(savedUserId);
     }
   }, []);
 
@@ -197,6 +208,26 @@ const StudentDashboard = () => {
               </div>
             </div>
           </div>
+        </div>
+        {/* Joinable Live Lectures */}
+        <div id="lectures">
+          <h1>Live Chat</h1>
+
+          {!selectedConversation ? (
+            <ConversationList
+              userId={userId}
+              onSelect={(conv) => {
+                console.log("Joining conversation:", conv);
+                // setSelectedConversation(conv);
+                navigate(`/live-class/${conv.id}`);
+              }}
+            />
+          ) : (
+            <div>
+              <h2>Chatroom: {selectedConversation.title}</h2>
+              {/* Replace with WebSocketChatRoom component */}
+            </div>
+          )}
         </div>
       </div>
     </div>

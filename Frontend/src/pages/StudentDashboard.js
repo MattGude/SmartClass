@@ -21,6 +21,7 @@ const StudentDashboard = () => {
     // Get username and userId from storage and save them to local variables username and userId
     const savedUsername = localStorage.getItem("username");
     const savedClasses = localStorage.getItem("classes");
+    const savedUserId = localStorage.getItem("id");
 
     if (savedUsername) {
       setUsername(savedUsername);

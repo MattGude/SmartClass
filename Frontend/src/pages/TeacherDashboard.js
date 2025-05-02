@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
+import { BACKEND_URL } from "../config";
 
 const TeacherDashboard = () => {
   const [classDetails, setClassDetails] = useState({
@@ -14,26 +15,104 @@ const TeacherDashboard = () => {
 
   useEffect(() => {
     const savedUsername = localStorage.getItem("username");
-    console.log("Retrieved username from localStorage:", savedUsername); // Add this line to check
+    const userId = parseInt(localStorage.getItem("id"));
+  
     if (savedUsername) {
       setUsername(savedUsername);
     }
+  
+    if (userId) {
+      fetch(`${BACKEND_URL}/api/course/enrollments/${userId}`)
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error("Failed to fetch enrolled classes");
+          }
+          return res.json();
+        })
+        .then((data) => {
+          const formattedClasses = data.map((item) => ({
+            name: item.courseName,
+            subject: item.role,
+            description: `Course ID: ${item.courseId}` + ` Course Code: ${item.courseCode}`,
+            courseCode: item.courseCode,
+            courseId: item.courseId,
+            role: item.role,
+          }));
+          setClasses(formattedClasses);
+          
+          // Save the fetched classes to localStorage
+          console.log("Fetched classes:", formattedClasses);
+          localStorage.setItem("classes", JSON.stringify(formattedClasses));
+        })
+        .catch((error) => {
+          console.error("Error fetching enrolled classes:", error);
+        });
+    }
   }, []);
+  
 
-  const createClass = (event) => {
+  const generateCourseCode = () => {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    let code = "";
+    for (let i = 0; i < 6; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  };
+  
+  const createClass = async (event) => {
     event.preventDefault();
+  
     if (
       !classDetails.name ||
       !classDetails.subject ||
       !classDetails.description
     )
       return;
+  
+    const courseCode = generateCourseCode();
+    const creatorId = parseInt(localStorage.getItem("id"));
+  
+    const payload = {
+      courseName: classDetails.name,
+      courseCode: courseCode,
+      creatorId: creatorId,
+    };
 
-    setClasses([...classes, classDetails]);
+  
+    try {
+      console.log(JSON.stringify(payload));
+      const response = await fetch(BACKEND_URL + "/api/course/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+  
+      if (response.ok) {
+          const contentType = response.headers.get("content-type");
+          const isJson = contentType && contentType.includes("application/json");
+          const data = isJson ? await response.json() : await response.text();
+          console.log("Course created:", data);
+        
+  
+        // Optionally update class list or UI here
+        setClasses([...classes, classDetails]);
+        window.location.reload();
+        // alert("Class created successfully!");
+      } else {
+        console.error("Failed to create course.");
+        // alert("Failed to create class.");
+      }
+    } catch (error) {
+      console.error("Error creating course:", error);
+      alert("An error occurred while creating the class.");
+    }
+  
     setClassDetails({ name: "", subject: "", description: "" });
-    console.log("classes = " + classes);
-    alert("Class created successfully!");
   };
+  
 
   return (
     <>
@@ -42,7 +121,7 @@ const TeacherDashboard = () => {
         {/* Teacher Dashboard */}
         <div className="container">
           <div className="dashboard-header">
-          <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
+          <h2>{username ? `${username}'s` : "Teacher"} Dashboard</h2>
             <button
               className="create-class-btn"
               data-bs-toggle="modal"
@@ -59,7 +138,12 @@ const TeacherDashboard = () => {
                 <h5>{classItem.name}</h5>
                 <p>Subject: {classItem.subject}</p>
                 <p>Description: {classItem.description}</p>
-                <button className="btn btn-info">Manage Class</button>
+                <Link
+                  to={`/manage/${classItem.courseId}`}
+                  className="btn btn-primary"
+                >
+                  View Class
+                </Link>
               </div>
             ))}
           </div>

@@ -6,5 +6,5 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
-public record EnrollmentDTO(String username, String courseName, Long courseId, Role role) {
+public record EnrollmentDTO(String username, String courseName, Long courseId, Role role, String courseCode) {
 }

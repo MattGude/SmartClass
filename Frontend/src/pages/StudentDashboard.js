@@ -2,37 +2,116 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
+import { BACKEND_URL } from "../config";
 import ConversationList from "../components/ConversationList";
 import { useNavigate } from 'react-router-dom';
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
-  const [classes, setClasses] = useState([]);
+  const [courseId, setCourseId] = useState(""); // State for courseId
+  const [enrolledClasses, setEnrolledClasses] = useState([]); // State to hold enrolled classes
   const [username, setUsername] = useState(""); // State to hold the username
   const [userId, setUserId] = useState(""); // State to hold the username
   const [selectedConversation, setSelectedConversation] = useState(null); // Holds list of conversations for this student
   const [conversations, setConversations] = useState([]);
   const navigate = useNavigate(); // Navigates to the live class page when link is clicked
 
+  // Fetch user data from localStorage and set it on load
   useEffect(() => {
     // Get username and userId from storage and save them to local variables username and userId
     const savedUsername = localStorage.getItem("username");
-    const savedUserId = localStorage.getItem("id");
+    const savedClasses = localStorage.getItem("classes");
+
     if (savedUsername) {
       setUsername(savedUsername);
+    }
+
+    if (savedClasses) {
+      setEnrolledClasses(JSON.parse(savedClasses)); // Retrieve the saved classes from localStorage
+    }
+
+    const userId = parseInt(localStorage.getItem("id"));
+
+    if (userId) {
+      fetchEnrollments(userId); // Fetch the enrolled classes when the component loads
     }
     if (savedUserId) {
       setUserId(savedUserId);
     }
   }, []);
 
-  const joinClass = (event) => {
-    event.preventDefault();
-    if (classCode.trim() === "") return;
+  // Function to fetch enrolled courses
+  const fetchEnrollments = async (userId) => {
+    try {
+      const response = await fetch(
+        `${BACKEND_URL}/api/course/enrollments/${userId}`
+      );
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Fetched enrolled classes:", data);
+        setEnrolledClasses(data); // Set the fetched enrollments in the state
+        // console.log(data.getItem("courseName"));
+      } else {
+        console.error("Failed to fetch enrollments.");
+      }
+    } catch (error) {
+      console.error("Error fetching enrollments:", error);
+    }
+  };
 
-    setClasses([...classes, classCode]);
-    setClassCode("");
-    alert("Successfully joined the class!");
+  const joinClass = async (event) => {
+    event.preventDefault();
+    if (classCode.trim() === "" || courseId.trim() === "") return; // Check if both fields are filled
+
+    const userId = parseInt(localStorage.getItem("id"));
+    const role = "STUDENT"; // This is fixed for students
+    const courseCode = classCode.trim();
+    const courseIdValue = parseInt(courseId.trim()); // Convert courseId to number
+
+    const payload = {
+      userId: parseInt(userId),
+      courseCode: courseCode,
+      courseId: parseInt(courseIdValue), // Include courseId in the payload
+      role: role,
+    };
+
+    try {
+      console.log(JSON.stringify(payload));
+      const response = await fetch(`${BACKEND_URL}/api/course/assign`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Joined class:", data);
+
+        // Save the new class to localStorage and update state
+        setEnrolledClasses([
+          ...enrolledClasses,
+          { courseId: courseIdValue, courseCode },
+        ]); // Add both courseId and courseCode
+        localStorage.setItem(
+          "classes",
+          JSON.stringify([
+            ...enrolledClasses,
+            { courseId: courseIdValue, courseCode },
+          ])
+        );
+        setClassCode("");
+        setCourseId(""); // Reset courseId input
+        // alert("Successfully joined the class!");
+      } else {
+        console.error("Failed to join class.");
+        // alert("Failed to join class.");
+      }
+    } catch (error) {
+      console.error("Error joining class:", error);
+      // alert("An error occurred while joining the class.");
+    }
   };
 
   return (
@@ -66,14 +145,24 @@ const StudentDashboard = () => {
             </button>
           </div>
 
-          {/* Class List */}
+          {/* Enrolled Classes List */}
           <div className="class-list">
-            {classes.map((code, index) => (
-              <div key={index} className="class-card">
-                <h5>Class Code: {code}</h5>
-                <button className="btn btn-info">View Class</button>
-              </div>
-            ))}
+            {enrolledClasses.length > 0 ? (
+              enrolledClasses.map((classItem, index) => (
+                <div key={index} className="class-card">
+                  <h5>{classItem.courseName}</h5>
+                  <p>Class Id: {classItem.courseId}</p>
+                  <Link
+                    to={`/class/${classItem.courseId}`}
+                    className="view-class-btn"
+                  >
+                    View Class
+                  </Link>
+                </div>
+              ))
+            ) : (
+              <p>No enrolled classes.</p>
+            )}
           </div>
         </div>
 
@@ -91,6 +180,16 @@ const StudentDashboard = () => {
               </div>
               <div className="modal-body">
                 <form onSubmit={joinClass}>
+                  <div className="form-group">
+                    <label>Course ID</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={courseId}
+                      onChange={(e) => setCourseId(e.target.value)}
+                      required
+                    />
+                  </div>
                   <div className="form-group">
                     <label>Class Code</label>
                     <input

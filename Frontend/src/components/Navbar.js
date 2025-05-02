@@ -3,29 +3,43 @@ import { Link, useNavigate } from "react-router-dom";
 import "../styles/Navbar.css";
 import { BACKEND_URL } from "../config.js";
 
-
 const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState(null);
   const navigate = useNavigate();
 
   // Check if the user is logged in
   useEffect(() => {
     const token = localStorage.getItem("email");
-    if (token) {
+    const rawUser = localStorage.getItem("user");
+    const user = rawUser ? JSON.parse(rawUser) : null;
+    const role = user?.base_role?.toLowerCase();
+  
+    if (token && role) {
       setIsLoggedIn(true);
+      setUserRole(role);
     } else {
       setIsLoggedIn(false);
+      setUserRole(null);
     }
   }, []);
 
   const handleLogout = () => {
     // Remove the JWT token and any other stored user data from localStorage
-    localStorage.removeItem("token");
-    localStorage.removeItem("email");
-    localStorage.removeItem("username");
+    localStorage.clear();
+    // localStorage.removeItem("token");
+    // localStorage.removeItem("email");
+    // localStorage.removeItem("username");
+    // localStorage.removeItem("classes");
+    // localStorage.removeItem("id");
+    // localStorage.removeItem("baseRole");
+    // localStorage.removeItem("realName");
+    // localStorage.removeItem("createdAt");
+    // localStorage.removeItem("roles");
 
     // Optionally, you can also clear any other relevant data (e.g., rememberMe)
     localStorage.removeItem("rememberMe");
+    localStorage.removeItem("user");
 
     // Redirect the user to the login page
     navigate("/");
@@ -50,57 +64,20 @@ const Navbar = () => {
 
         <div className="collapse navbar-collapse" id="navbarContent">
           <ul className="navbar-nav mr-auto">
-            <li className="nav-item">
-              <Link className="nav-link" to="/about">
-                About Us
-              </Link>
-            </li>
-            {/* Dropdown Menu */}
-            <li className="nav-item dropdown">
-              <a
-                className="nav-link dropdown-toggle"
-                href="#"
-                id="navbarDropdown"
-                role="button"
-                data-bs-toggle="dropdown"
-              >
-                More
-              </a>
-              <div className="dropdown-menu">
-                <Link className="dropdown-item" to="/contact">
-                  Contact
-                </Link>
-                <Link className="dropdown-item" to="/faq">
-                  FAQ
-                </Link>
-              </div>
-            </li>
-            {/* Temp Dashboard Dropdown */}
-            <li className="nav-item dropdown">
-              <a
-                className="nav-link dropdown-toggle"
-                href="#"
-                id="navbarDropdown"
-                role="button"
-                data-bs-toggle="dropdown"
-              >
-                Temp Dashboard
-              </a>
-              <div className="dropdown-menu">
-                <Link className="dropdown-item" to="/student-dashboard">
+            {userRole === "student" && (
+              <li className="nav-item">
+                <Link className="nav-link" to="/student-dashboard">
                   Student Dashboard
                 </Link>
-                <Link className="dropdown-item" to="/teacher-dashboard">
+              </li>
+            )}
+            {userRole === "professor" && (
+              <li className="nav-item">
+                <Link className="nav-link" to="/teacher-dashboard">
                   Teacher Dashboard
                 </Link>
-                <Link className="dropdown-item" to="/class-management">
-                  Class Management
-                </Link>
-                {/* <Link className="dropdown-item" to="/live-class">
-                  Live Class
-                </Link> */}
-              </div>
-            </li>
+              </li>
+            )}
           </ul>
 
           <div className="auth-buttons">

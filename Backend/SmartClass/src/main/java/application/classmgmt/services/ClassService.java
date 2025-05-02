@@ -1,48 +1,66 @@
 package application.classmgmt.services;
 
-import application.classmgmt.dtos.NewQuestionRequest;
+import application.classmgmt.dtos.NewForumPostRequest;
 import application.classmgmt.entities.Material;
-import application.classmgmt.entities.Question;
-import application.classmgmt.entities.Student;
+import application.classmgmt.entities.ForumPost;
 import application.classmgmt.repositories.MaterialRepository;
-import application.classmgmt.repositories.QuestionRepository;
-import application.classmgmt.repositories.StudentRepository;
+import application.classmgmt.repositories.ForumPostRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
 public class ClassService {
-    private final QuestionRepository questionRepo;
-    private final StudentRepository studentRepo;
-    private final MaterialRepository materialRepo;
 
-    public ClassService(QuestionRepository q, StudentRepository s, MaterialRepository m) {
-        this.questionRepo = q;
-        this.studentRepo = s;
-        this.materialRepo = m;
+    private final ForumPostRepository forumPostRepository;
+    private final MaterialRepository materialRepository;
+
+    public ClassService(ForumPostRepository forumPostRepository,
+            MaterialRepository materialRepository) {
+        this.forumPostRepository = forumPostRepository;
+        this.materialRepository = materialRepository;
     }
 
-    public List<Question> getQuestions() {
-        return questionRepo.findAll();
+    // Forum Post Operations
+    public List<ForumPost> getQuestions() {
+        return forumPostRepository.findAll();
     }
 
-    public void addQuestion(NewQuestionRequest dto) {
-        Question q = new Question();
-        q.setText(dto.text);
-        q.setType(dto.type);
-        q.setLive(false);
-        q.setResponses(0);
-        q.setCorrectPercent(0);
-        questionRepo.save(q);
+    public ForumPost createForumPost(NewForumPostRequest request) {
+        ForumPost post = new ForumPost();
+        post.setClassId(request.getClassId());
+        post.setPostedBy(request.getPostedBy());
+        post.setRealName(request.getRealName());
+        post.setContent(request.getContent());
+        post.setTimestamp(request.getTimestamp());
+        post.setUserId(request.getUserId());
+        post.setParentId(request.getParentId());
+        return forumPostRepository.save(post);
     }
 
-    public List<Student> getStudents() {
-        return studentRepo.findAll();
+    public List<ForumPost> getForumPostsByClassId(Long classId) {
+        return forumPostRepository.findByClassIdOrderByTimestampDesc(classId);
     }
 
+    // Material Management
     public List<Material> getMaterials() {
-        return materialRepo.findAll();
+        return materialRepository.findAll();
+    }
+
+    public List<Material> getMaterialsByCourseId(Long courseId) {
+        return materialRepository.findByCourseId(courseId);
+    }
+
+    public void saveMaterial(MultipartFile file, Long courseId) throws IOException {
+        Material material = new Material();
+        material.setCourseId(courseId);
+        material.setFileName(file.getOriginalFilename());
+        material.setFileType(file.getContentType());
+        material.setData(file.getBytes());
+
+        materialRepository.save(material);
     }
 }

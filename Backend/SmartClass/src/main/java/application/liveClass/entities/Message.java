@@ -1,12 +1,11 @@
 package application.liveClass.entities;
 
-import application.user.User;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
 /**
- * Class for representing messages table in SQL database
+ * Class for representing the messages table in SQL database
  */
 @Entity
 @Table(name = "messages")
@@ -43,7 +42,7 @@ public class Message {
     public void setUserName(String name) {
         user_name = name;
     }
-
+    // GETTERS
 //    public Long getConversationId() {
 //        return conversationId;
 //    }

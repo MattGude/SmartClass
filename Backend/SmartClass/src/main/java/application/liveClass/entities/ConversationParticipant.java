@@ -38,6 +38,5 @@ public class ConversationParticipant {
     @Column(name = "joined_at")
     private LocalDateTime joinedAt = LocalDateTime.now();
 
-    // Getters, Setters, Constructors
 }
 

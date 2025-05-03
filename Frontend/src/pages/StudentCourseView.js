@@ -108,7 +108,7 @@ const StudentCourseView = () => {
             <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
             <p className="text-muted">Not currently tracked</p>
           </div>
-    {/* <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary">Live-Chat</Link> */}
+    <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary">Live-Chat</Link>
         </div>
 
         {/* Tabs reordered: Announcements first */}

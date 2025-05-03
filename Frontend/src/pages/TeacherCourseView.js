@@ -134,6 +134,7 @@ const TeacherCourseView = () => {
               <h2 className="fw-bold text-primary">{classData?.courseName || "Class Name"}</h2>
               <p className="text-muted">Manage your course below</p>
             </div>
+                <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary">Live-Chat</Link>
           </div>
   
           <ul className="nav nav-tabs mb-3">

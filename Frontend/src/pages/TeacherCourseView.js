@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Link } from "react";
 import { useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";

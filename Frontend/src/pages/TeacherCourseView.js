@@ -1,11 +1,12 @@
-import React, { useEffect, useState, Link } from "react";
-import { useParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
+import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
-import { BACKEND_URL } from "../config";
+import ConversationList from "../components/ConversationList";
+import { BACKEND_URL, BACKEND_WS } from "../config";
 
-// ...existing imports
 const TeacherCourseView = () => {
     const { courseId } = useParams();
     const [activeTab, setActiveTab] = useState("announcements");
@@ -23,13 +24,12 @@ const TeacherCourseView = () => {
           if (response.ok) {
             const data = await response.json();
             setClassData(data);
-            console.log(data);
+            console.log("Class Data:", data);
           }
         } catch (error) {
           console.error("Error fetching class data:", error);
         }
-      };
-  
+      };  
     //   const fetchAnnouncements = async () => {
     //     try {
     //       const res = await fetch(`${BACKEND_URL}/api/course/announcements/${courseId}`);
@@ -134,8 +134,9 @@ const TeacherCourseView = () => {
               <h2 className="fw-bold text-primary">{classData?.courseName || "Class Name"}</h2>
               <p className="text-muted">Manage your course below</p>
             </div>
-                <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary">Live-Chat</Link>
-          </div>
+          
+      <Link to={`/manage/${classData?.courseId}/live-chat/${classData?.courseId}`} className="btn btn-primary">Live-Chat</Link>
+             </div>
   
           <ul className="nav nav-tabs mb-3">
             {["announcements", "questions", "students", "materials", "settings"].map((tab) => (

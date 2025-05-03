@@ -5,7 +5,8 @@ import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
-import { BACKEND_URL } from "../config";
+import ConversationList from "../components/ConversationList";
+import { BACKEND_URL, BACKEND_WS } from "../config";
 
 const StudentCourseView = () => {
   const { courseId } = useParams();
@@ -107,7 +108,7 @@ const StudentCourseView = () => {
             <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
             <p className="text-muted">Not currently tracked</p>
           </div>
-    <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary">Live-Chat</Link>
+    {/* <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary">Live-Chat</Link> */}
         </div>
 
         {/* Tabs reordered: Announcements first */}

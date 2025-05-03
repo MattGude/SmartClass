@@ -32,7 +32,7 @@ const App = () => {
             <Route path="/class/:courseId" element={<StudentCourseView />} />
             <Route path="/manage/:courseId" element={<TeacherCourseView />} />
             {/* <Route path="/live-class" element={<LiveClass />} /> */}
-        <Route path="/live-class/:conversationId" element={<LiveClass  />} />
+        <Route path="/class/:courseId/live-chat/:conversationId" element={<LiveClass  />} />
       </Routes>
         </div>
         <Footer />

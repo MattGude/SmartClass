@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import "../styles/Home.css";
 import blackRectangle from "../assets/images/BlackRectangle.png";
+import RegistrationModal from "../components/RegistrationModal";
 
 const Home = () => {
   return (
@@ -110,6 +111,7 @@ const Home = () => {
       </div>
 
       <LoginModal />
+      <RegistrationModal />
     </div>
   );
 };

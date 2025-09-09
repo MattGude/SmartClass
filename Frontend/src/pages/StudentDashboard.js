@@ -104,13 +104,14 @@ const StudentDashboard = () => {
         );
         setClassCode("");
         setCourseId(""); // Reset courseId input
-        // alert("Successfully joined the class!");
+        alert("Successfully joined the class!");
         window.location.reload();
       } else {
         console.error("Failed to join class.");
         // alert("Failed to join class.");
       }
     } catch (error) {
+      window.location.reload();
       console.error("Error joining class:", error);
       // alert("An error occurred while joining the class.");
     }

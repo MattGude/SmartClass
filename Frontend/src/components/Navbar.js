@@ -90,9 +90,13 @@ const Navbar = () => {
                 >
                   Log In
                 </button>
-                <Link to="/create-account" className="btn btn-primary">
+                <button
+                  className="btn btn-primary"
+                  data-bs-toggle="modal"
+                  data-bs-target="#registrationModal"
+                >
                   Create Account
-                </Link>
+                </button>
               </>
             ) : (
               <button onClick={handleLogout} className="btn btn-danger">

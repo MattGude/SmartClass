@@ -36,7 +36,7 @@ const StudentCourseView = () => {
   }, [courseId]);
 
  const handleUnenroll = async (courseId) => {
-  const rawPass = prompt("Enter your course password to confirm unenrollment:");
+  const rawPass = prompt("Enter your account password to confirm unenrollment:");
   
   if (!rawPass) {
     return alert("Password is required to unenroll.");

@@ -105,6 +105,7 @@ const StudentDashboard = () => {
         setClassCode("");
         setCourseId(""); // Reset courseId input
         // alert("Successfully joined the class!");
+        window.location.reload();
       } else {
         console.error("Failed to join class.");
         // alert("Failed to join class.");

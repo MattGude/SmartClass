@@ -3,7 +3,6 @@ import { BACKEND_URL } from "../../config";
 
 const ForumSection = ({ classId }) => {
   const [questionText, setQuestionText] = useState("");
-  const [imageFile, setImageFile] = useState(null);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [forumPosts, setForumPosts] = useState([]);
   const [replyText, setReplyText] = useState({});
@@ -17,20 +16,27 @@ const ForumSection = ({ classId }) => {
   const realName = localStorage.getItem("realName") || "Unknown Student";
   const userId = localStorage.getItem("id");
 
+  console.log(realName);
 
   const fetchForumPosts = async () => {
-    const response = await fetch(`${BACKEND_URL}/api/class/forum/${classId}`);
-    if (response.ok) {
-      const data = await response.json();
-      setForumPosts(data);
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/class/forum/${classId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setForumPosts(data);
 
-      const expandedState = {};
-      data.forEach((post) => {
-        if (data.some((p) => p.parentId === post.id)) {
-          expandedState[post.id] = true;
-        }
-      });
-      setExpandedThreads(expandedState);
+        const expandedState = {};
+        data.forEach((post) => {
+          if (data.some((p) => p.parentId === post.id)) {
+            expandedState[post.id] = true;
+          }
+        });
+        setExpandedThreads(expandedState);
+      } else {
+        console.error("Failed to fetch forum posts");
+      }
+    } catch (error) {
+      console.error("Error fetching forum posts:", error);
     }
   };
 
@@ -43,32 +49,36 @@ const ForumSection = ({ classId }) => {
 
     if (!questionText.trim()) return;
 
-    const formData = new FormData();
-    formData.append("classId", classId);
-    formData.append("postedBy", isAnonymous ? "Anonymous Student" : username);
-    formData.append("realName", isAnonymous ? "Anonymous Student" : realName);
-    formData.append("content", questionText);
-    formData.append("timestamp", new Date().toISOString());
-    formData.append("userId", userId);
-    // Only send parentId if not null or undefined
-    if (typeof parentId !== 'undefined' && parentId !== null) {
-      formData.append("parentId", parentId);
-    }
-    if (imageFile) {
-      formData.append("image", imageFile);
-    }
+    const newPost = {
+      classId: classId,
+      postedBy: isAnonymous ? "Anonymous Student" : username,
+      realName: isAnonymous ? "Anonymous Student" : realName,
+      content: questionText,
+      timestamp: new Date().toISOString(),
+      userId: userId,
+      parentId: null,
+    };
 
-    const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
-      method: "POST",
-      body: formData,
-    });
-    if (response.ok) {
-      await fetchForumPosts();
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newPost),
+      });
+
+      if (response.ok) {
+        await fetchForumPosts();
+      } else {
+        console.error("Failed to post question");
+      }
+    } catch (error) {
+      console.error("Error posting question:", error);
     }
 
     setQuestionText("");
     setIsAnonymous(false);
-    setImageFile(null);
   };
 
   const handleReplySubmit = async (e, parentId) => {
@@ -86,60 +96,81 @@ const ForumSection = ({ classId }) => {
       parentId: parentId,
     };
 
-    const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(newReply),
-    });
-    if (response.ok) {
-      await fetchForumPosts();
-      setReplyText((prev) => ({ ...prev, [parentId]: "" }));
-      setShowReplyBox((prev) => ({ ...prev, [parentId]: false }));
-      setExpandedThreads((prevExpanded) => ({
-        ...prevExpanded,
-        [parentId]: true,
-      }));
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newReply),
+      });
+
+      if (response.ok) {
+        await fetchForumPosts();
+        setReplyText((prev) => ({ ...prev, [parentId]: "" }));
+        setShowReplyBox((prev) => ({ ...prev, [parentId]: false }));
+        setExpandedThreads((prevExpanded) => ({
+          ...prevExpanded,
+          [parentId]: true,
+        }));
+      } else {
+        console.error("Failed to post reply");
+      }
+    } catch (error) {
+      console.error("Error posting reply:", error);
     }
   };
 
   const handleEditSubmit = async (postId) => {
-    const response = await fetch(
-      `${BACKEND_URL}/api/class/forum/update/${postId}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          content: editText,
-          userId: userId,
-        }),
+    try {
+      const response = await fetch(
+        `${BACKEND_URL}/api/class/forum/update/${postId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            content: editText,
+            userId: userId,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        await fetchForumPosts();
+        setEditingPostId(null);
+        setEditText("");
+      } else {
+        console.error("Failed to update post");
       }
-    );
-    if (response.ok) {
-      await fetchForumPosts();
-      setEditingPostId(null);
-      setEditText("");
+    } catch (error) {
+      console.error("Error updating post:", error);
     }
   };
 
   const handleDelete = async (postId) => {
-    const response = await fetch(
-      `${BACKEND_URL}/api/class/forum/delete/${postId}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          userId: userId,
-        }),
+    try {
+      const response = await fetch(
+        `${BACKEND_URL}/api/class/forum/delete/${postId}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: userId,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        await fetchForumPosts();
+      } else {
+        console.error("Failed to delete post");
       }
-    );
-    if (response.ok) {
-      await fetchForumPosts();
+    } catch (error) {
+      console.error("Error deleting post:", error);
     }
   };
 
@@ -161,20 +192,7 @@ const ForumSection = ({ classId }) => {
                 onChange={(e) => setEditText(e.target.value)}
               />
             ) : (
-              <>
-                <div>
-                  <h5 className="fw-bold">{post.content}</h5>
-                  {post.imageUrl && (
-                    <div className="mb-2 d-flex justify-content-center">
-                      <img
-                        src={`${BACKEND_URL}${post.imageUrl}`}
-                        alt="Forum Post"
-                        style={{ maxWidth: "300px", maxHeight: "180px", borderRadius: "8px", marginTop: "12px" }}
-                      />
-                    </div>
-                  )}
-                </div>
-              </>
+              <h5 className="fw-bold">{post.content}</h5>
             )}
             <small className="text-muted">
               {new Date(post.timestamp).toLocaleString()}
@@ -311,25 +329,9 @@ const ForumSection = ({ classId }) => {
           </label>
         </div>
 
-        <div className="d-flex gap-2">
-          <button type="submit" className="btn btn-primary">
-            Post Question
-          </button>
-          <label className="btn btn-secondary mb-0">
-            Upload Image
-            <input
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={(e) => {
-                setImageFile(e.target.files[0]);
-              }}
-            />
-          </label>
-          {imageFile && (
-            <span className="align-self-center text-success">Image selected</span>
-          )}
-        </div>
+        <button type="submit" className="btn btn-primary">
+          Post Question
+        </button>
       </form>
 
       <div className="question-list">

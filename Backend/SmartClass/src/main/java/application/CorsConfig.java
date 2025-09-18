@@ -14,10 +14,10 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://sddec25-10.ece.iastate.edu") // When running on server
-                        // .allowedOrigins("http://localhost:3000")
+                        .allowedOrigins("http://localhost:3000", "http://sddec25-10.ece.iastate.edu") // Allow both local and server
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                        .allowedHeaders("*");
+                        .allowedHeaders("*")
+                        .allowCredentials(true);
             }
         };
     }

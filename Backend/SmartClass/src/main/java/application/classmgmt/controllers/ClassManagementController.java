@@ -172,7 +172,7 @@ public class ClassManagementController {
         try {
             Material material = service.getMaterialById(materialId);
             if (material == null) {
-                return ResponseEntity.notFound()
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Material not found"));
             }
 

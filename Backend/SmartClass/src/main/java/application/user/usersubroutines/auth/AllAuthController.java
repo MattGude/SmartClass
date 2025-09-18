@@ -5,6 +5,8 @@ import application.user.User;
 import application.user.usersubroutines.UserService;
 import application.user.usersubroutines.userdtos.UserDTO;
 import application.user.usersubroutines.userdtos.UserLoginRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -42,10 +44,11 @@ public class AllAuthController {
      * @return Response of successful or unsuccessful login attempt
      */
     @PostMapping("/login")
-    public ResponseEntity<?> allLogin(@Valid @RequestBody UserLoginRequest userLogin) {
+    public ResponseEntity<?> allLogin(@Valid @RequestBody UserLoginRequest userLogin, HttpServletRequest request) {
         try {
             User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
-            
+            request.getSession(true).setAttribute("uid", user.getId());
+            request.getSession().setAttribute("role", user.getBaseRole());
             // Convert User entity to UserDTO to avoid circular references
             UserDTO userDTO = new UserDTO(
                 user.getId(),
@@ -65,6 +68,15 @@ public class AllAuthController {
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
         }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return ResponseEntity.noContent().build();
     }
 
     /**

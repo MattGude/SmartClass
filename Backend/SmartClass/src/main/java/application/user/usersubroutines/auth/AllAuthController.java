@@ -1,6 +1,7 @@
 package application.user.usersubroutines.auth;
 
 import application.courses.CourseService;
+import application.security.MyUserDetails;
 import application.user.User;
 import application.user.usersubroutines.UserService;
 import application.user.usersubroutines.userdtos.UserDTO;
@@ -11,6 +12,11 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -31,10 +37,13 @@ public class AllAuthController {
     private final UserService userService;
     private final CourseService courseService;
 
+    private final AuthenticationManager authenticationManager;
+
     @Autowired
-    public AllAuthController(UserService userService, CourseService courseService) {
+    public AllAuthController(UserService userService, CourseService courseService, AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.courseService = courseService;
+        this.authenticationManager = authenticationManager;
     }
 
     /**
@@ -45,29 +54,20 @@ public class AllAuthController {
      */
     @PostMapping("/login")
     public ResponseEntity<?> allLogin(@Valid @RequestBody UserLoginRequest userLogin, HttpServletRequest request) {
-        try {
-            User user = userService.authenticate(userLogin.getEmail(), userLogin.getPassword());
-            request.getSession(true).setAttribute("uid", user.getId());
-            request.getSession().setAttribute("role", user.getBaseRole());
-            // Convert User entity to UserDTO to avoid circular references
-            UserDTO userDTO = new UserDTO(
-                user.getId(),
-                user.getUsername(),
-                user.getEmail(),
-                user.getRealName(),
-                user.getBaseRole()
-            );
-            
-            // Build response with the DTO instead of the entity
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", "User logged in!");
-            response.put("user", userDTO);
-            
-            return ResponseEntity.ok(response);
-            
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
+        Authentication auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(userLogin.getEmail(), userLogin.getPassword())
+        );
+        SecurityContextHolder.getContext().setAuthentication(auth);
+        request.getSession(true);
+        return ResponseEntity.ok(toDto(auth));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> me(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(401).build();
         }
+        return ResponseEntity.ok(toDto(auth));
     }
 
     @PostMapping("/logout")
@@ -118,5 +118,18 @@ public class AllAuthController {
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         User user = userService.getUserById(id);
         return ResponseEntity.ok(user);
+    }
+    private UserDTO toDto(Authentication auth) {
+        Object principal = auth.getPrincipal();
+        if (principal instanceof MyUserDetails u) {
+            return new UserDTO(
+                    u.getId(),
+                    u.getUsername(),
+                    u.getEmail(),
+                    u.getRealName(),
+                    u.getBaseRole()
+            );
+        }
+        return new UserDTO(null, auth.getName(), null, null, null);
     }
 }

@@ -1,5 +1,6 @@
 package application.security;
 
+import application.user.User;
 import application.user.usersubroutines.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.userdetails.*;
@@ -12,4 +13,9 @@ public class AppUserDetailsService implements UserDetailsService {
     }
 
     @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User u = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        return new MyUserDetails(u);
+    }
 }

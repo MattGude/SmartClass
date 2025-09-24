@@ -1,11 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config";
+import { apiFetch } from "./apiFetch";
 
 export const loginUser = async (email, password) => {
   try {
     console.log(JSON.stringify({ email, password }));
     const response = await fetch(BACKEND_URL + "/api/auth/login", {
       mode: "cors",
+      credentials: "include",
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),

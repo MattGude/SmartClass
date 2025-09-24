@@ -22,7 +22,7 @@ const TeacherDashboard = () => {
     }
   
     if (userId) {
-      apiFetch(`$/api/course/enrollments/${userId}`)
+      apiFetch(`/api/course/enrollments/${userId}`)
         .then((res) => {
           if (!res.ok) {
             throw new Error("Failed to fetch enrolled classes");

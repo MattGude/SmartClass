@@ -4,10 +4,8 @@ import { apiFetch } from "./apiFetch";
 
 export const loginUser = async (email, password) => {
   try {
-    console.log(JSON.stringify({ email, password }));
-    const response = await fetch(BACKEND_URL + "/api/auth/login", {
-      mode: "cors",
-      credentials: "include",
+    console.log("Login attempted for:", email);
+    const response = await apiFetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -15,22 +13,28 @@ export const loginUser = async (email, password) => {
 
     const contentType = response.headers.get("content-type");
     const isJson = contentType && contentType.includes("application/json");
-    if (!response.ok) throw new Error(data.message || "Login failed");
+    if (!response.ok) {
+      const errorText = await response.text();
+      let errorMessage;
+      try {
+        const errorData = JSON.parse(errorText);
+        errorMessage = errorData.message || "Login Failed";
+      } catch {
+        errorMessage = "Login Failed";
+      }
+      throw new Error(errorMessage);
+    }
     const user = await response.json();
-    try { await apiFetch("/api/auth/me"); } catch {};
-
-
-
+    try {
+      const meResponse = await apiFetch("/api/auth/me");
+      if (!meResponse.ok) {
+        throw new Error("Session verification failed");
+      }
+    } catch (err) {
+      console.warn("Session verification failed:", err);
+    }
 
     // Store user data in localStorage
-    localStorage.setItem("id", user.id);
-    localStorage.setItem("username", user.username);
-    localStorage.setItem("email", user.email);
-    localStorage.setItem("baseRole", user.baseRole);
-    localStorage.setItem("realName", user.realName);
-    localStorage.setItem("createdAt", user.createdAt);
-    localStorage.setItem("roles", JSON.stringify(user.roles));
-
 
     // Full user object for app context
     const userPayload = {
@@ -43,11 +47,15 @@ export const loginUser = async (email, password) => {
       roles: user.roles,
     };
     localStorage.setItem("user", JSON.stringify(userPayload));
+    localStorage.setItem("id", user.id);
+    localStorage.setItem("username", user.username);
+    localStorage.setItem("email", user.email);
+    localStorage.setItem("baseRole", user.baseRole);
+    localStorage.setItem("realName", user.realName);
+    localStorage.setItem("createdAt", user.createdAt);
+    localStorage.setItem("roles", JSON.stringify(user.roles));
 
-   
-    // Store full user object for navbar
-      localStorage.setItem("user", JSON.stringify(userPayload));
-      console.log("Saved full user object:", userPayload);
+      console.log("User logged in successfully:", userPayload);
     
 
       // Hide the modal using Bootstrap's API

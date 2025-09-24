@@ -19,7 +19,7 @@ const StudentCourseView = () => {
   useEffect(() => {
     const fetchClassData = async () => {
       try {
-        const response = await apiFetch(`$/api/course/info/${courseId}`);
+        const response = await apiFetch(`/api/course/info/${courseId}`);
         if (response.ok) {
           const data = await response.json();
           setClassData(data);
@@ -44,7 +44,7 @@ const StudentCourseView = () => {
   }
 
   try {
-    const response = await apiFetch(`$/api/course/unenroll`, {
+    const response = await apiFetch(`/api/course/unenroll`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

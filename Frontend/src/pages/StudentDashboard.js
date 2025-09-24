@@ -44,7 +44,7 @@ const StudentDashboard = () => {
   const fetchEnrollments = async (userId) => {
     try {
       const response = await apiFetch(
-        `$/api/course/enrollments/${userId}`
+        `/api/course/enrollments/${userId}`
       );
       if (response.ok) {
         const data = await response.json();
@@ -77,7 +77,7 @@ const StudentDashboard = () => {
 
     try {
       console.log(JSON.stringify(payload));
-      const response = await apiFetch(`$/api/course/assign`, {
+      const response = await apiFetch(`/api/course/assign`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

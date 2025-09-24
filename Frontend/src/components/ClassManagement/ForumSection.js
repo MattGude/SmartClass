@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BACKEND_URL } from "../../config";
+import { apiFetch } from "../../utils/apiFetch";
 
 const ForumSection = ({ classId }) => {
   const [questionText, setQuestionText] = useState("");
@@ -20,7 +20,7 @@ const ForumSection = ({ classId }) => {
 
   const fetchForumPosts = async () => {
     try {
-      const response = await fetch(`${BACKEND_URL}/api/class/forum/${classId}`);
+      const response = await apiFetch(`$/api/class/forum/${classId}`);
       if (response.ok) {
         const data = await response.json();
         setForumPosts(data);
@@ -60,7 +60,7 @@ const ForumSection = ({ classId }) => {
     };
 
     try {
-      const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
+      const response = await apiFetch(`$/api/class/forum/post`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -97,7 +97,7 @@ const ForumSection = ({ classId }) => {
     };
 
     try {
-      const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
+      const response = await apiFetch(`$/api/class/forum/post`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -123,8 +123,8 @@ const ForumSection = ({ classId }) => {
 
   const handleEditSubmit = async (postId) => {
     try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/class/forum/update/${postId}`,
+      const response = await apiFetch(
+        `$/api/class/forum/update/${postId}`,
         {
           method: "PUT",
           headers: {
@@ -151,8 +151,8 @@ const ForumSection = ({ classId }) => {
 
   const handleDelete = async (postId) => {
     try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/class/forum/delete/${postId}`,
+      const response = await apiFetch(
+        `$/api/class/forum/delete/${postId}`,
         {
           method: "DELETE",
           headers: {

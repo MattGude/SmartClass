@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
 import { loginUser } from "../utils/handleLogin.js";
+import { apiFetch } from "../utils/apiFetch";
 
 const RegistrationModal = () => {
   const [formData, setFormData] = useState({
@@ -64,7 +65,7 @@ const RegistrationModal = () => {
 
       console.log("Sending:", JSON.stringify(data));
       
-      response = await fetch(
+      response = await apiFetch(
         BACKEND_URL + endpoint,
         {
           mode: "cors",

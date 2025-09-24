@@ -15,12 +15,12 @@ export const loginUser = async (email, password) => {
 
     const contentType = response.headers.get("content-type");
     const isJson = contentType && contentType.includes("application/json");
-    const data = isJson ? await response.json() : { message: await response.text() };
-
     if (!response.ok) throw new Error(data.message || "Login failed");
+    const user = await response.json();
+    try { await apiFetch("/api/auth/me"); } catch {};
 
 
-    const user = data.user;
+
 
     // Store user data in localStorage
     localStorage.setItem("id", user.id);

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
-import { BACKEND_URL } from "../config";
+import { apiFetch } from "../utils/apiFetch";
 
 const TeacherDashboard = () => {
   const [classDetails, setClassDetails] = useState({
@@ -22,7 +22,7 @@ const TeacherDashboard = () => {
     }
   
     if (userId) {
-      fetch(`${BACKEND_URL}/api/course/enrollments/${userId}`)
+      apiFetch(`$/api/course/enrollments/${userId}`)
         .then((res) => {
           if (!res.ok) {
             throw new Error("Failed to fetch enrolled classes");
@@ -82,7 +82,7 @@ const TeacherDashboard = () => {
   
     try {
       console.log(JSON.stringify(payload));
-      const response = await fetch(BACKEND_URL + "/api/course/create", {
+      const response = await apiFetch("/api/course/create", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

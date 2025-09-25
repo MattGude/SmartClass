@@ -16,6 +16,7 @@ import LiveClass from "./pages/LiveClass";
 import {apiFetch} from "./utils/apiFetch";
 
 const App = () => {
+  console.log("Build timestamp:", new Date().toISOString());
   useEffect(() => {
     (async () => {
       try {

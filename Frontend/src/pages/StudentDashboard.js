@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
-import { BACKEND_URL } from "../config";
 import ConversationList from "../components/ConversationList";
 import { useNavigate } from 'react-router-dom';
 
@@ -44,8 +43,8 @@ const StudentDashboard = () => {
   // Function to fetch enrolled courses
   const fetchEnrollments = async (userId) => {
     try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/course/enrollments/${userId}`
+      const response = await apiFetch(
+        `/api/course/enrollments/${userId}`
       );
       if (response.ok) {
         const data = await response.json();
@@ -78,7 +77,7 @@ const StudentDashboard = () => {
 
     try {
       console.log(JSON.stringify(payload));
-      const response = await fetch(`${BACKEND_URL}/api/course/assign`, {
+      const response = await apiFetch(`/api/course/assign`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

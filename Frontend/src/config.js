@@ -7,5 +7,12 @@ When running frontend/backend on server use sddec25-10.ece.iastate.edu:8080 for 
 // export default { BACKEND_URL }; // <- this exports an object
 //export const BACKEND_WS = "ws://localhost:8080";                        // runing on local machine
 //export const BACKEND_WS = "ws://sddec25-10.ece.iastate.edu:8080";    // running on server
-export const BACKEND_WS = "";
-export const BACKEND_URL = "";
+const isProduction = process.env.NODE_ENV === 'production' ||
+    window.location.hostname === 'sddec25-10.ece.iastate.edu';
+
+export const BACKEND_WS = isProduction
+    ? "http://sddec25-10.ece.iastate.edu"
+    : "http://localhost:8080";
+export const BACKEND_URL = isProduction
+    ? "http://sddec25-10.ece.iastate.edu"
+    : "http://localhost:8080";

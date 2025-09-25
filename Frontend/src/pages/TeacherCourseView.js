@@ -125,6 +125,10 @@ const TeacherCourseView = () => {
         console.error("Upload error:", error);
       }
     };
+
+     const currentUser = {
+    fullName: localStorage.getItem("username") || "Unknown Student",
+  };
   
     return (
       <div className="bg-light min-vh-100 pt-5">
@@ -156,6 +160,13 @@ const TeacherCourseView = () => {
             <h5 className="fw-bold mb-3">Enrolled Students</h5>
             {renderStudents(classData.enrolledUsers)}
           </div>
+        )}
+
+        {activeTab === "questions" && (
+          <ForumSection
+            user={currentUser}
+            classId={courseId}
+          />
         )}
 
           {activeTab === "announcements" && (

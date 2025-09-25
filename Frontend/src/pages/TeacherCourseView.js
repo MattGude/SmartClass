@@ -5,7 +5,8 @@ import LoginModal from "../components/LoginModal";
 import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
 import ConversationList from "../components/ConversationList";
-import { BACKEND_URL, BACKEND_WS } from "../config";
+import { BACKEND_WS } from "../config";
+import { apiFetch } from "../utils/apiFetch";
 
 const TeacherCourseView = () => {
     const { courseId } = useParams();
@@ -20,7 +21,7 @@ const TeacherCourseView = () => {
     useEffect(() => {
       const fetchClassData = async () => {
         try {
-          const response = await fetch(`${BACKEND_URL}/api/course/info/${courseId}`);
+          const response = await apiFetch(`/api/course/info/${courseId}`);
           if (response.ok) {
             const data = await response.json();
             setClassData(data);
@@ -82,7 +83,7 @@ const TeacherCourseView = () => {
   
     const handleAnnouncementSubmit = async () => {
       try {
-        const response = await fetch(`${BACKEND_URL}/api/announcement`, {
+        const response = await apiFetch(`/api/announcement`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ courseId, subject, description }),
@@ -108,7 +109,7 @@ const TeacherCourseView = () => {
       formData.append("file", file);
   
       try {
-        const response = await fetch(`${BACKEND_URL}/api/course/upload`, {
+        const response = await apiFetch(`/api/course/upload`, {
           method: "POST",
           body: formData,
         });
@@ -127,7 +128,6 @@ const TeacherCourseView = () => {
   
     return (
       <div className="bg-light min-vh-100 pt-5">
-        <Navbar />
         <div className="container py-5 mt-5">
           <div className="d-flex justify-content-between align-items-center mb-4">
             <div>
@@ -226,7 +226,6 @@ const TeacherCourseView = () => {
   
           {/* other tabs stay the same... */}
         </div>
-        <LoginModal />
       </div>
     );
   };

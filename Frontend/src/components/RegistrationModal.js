@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
 import { loginUser } from "../utils/handleLogin.js";
+import { apiFetch } from "../utils/apiFetch";
 
 const RegistrationModal = () => {
   const [formData, setFormData] = useState({
@@ -14,6 +15,7 @@ const RegistrationModal = () => {
   const [error, setError] = useState("");
   const [bootstrapInstance, setBootstrapInstance] = useState(null);
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
   const modalRef = useRef(null);
 
   // This useEffect hook initializes the Bootstrap modal when the component mounts.
@@ -41,6 +43,7 @@ const RegistrationModal = () => {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setError(""); // Reset any previous errors
+    setIsLoading(true);
 
     // Construct the data object to send to the backend
     const data = {
@@ -64,8 +67,8 @@ const RegistrationModal = () => {
 
       console.log("Sending:", JSON.stringify(data));
       
-      response = await fetch(
-        BACKEND_URL + endpoint,
+      response = await apiFetch(
+        endpoint,
         {
           mode: "cors",
           method: "POST",
@@ -87,28 +90,39 @@ const RegistrationModal = () => {
         }
 
         // Log the user in with the new credentials
-        const { destination, error } = await loginUser(data.email, data.password);
-        if (error) {
-          setError(error);
-        } else {
-          console.log(destination);
-          navigate(destination);
-          window.location.reload();
+        try {
+          const { destination, error: loginError } = await loginUser(data.email, data.password);
+          if (loginError) {
+            setError("Account created successfully! Login manually.");
+          } else {
+            console.log("Auto-login success! Navigating to:", destination);
+            navigate(destination);
+          }
+        } catch (loginErr) {
+          console.error("Auto-login failed:", loginErr);
+          setError("Account created successfully! Login manually.")
         }
       } else {
-        const contentType = response.headers.get("Content-Type");
-        let result;
-        if (contentType && contentType.includes("application/json")) {
-          result = await response.json();
-          setError(result.message || "Registration failed. Please try again.");
-        } else {
-          const resultText = await response.text();
-          setError(resultText || "Registration failed. Please try again.");
+        let errorMessage = "Registration failed. Try again.";
+        try {
+          const contentType = response.headers.get("Content-Type");
+          if (contentType && contentType.includes("application/json")) {
+            const result = await response.json();
+            errorMessage = result.message || errorMessage;
+          } else {
+            const resultText = await response.text();
+            errorMessage = resultText || errorMessage;
+          }
+        } catch (parseError) {
+          console.warn("Could not parse error response:", parseError);
         }
+        setError(errorMessage);
       }
     } catch (err) {
       console.error("Registration error", err);
       setError("An error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 

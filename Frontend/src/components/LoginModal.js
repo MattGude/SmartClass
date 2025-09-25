@@ -13,12 +13,11 @@ const LoginModal = () => {
 
   // Check if user is already logged in
   useEffect(() => {
-    const token = localStorage.getItem("token");
     const rawUser = localStorage.getItem("user");
     const user = rawUser ? JSON.parse(rawUser) : null;
     const role = user?.base_role?.toLowerCase();
 
-    if (token && role) {
+    if (user && role) {
       let destination = "/";
       if (role === "student") {
         destination = "/student-dashboard";
@@ -39,9 +38,8 @@ const LoginModal = () => {
     if (error) {
       setError(error);
     } else {
-      console.log(destination)
+      console.log("Login success! Navigating to:", destination);
       navigate(destination);
-      window.location.reload();
     }
   };
 

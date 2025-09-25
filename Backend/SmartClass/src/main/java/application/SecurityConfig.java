@@ -23,22 +23,15 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    private static final String[] PUBLIC_AUTH_ENDPOINTS = {
-            "/api/auth/login",
-            "/api/auth/createaccount/**"
-    };
-    private static final String[] STATIC_RESOURCES = {
-            "/", "/static/**", "/public/**", "/favicon.ico"
-    };
 
     @Bean
-    @Profile("prod")
     public SecurityFilterChain securityFilterChainProd(HttpSecurity http) throws Exception {
         http
                 .cors(cors -> {})
-                .csrf(csrf -> csrf
+                .csrf(csrf -> csrf.disable())
+                /*.csrf(csrf -> csrf
                     .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                )
+                )*/
                 .sessionManagement(sm -> sm
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                         .maximumSessions(5)
@@ -46,12 +39,31 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(PUBLIC_AUTH_ENDPOINTS).permitAll()
-                        .requestMatchers(STATIC_RESOURCES).permitAll()
-                        .requestMatchers("/api/auth/**").authenticated()
+
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/createaccount/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").permitAll()
-                        .requestMatchers("/api/**").authenticated()
-                        .anyRequest().authenticated()
+
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+
+                        .anyRequest().permitAll()
+
+
+                        /*.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/", "/static/**", "/public/**", "/favicon.ico").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/createaccount/**").permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/delete_user").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/users").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/user/**").authenticated()
+                        .requestMatchers("/api/course/**").authenticated()
+                        .requestMatchers("/api/class/**").authenticated()
+                        .requestMatchers("/api/conversations/**").authenticated()
+                        .requestMatchers("/api/messages/**").authenticated()
+                        .anyRequest().authenticated()*/
                 )
                 .logout(this::configureLogout)
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -71,9 +83,13 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(PUBLIC_AUTH_ENDPOINTS).permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/createaccount/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").permitAll()
+
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+
                         .anyRequest().permitAll()
                 )
                 .logout(this::configureLogout)

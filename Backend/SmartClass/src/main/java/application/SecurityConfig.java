@@ -38,6 +38,17 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/createaccount/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/me").permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+
+                        .anyRequest().permitAll()
+
+
+                        /*.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/", "/static/**", "/public/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/createaccount/**").permitAll()
@@ -51,7 +62,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/class/**").authenticated()
                         .requestMatchers("/api/conversations/**").authenticated()
                         .requestMatchers("/api/messages/**").authenticated()
-                        .anyRequest().authenticated()
+                        .anyRequest().authenticated()*/
                 )
                 .logout(this::configureLogout)
                 .httpBasic(AbstractHttpConfigurer::disable)

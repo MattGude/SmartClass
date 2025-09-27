@@ -1,139 +1,122 @@
 import React, { useState } from "react";
 import Navbar from "../components/Navbar";
-import LoginModal from "../components/LoginModal";
-import { BACKEND_WS } from "../config.js";
-import { useParams } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
+
 import MultipleChoiceBuilder from "../components/QuizCreation/MulipleChoiceBuilder.js";
 import MultiAnswerBuilder from "../components/QuizCreation/MultiAnswerBuilder.js";
 import TrueFalseBuilder from "../components/QuizCreation/TrueFalseBuilder.js";
 import WriteInBuilder from "../components/QuizCreation/WriteInBuilder.js";
 
-// Main dynamic builder
-// Used to store all the question components in their own containers
 export default function DynamicBuilder() {
   const [components, setComponents] = useState([]);
 
-  // Adds components / questions to list of components
+  // Add a new question
   const addComponent = (type) => {
     const id = Date.now();
-    let initialContent = "";
-
-    setComponents([...components, { id, type, content: initialContent }]);
+    setComponents([...components, { id, type, data: {} }]);
   };
 
-  // Removes the component / question clicked on
+  // Remove a question
   const removeComponent = (id) => {
     setComponents(components.filter((c) => c.id !== id));
   };
 
-  // Handle sending the finished quiz to the server
+  // Update question data
+  const updateQuestion = (id, newData) => {
+    setComponents((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, data: newData } : c))
+    );
+  };
+
+  // Submit quiz
   const handleSubmit = () => {
-    // TODO: send the questions to the backend
+    console.log("Quiz data:", JSON.stringify(components, null, 2));
+
+    // Example backend call
+    // fetch(BACKEND_URL + "/api/quizzes", {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify(components),
+    // });
+  };
+
+  // Central map of question types
+  const questionTypes = {
+    writein: { label: "Write in answer", component: WriteInBuilder },
+    multchoice: { label: "Multiple Choice", component: MultipleChoiceBuilder },
+    selectmultiple: {
+      label: "Select Multiple Options",
+      component: MultiAnswerBuilder,
+    },
+    truefalse: { label: "True/False", component: TrueFalseBuilder },
   };
 
   return (
     <>
       <Navbar />
       <div className="p-6 space-y-4">
-        {/* TODO: Place the quiz's name as the name */}
         <h1 className="text-2xl font-bold">Quiz Name</h1>
 
         {/* Render dynamic components */}
         <div className="space-y-4">
-          {components.map((comp) => (
-            <div
-              key={comp.id}
-              className="relative border p-4 rounded bg-gray-50 shadow"
-            >
-              {/* Delete question button */}
-              <button
-                type="button"
-                class="btn-close"
-                aria-label="Close"
-                onClick={() => removeComponent(comp.id)}
-              ></button>
+          {components.map((comp) => {
+            const QComp = questionTypes[comp.type]?.component;
+            return (
+              <div
+                key={comp.id}
+                className="relative border p-4 rounded bg-gray-50 shadow"
+              >
+                <button
+                  type="button"
+                  className="btn-close"
+                  aria-label="Close"
+                  onClick={() => removeComponent(comp.id)}
+                ></button>
 
-              {/* Write-in question type */}
-              {comp.type === "writein" && <WriteInBuilder />}
-
-              {/* Multiple choice question type */}
-              {comp.type === "multchoice" && <MultipleChoiceBuilder />}
-
-              {/* Multiple answers question type */}
-              {comp.type === "selectmultiple" && <MultiAnswerBuilder />}
-              {/* True/False question type */}
-              {comp.type === "truefalse" && <TrueFalseBuilder />}
-            </div>
-          ))}
+                {/* Render the correct question builder dynamically */}
+                {QComp && (
+                  <QComp
+                    data={comp.data}
+                    onChange={(newData) => updateQuestion(comp.id, newData)}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
 
-        {/* Stays below the already created questions */}
-
-        {/* Dropdown menu to choose question type */}
-        <div>
-          <div
-            class="dropdown"
-            style={{
-              display: "flex",
-              justifyContent: "center", // Centers horizontally
-            }}
+        {/* Dropdown menu (auto-generated from questionTypes) */}
+        <div
+          className="dropdown mt-4 flex justify-center"
+        >
+          <h3 className="mr-4">Add Question</h3>
+          <button
+            className="btn btn-secondary btn-lg dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
           >
-            <h3
-              style={{
-                marginRight: 30,
-                justifyContent: "center", // Centers horizontally
-              }}
-            >
-              Add Question
-            </h3>
-            <button
-              class="btn btn-secondary btn-lg dropdown-toggle"
-              type="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              Type
-            </button>
-            <ul class="dropdown-menu">
-              <li>
+            Type
+          </button>
+          <ul className="dropdown-menu">
+            {Object.entries(questionTypes).map(([key, { label }]) => (
+              <li key={key}>
                 <a
-                  class="dropdown-item"
+                  className="dropdown-item"
                   href="#"
-                  onClick={() => addComponent("writein")}
+                  onClick={() => addComponent(key)}
                 >
-                  Write in answer
+                  {label}
                 </a>
               </li>
-              <li>
-                <a
-                  class="dropdown-item"
-                  href="#"
-                  onClick={() => addComponent("multchoice")}
-                >
-                  Multiple Choice
-                </a>
-              </li>
-              <li>
-                <a
-                  class="dropdown-item"
-                  href="#"
-                  onClick={() => addComponent("selectmultiple")}
-                >
-                  Select Multiple Options
-                </a>
-              </li>
-              <li>
-                <a
-                  class="dropdown-item"
-                  href="#"
-                  onClick={() => addComponent("truefalse")}
-                >
-                  True/False
-                </a>
-              </li>
-            </ul>
-          </div>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-4 flex justify-center">
+          <button className="btn btn-primary" onClick={handleSubmit}>
+            Submit Quiz
+          </button>
         </div>
       </div>
     </>

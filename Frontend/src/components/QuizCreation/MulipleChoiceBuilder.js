@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
-export default function MultipleChoiceBuilder() {
+
+export default function MultipleChoiceBuilder({onChange}) {
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]); // start with two options
   const [correctAnswer, setCorrectAnswer] = useState(null);
@@ -16,6 +17,11 @@ export default function MultipleChoiceBuilder() {
   const addOption = () => {
     setOptions([...options, ""]);
   };
+
+  // Called by parent on change to save the updates
+  useEffect(() => {
+    onChange({ question, options, correctAnswer });
+  }, [question, options, correctAnswer]);
 
   return (
     <form className="p-3 border rounded">

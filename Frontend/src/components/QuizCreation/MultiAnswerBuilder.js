@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
-export default function MultiAnswerBuilder() {
+export default function MultiAnswerBuilder({onChange}) {
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]); // start with two options
   const [correctAnswers, setCorrectAnswers] = useState([]); // store indices of correct answers
@@ -23,18 +23,15 @@ export default function MultiAnswerBuilder() {
     setOptions([...options, ""]);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const questionData = {
-      question,
-      options,
-      correctAnswers
-    };
-    console.log("Multi-answer question created:", questionData);
-  };
+    // Push updates to parent whenever question changes
+    useEffect(() => {
+      if (onChange) {
+        onChange({ question, options, correctAnswers });
+      }
+    }, [question, options, correctAnswers]);
 
   return (
-    <form onSubmit={handleSubmit} className="p-3 border rounded">
+    <form className="p-3 border rounded">
       <div className="mb-3">
         <h3>Multiple Answer Question</h3>
         <label className="form-label">Question:</label>

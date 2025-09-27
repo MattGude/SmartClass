@@ -1,7 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
-const WriteInQuestion = ({ questionText, onAnswer }) => {
-  const [question, setQuestion] = useState("");
+const WriteInBuilder = ({ data, onChange }) => {
+  // Initialize local state from data prop
+  const [question, setQuestion] = useState(data.question || "");
+
+  // Push updates to parent whenever question changes
+  useEffect(() => {
+    if (onChange) {
+      onChange({ question });
+    }
+  }, [question]);
 
   return (
     <form className="p-3 border rounded">
@@ -21,4 +29,4 @@ const WriteInQuestion = ({ questionText, onAnswer }) => {
   );
 };
 
-export default WriteInQuestion;
+export default WriteInBuilder;

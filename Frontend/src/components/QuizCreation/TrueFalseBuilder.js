@@ -1,8 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
-export default function TrueFalseBuilder() {
+export default function TrueFalseBuilder( { onChange }) {
   const [question, setQuestion] = useState("");
   const [correctAnswer, setCorrectAnswer] = useState(null); // "true" or "false"
+
+    // Push updates to parent whenever question changes
+    useEffect(() => {
+      if (onChange) {
+        onChange({ question, correctAnswer });
+      }
+    }, [question, correctAnswer]);
 
   return (
     <form className="p-3 border rounded">

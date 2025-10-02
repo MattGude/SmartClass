@@ -127,7 +127,7 @@ const RegistrationModal = () => {
   };
 
   return (
-    <div className="modal fade" id="registrationModal" tabIndex="-1" aria-labelledby="registrationModalLabel" aria-hidden="true" ref={modalRef}>
+  <div className="modal fade show" id="registrationModal" tabIndex="-1" aria-labelledby="registrationModalLabel" aria-hidden="false" style={{display: 'block'}} ref={modalRef}>
       <div className="modal-dialog">
         <div className="modal-content">
           <div className="modal-header">
@@ -227,6 +227,8 @@ const RegistrationModal = () => {
               <button
                 type="submit"
                 className="btn btn-primary w-100"
+                aria-label="Create Account"
+                data-testid="create-account-btn"
               >
                 Create Account
               </button>

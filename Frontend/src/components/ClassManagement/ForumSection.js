@@ -56,10 +56,7 @@ const ForumSection = ({ classId }) => {
     formData.append("content", questionText);
     formData.append("timestamp", new Date().toISOString());
     formData.append("userId", userId);
-    // Only send parentId if not null or undefined
-    if (parentId !== 'undefined' && parentId !== null) {
-      formData.append("parentId", parentId);
-    }
+    // parentId intentionally omitted for top-level question
     if (imageFile) {
       formData.append("image", imageFile);
     }
@@ -179,15 +176,17 @@ const ForumSection = ({ classId }) => {
 
   const renderPosts = (posts, parentId = null, level = 0) => {
     return posts
-      .filter((post) => (post.parentId ?? null) === parentId)
-      .map((post) => (
-        <div
-          key={post.id}
-          className="p-4 bg-white rounded shadow-sm mb-3 border border-light card"
-          style={{ marginLeft: `${level * 30}px` }}
-        >
+      .filter((post) => ((post.parentId ?? null) === parentId))
+      .map((post) => {
+        const postId = post.id || post._id;
+        return (
+          <div
+            key={postId}
+            className="p-4 bg-white rounded shadow-sm mb-3 border border-light card"
+            style={{ marginLeft: `${level * 30}px` }}
+          >
           <div className="d-flex justify-content-between align-items-center">
-            {editingPostId === post.id ? (
+            {editingPostId === postId ? (
               <input
                 type="text"
                 className="form-control"
@@ -226,24 +225,24 @@ const ForumSection = ({ classId }) => {
               onClick={() =>
                 setShowReplyBox({
                   ...showReplyBox,
-                  [post.id]: !showReplyBox[post.id],
+                  [postId]: !showReplyBox[postId],
                 })
               }
             >
-              {showReplyBox[post.id] ? "Cancel" : "Reply"}
+              {showReplyBox[postId] ? "Cancel" : "Reply"}
             </button>
 
-            {posts.some((p) => p.parentId === post.id) && (
+            {posts.some((p) => (p.parentId === postId)) && (
               <button
                 className="btn btn-sm btn-outline-secondary"
                 onClick={() =>
                   setExpandedThreads({
                     ...expandedThreads,
-                    [post.id]: !expandedThreads[post.id],
+                    [postId]: !expandedThreads[postId],
                   })
                 }
               >
-                {expandedThreads[post.id] ? "Hide Thread" : "Show Thread"}
+                {expandedThreads[postId] ? "Hide Thread" : "Show Thread"}
               </button>
             )}
 
@@ -252,7 +251,7 @@ const ForumSection = ({ classId }) => {
                 <button
                   className="btn btn-sm btn-outline-warning"
                   onClick={() => {
-                    setEditingPostId(post.id);
+                    setEditingPostId(postId);
                     setEditText(post.content);
                   }}
                 >
@@ -260,14 +259,14 @@ const ForumSection = ({ classId }) => {
                 </button>
                 <button
                   className="btn btn-sm btn-outline-danger"
-                  onClick={() => handleDelete(post.id)}
+                  onClick={() => handleDelete(postId)}
                 >
                   Delete
                 </button>
-                {editingPostId === post.id && (
+                {editingPostId === postId && (
                   <button
                     className="btn btn-sm btn-success"
-                    onClick={() => handleEditSubmit(post.id)}
+                    onClick={() => handleEditSubmit(postId)}
                   >
                     Save
                   </button>
@@ -276,14 +275,14 @@ const ForumSection = ({ classId }) => {
             )}
           </div>
           
-          {showReplyBox[post.id] && (
-            <form onSubmit={(e) => handleReplySubmit(e, post.id)}>
+          {showReplyBox[postId] && (
+            <form onSubmit={(e) => handleReplySubmit(e, postId)}>
               <textarea
                 className="form-control mb-2"
                 placeholder="Write a reply..."
-                value={replyText[post.id] || ""}
+                value={replyText[postId] || ""}
                 onChange={(e) =>
-                  setReplyText({ ...replyText, [post.id]: e.target.value })
+                  setReplyText({ ...replyText, [postId]: e.target.value })
                 }
                 rows={2}
               />
@@ -291,18 +290,18 @@ const ForumSection = ({ classId }) => {
                 <input
                   className="form-check-input"
                   type="checkbox"
-                  id={`anonymousReplyCheck-${post.id}`}
-                  checked={replyAnonymous[post.id] || false}
+                  id={`anonymousReplyCheck-${postId}`}
+                  checked={replyAnonymous[postId] || false}
                   onChange={(e) =>
                     setReplyAnonymous({
                       ...replyAnonymous,
-                      [post.id]: e.target.checked,
+                      [postId]: e.target.checked,
                     })
                   }
                 />
                 <label
                   className="form-check-label"
-                  htmlFor={`anonymousReplyCheck-${post.id}`}
+                  htmlFor={`anonymousReplyCheck-${postId}`}
                 >
                   Post as Anonymous
                 </label>
@@ -312,11 +311,12 @@ const ForumSection = ({ classId }) => {
               </button>
             </form>
           )}
-          {expandedThreads[post.id] !== false &&
-            post.id &&
-            renderPosts(posts, post.id, level + 1)}
+          {expandedThreads[postId] !== false &&
+            postId &&
+            renderPosts(posts, postId, level + 1)}
         </div>
-      ));
+      );
+    });
   };
 
   return (

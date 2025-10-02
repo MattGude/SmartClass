@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { apiFetch } from "../utils/apiFetch";
 
 function ConversationList({ userId, onSelect }) {
   const [conversations, setConversations] = useState([]);
@@ -9,7 +10,7 @@ function ConversationList({ userId, onSelect }) {
         console.log("User ID not ready yet, skipping fetch");
         return;
       }
-    fetch(`http://localhost:8080/api/conversations/user/${userId}`)
+    apiFetch(`/api/conversations/user/${userId}`)
       .then(res => res.json())
       .then(data => {
         console.log("Fetched conversations:", data); // 🛠 Always console log to double-check

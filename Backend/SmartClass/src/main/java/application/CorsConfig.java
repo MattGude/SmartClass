@@ -14,10 +14,19 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://sddec25-10.ece.iastate.edu") // When running on server
-                        .allowedOrigins("http://localhost:3000")
+                        //.allowedOrigins("http://localhost:3000")
+                        .allowedOrigins("http://sddec25-10.ece.iastate.edu")
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*");
+            }
+
+            @Override
+            public void addResourceHandlers(
+                    org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry registry) {
+                System.out.println("[DEBUG] Working directory: " + System.getProperty("user.dir"));
+                System.out.println("[DEBUG] Adding resource handler for /uploads/** mapped to file:uploads/");
+                registry.addResourceHandler("/uploads/**")
+                        .addResourceLocations("file:uploads/");
             }
         };
     }

@@ -9,6 +9,7 @@ const Home = () => {
   return (
     <div>
       <Navbar />
+      
 
       {/* Hero Section with Background Image */}
       <div className="top-image-container">

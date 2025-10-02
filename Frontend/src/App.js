@@ -13,6 +13,7 @@ import './styles/App.css';
 import StudentCourseView from "./pages/StudentCourseView";
 import TeacherCourseView from "./pages/TeacherCourseView";
 import LiveClass from "./pages/LiveClass";
+import QuizCreation from "./pages/QuizCreation"
 import {apiFetch} from "./utils/apiFetch";
 
 const App = () => {

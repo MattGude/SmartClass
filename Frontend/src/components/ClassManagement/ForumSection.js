@@ -56,10 +56,7 @@ const ForumSection = ({ classId }) => {
     formData.append("content", questionText);
     formData.append("timestamp", new Date().toISOString());
     formData.append("userId", userId);
-    // Only send parentId if not null or undefined
-    if (parentId !== 'undefined' && parentId !== null) {
-      formData.append("parentId", parentId);
-    }
+    // parentId intentionally omitted for top-level question
     if (imageFile) {
       formData.append("image", imageFile);
     }

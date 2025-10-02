@@ -68,7 +68,7 @@ describe("ForumSection", () => {
       });
     });
 
-    it("renders a forum post and allows reply UI", async () => {
+    it("should render a forum post and allows reply UI", async () => {
       // arrange
       global.fetch = jest.fn(() =>
         Promise.resolve({
@@ -96,7 +96,7 @@ describe("ForumSection", () => {
   });
 
   describe("reply", () => {
-    it("submits a reply to a post", async () => {
+    it("should submit a reply to a post", async () => {
       // arrange
       const post = {
         id: "1",
@@ -139,7 +139,7 @@ describe("ForumSection", () => {
   });
 
   describe("edit", () => {
-    it("edits a post", async () => {
+    it("should edit a post", async () => {
       // Mock localStorage for userId
       Object.defineProperty(window, "localStorage", {
         value: {
@@ -195,7 +195,7 @@ describe("ForumSection", () => {
   });
 
   describe("delete", () => {
-    it("deletes a post", async () => {
+    it("should delete a post", async () => {
       // Mock localStorage for userId
       Object.defineProperty(window, "localStorage", {
         value: {

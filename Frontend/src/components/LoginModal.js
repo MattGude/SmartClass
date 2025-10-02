@@ -63,9 +63,10 @@ const LoginModal = () => {
             )}
             <form onSubmit={handleLogin}>
               <div className="form-group mb-3">
-                <label>Email</label>
+                <label htmlFor="login-email">Email</label>
                 {/* Email input */}
                 <input
+                  id="login-email"
                   type="email"
                   className="form-control"
                   required
@@ -75,9 +76,10 @@ const LoginModal = () => {
                 />
               </div>
               <div className="form-group mb-3">
-                <label>Password</label>
+                <label htmlFor="login-password">Password</label>
                 {/* Password Input */}
                 <input
+                  id="login-password"
                   type="password"
                   className="form-control"
                   required
@@ -88,12 +90,13 @@ const LoginModal = () => {
               </div>
               <div className="form-check mb-3">
                 <input
+                  id="login-remember"
                   type="checkbox"
                   className="form-check-input"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
                 />
-                <label className="form-check-label">Remember me</label>
+                <label htmlFor="login-remember" className="form-check-label">Remember me</label>
               </div>
               <button
                 type="submit"

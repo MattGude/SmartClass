@@ -4,7 +4,7 @@ import LoginModal from "../components/LoginModal";
 import blackRectangle from "../assets/images/BlackRectangle.png";
 import { BACKEND_WS } from "../config.js";
 import { useParams } from 'react-router-dom';
-import { BACKEND_URL } from "../config.js";
+import { apiFetch } from "../utils/apiFetch";
 
 const LiveClass = () => {
   const [messages, setMessages] = useState([]);
@@ -20,7 +20,7 @@ const LiveClass = () => {
     // Fetch Previous messages from database and display them in the chat window
     const fetchPreviousMessages = async () => {
       try {
-        const response = await fetch(BACKEND_URL + `/api/messages/conversation/${conversationId}`);
+        const response = await apiFetch(`/api/messages/conversation/${conversationId}`);
         const data = await response.json();
         console.log("Fetched previous messages:", data);
   

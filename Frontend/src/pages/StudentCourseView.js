@@ -7,6 +7,7 @@ import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
 import ConversationList from "../components/ConversationList";
 import { BACKEND_URL, BACKEND_WS } from "../config";
+import { apiFetch } from "../utils/apiFetch";
 
 const StudentCourseView = () => {
   const { courseId } = useParams();
@@ -18,7 +19,7 @@ const StudentCourseView = () => {
   useEffect(() => {
     const fetchClassData = async () => {
       try {
-        const response = await fetch(`${BACKEND_URL}/api/course/info/${courseId}`);
+        const response = await apiFetch(`/api/course/info/${courseId}`);
         if (response.ok) {
           const data = await response.json();
           setClassData(data);
@@ -43,7 +44,7 @@ const StudentCourseView = () => {
   }
 
   try {
-    const response = await fetch(`${BACKEND_URL}/api/course/unenroll`, {
+    const response = await apiFetch(`/api/course/unenroll`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

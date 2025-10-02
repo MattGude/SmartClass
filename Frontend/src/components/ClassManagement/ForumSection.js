@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "../../utils/apiFetch";
 import { BACKEND_URL } from "../../config";
 
 const ForumSection = ({ classId }) => {
@@ -17,20 +18,25 @@ const ForumSection = ({ classId }) => {
   const realName = localStorage.getItem("realName") || "Unknown Student";
   const userId = localStorage.getItem("id");
 
+  // console.log(realName);
 
   const fetchForumPosts = async () => {
-    const response = await fetch(`${BACKEND_URL}/api/class/forum/${classId}`);
-    if (response.ok) {
-      const data = await response.json();
-      setForumPosts(data);
+    try {
+      const response = await apiFetch(`/api/class/forum/${classId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setForumPosts(data);
 
-      const expandedState = {};
-      data.forEach((post) => {
-        if (data.some((p) => p.parentId === post.id)) {
-          expandedState[post.id] = true;
-        }
-      });
-      setExpandedThreads(expandedState);
+        const expandedState = {};
+        data.forEach((post) => {
+          if (data.some((p) => p.parentId === post.id)) {
+            expandedState[post.id] = true;
+          }
+        });
+        setExpandedThreads(expandedState);
+      }
+    } catch (error) {
+      console.error("Error fetching forum posts:", error);
     }
   };
 
@@ -51,19 +57,26 @@ const ForumSection = ({ classId }) => {
     formData.append("timestamp", new Date().toISOString());
     formData.append("userId", userId);
     // Only send parentId if not null or undefined
-    if (typeof parentId !== 'undefined' && parentId !== null) {
+    if (parentId !== 'undefined' && parentId !== null) {
       formData.append("parentId", parentId);
     }
     if (imageFile) {
       formData.append("image", imageFile);
     }
 
-    const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
-      method: "POST",
-      body: formData,
-    });
-    if (response.ok) {
-      await fetchForumPosts();
+    try {
+      const response = await apiFetch(`/api/class/forum/post`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (response.ok) {
+        await fetchForumPosts();
+      } else {
+        console.error("Failed to post question");
+      }
+    } catch (error) {
+      console.error("Error posting question:", error);
     }
 
     setQuestionText("");
@@ -86,60 +99,81 @@ const ForumSection = ({ classId }) => {
       parentId: parentId,
     };
 
-    const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(newReply),
-    });
-    if (response.ok) {
-      await fetchForumPosts();
-      setReplyText((prev) => ({ ...prev, [parentId]: "" }));
-      setShowReplyBox((prev) => ({ ...prev, [parentId]: false }));
-      setExpandedThreads((prevExpanded) => ({
-        ...prevExpanded,
-        [parentId]: true,
-      }));
+    try {
+      const response = await apiFetch(`/api/class/forum/post`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newReply),
+      });
+
+      if (response.ok) {
+        await fetchForumPosts();
+        setReplyText((prev) => ({ ...prev, [parentId]: "" }));
+        setShowReplyBox((prev) => ({ ...prev, [parentId]: false }));
+        setExpandedThreads((prevExpanded) => ({
+          ...prevExpanded,
+          [parentId]: true,
+        }));
+      } else {
+        console.error("Failed to post reply");
+      }
+    } catch (error) {
+      console.error("Error posting reply:", error);
     }
   };
 
   const handleEditSubmit = async (postId) => {
-    const response = await fetch(
-      `${BACKEND_URL}/api/class/forum/update/${postId}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          content: editText,
-          userId: userId,
-        }),
+    try {
+      const response = await apiFetch(
+        `/api/class/forum/update/${postId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            content: editText,
+            userId: userId,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        await fetchForumPosts();
+        setEditingPostId(null);
+        setEditText("");
+      } else {
+        console.error("Failed to update post");
       }
-    );
-    if (response.ok) {
-      await fetchForumPosts();
-      setEditingPostId(null);
-      setEditText("");
+    } catch (error) {
+      console.error("Error updating post:", error);
     }
   };
 
   const handleDelete = async (postId) => {
-    const response = await fetch(
-      `${BACKEND_URL}/api/class/forum/delete/${postId}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          userId: userId,
-        }),
+    try {
+      const response = await apiFetch(
+        `/api/class/forum/delete/${postId}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: userId,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        await fetchForumPosts();
+      } else {
+        console.error("Failed to delete post");
       }
-    );
-    if (response.ok) {
-      await fetchForumPosts();
+    } catch (error) {
+      console.error("Error deleting post:", error);
     }
   };
 

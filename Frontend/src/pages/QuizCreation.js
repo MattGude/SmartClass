@@ -8,7 +8,13 @@ import TrueFalseBuilder from "../components/QuizCreation/TrueFalseBuilder.js";
 import WriteInBuilder from "../components/QuizCreation/WriteInBuilder.js";
 
 export default function DynamicBuilder() {
+  const [quizName, setQuizName] = useState("default quiz name"); // TODO: Import quiz name or allow naming the quiz here...
   const [components, setComponents] = useState([]);
+
+  // Add a name to the quiz
+  const handleChange = (event) => {
+    setQuizName(event.target.value);
+  };
 
   // Add a new question
   const addComponent = (type) => {
@@ -30,9 +36,10 @@ export default function DynamicBuilder() {
 
   // Submit quiz
   const handleSubmit = () => {
-    console.log("Quiz data:", JSON.stringify(components, null, 2));
+    console.log("Quiz data:", JSON.stringify(components));
+    console.log("Quiz Name:", quizName.toString);
 
-    // Example backend call
+    // TODO: Send the quiz to the backend for saving when the endpoint is created
     // fetch(BACKEND_URL + "/api/quizzes", {
     //   method: "POST",
     //   headers: { "Content-Type": "application/json" },
@@ -55,7 +62,32 @@ export default function DynamicBuilder() {
     <>
       <Navbar />
       <div className="p-6 space-y-4">
-        <h1 className="text-2xl font-bold">Quiz Name</h1>
+        <h1
+          className="text-2xl font-bold"
+          style={{
+            marginTop: "100px",
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          {/* Name of the quiz */}
+          
+          <form>
+            <div class="form-group">
+              <label for="exampleInputEmail1">Quiz Name:</label>
+              <input
+                type="text"
+                value={quizName}
+                class="form-control"
+                id="exampleInputEmail1"
+                aria-describedby="emailHelp"
+                placeholder="Enter name..."
+                onChange={handleChange}
+              />
+            </div>
+            
+          </form>
+        </h1>
 
         {/* Render dynamic components */}
         <div className="space-y-4">
@@ -85,16 +117,20 @@ export default function DynamicBuilder() {
           })}
         </div>
 
-        {/* Dropdown menu (auto-generated from questionTypes) */}
+        {/* Add Questions: Dropdown menu (auto-generated from questionTypes) */}
         <div
           className="dropdown mt-4 flex justify-center"
+          style={{ display: "flex", justifyContent: "center" }}
         >
-          <h3 className="mr-4">Add Question</h3>
+          <h1 className="mr-4" style={{ paddingRight: "10px" }}>
+            <strong>Add Question:</strong>
+          </h1>
           <button
             className="btn btn-secondary btn-lg dropdown-toggle"
             type="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            style={{ width: "200px" }} // Nicer looking button
           >
             Type
           </button>
@@ -112,9 +148,12 @@ export default function DynamicBuilder() {
             ))}
           </ul>
         </div>
-
-        <div className="mt-4 flex justify-center">
-          <button className="btn btn-primary" onClick={handleSubmit}>
+        {/* Submit button */}
+        <div
+          className="mt-4 flex justify-center"
+          style={{ display: "flex", justifyContent: "center" }} // Keep the submit button centered
+        >
+          <button className="btn btn-primary" onClick={handleSubmit} style={{marginBottom:"50px",marginTop:"25px"}}>
             Submit Quiz
           </button>
         </div>

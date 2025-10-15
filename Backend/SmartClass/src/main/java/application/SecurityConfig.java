@@ -25,7 +25,6 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 public class SecurityConfig {
 
     @Bean
-    @Profile("prod", "default")
     public SecurityFilterChain securityFilterChainProd(HttpSecurity http) throws Exception {
         http
                 .cors(cors -> {})

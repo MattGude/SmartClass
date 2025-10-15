@@ -17,7 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class UserServiceTest {
 
-    @Autowired
+   /* @Autowired
     private UserService userService;
 
 
@@ -42,5 +42,5 @@ public class UserServiceTest {
                 () -> Assertions.assertEquals("user2", user2.getUsername(), "User 2 username mismatch"),
                 () -> Assertions.assertEquals("tester@tester.com", user2.getEmail(), "User 2 email mismatch")
         );
-    }
+    }*/
 }

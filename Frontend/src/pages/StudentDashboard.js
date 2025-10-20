@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
 import ConversationList from "../components/ConversationList";
 import { useNavigate } from 'react-router-dom';
+import { apiFetch } from "../utils/apiFetch";
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");

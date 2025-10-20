@@ -23,4 +23,14 @@ public class CorsConfigProd implements WebMvcConfigurer {
                 .allowCredentials(true)
                 .maxAge(3600);
     }
+
+    @Override
+    public void addResourceHandlers(
+            org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry registry) {
+        System.out.println("[DEBUG] Working directory: " + System.getProperty("user.dir"));
+        System.out.println("[DEBUG] Adding resource handler for /uploads/** mapped to file:uploads/");
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations("file:uploads/");
+    }
+
 }

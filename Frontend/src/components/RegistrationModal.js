@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
 import { loginUser } from "../utils/handleLogin.js";
 import { apiFetch } from "../utils/apiFetch";
 
-const RegistrationModal = () => {
+// 1. Use forwardRef to allow the parent to pass a ref to control the modal
+const RegistrationModal = forwardRef((props, ref) => {
   const [formData, setFormData] = useState({
     fullName: '',
     username: '',
@@ -13,24 +14,70 @@ const RegistrationModal = () => {
     role: '',
   });
   const [error, setError] = useState("");
-  const [bootstrapInstance, setBootstrapInstance] = useState(null);
+  // Removed bootstrapInstance state since we store the instance on modalRef.current
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const modalRef = useRef(null);
+  const modalRef = useRef(null); // Ref to the modal DOM element
 
-  // This useEffect hook initializes the Bootstrap modal when the component mounts.
-  // We're now storing the imported 'bootstrap' object in a state variable.
+  // 2. Initialize the Bootstrap Modal instance and ensure it is hidden
   useEffect(() => {
+    let bootstrapModal = null;
+    let bootstrapInstance = null;
+
     // Dynamically import Bootstrap's JS
     import('bootstrap/dist/js/bootstrap.bundle.min.js').then(bootstrap => {
-      setBootstrapInstance(bootstrap);
+      bootstrapInstance = bootstrap;
       if (modalRef.current) {
-        new bootstrap.Modal(modalRef.current);
+        // Create the modal instance
+        bootstrapModal = new bootstrap.Modal(modalRef.current, {
+            // Options here if needed, like { backdrop: 'static' }
+        });
+        
+        // Store the instance directly on the ref's current object
+        modalRef.current.bsModalInstance = bootstrapModal;
+        modalRef.current.bootstrap = bootstrap; // Store bootstrap object if needed for getInstance later
+        
+        // Ensure the modal is hidden and the backdrop/body classes are cleared
+        bootstrapModal.hide(); 
       }
     }).catch(err => {
       console.error("Failed to load Bootstrap's JS bundle:", err);
     });
+
+    // Clean up the modal instance on component unmount
+    return () => {
+        if (modalRef.current && modalRef.current.bsModalInstance) {
+            modalRef.current.bsModalInstance.dispose();
+            modalRef.current.bsModalInstance = null;
+        }
+    };
   }, []);
+
+  // 3. Expose show/hide methods to the parent component via the ref
+  useImperativeHandle(ref, () => ({
+    show: () => {
+      const modalInstance = modalRef.current?.bsModalInstance;
+      if (modalInstance) {
+        modalInstance.show();
+        // Clear form/errors when opening
+        setError('');
+        setFormData({
+            fullName: '',
+            username: '',
+            email: '',
+            password: '',
+            role: '',
+        });
+      }
+    },
+    hide: () => {
+        const modalInstance = modalRef.current?.bsModalInstance;
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+    }
+  }));
+
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -81,26 +128,24 @@ const RegistrationModal = () => {
   
       if (response.ok) {
         console.log("Registration successful.");
-        // Close the modal using the stored bootstrap instance
-        if (bootstrapInstance) {
-          const modalInstance = bootstrapInstance.Modal.getInstance(modalRef.current);
-          if (modalInstance) {
+        // Close the modal using the stored instance
+        const modalInstance = modalRef.current?.bsModalInstance;
+        if (modalInstance) {
             modalInstance.hide();
-          }
         }
 
         // Log the user in with the new credentials
         try {
           const { destination, error: loginError } = await loginUser(data.email, data.password);
           if (loginError) {
-            setError("Account created successfully! Login manually.");
+            // Since the modal is closed, this error needs to be handled by the parent component
+            console.error("Account created successfully! Login manually.");
           } else {
             console.log("Auto-login success! Navigating to:", destination);
             navigate(destination);
           }
         } catch (loginErr) {
           console.error("Auto-login failed:", loginErr);
-          setError("Account created successfully! Login manually.")
         }
       } else {
         let errorMessage = "Registration failed. Try again.";
@@ -127,7 +172,10 @@ const RegistrationModal = () => {
   };
 
   return (
-  <div className="modal fade show" id="registrationModal" tabIndex="-1" aria-labelledby="registrationModalLabel" aria-hidden="false" style={{display: 'block'}} ref={modalRef}>
+    // 4. IMPORTANT: Clean the DOM markup! 
+    // Remove className="... show" and style={{display: 'block'}}
+    // Change aria-hidden to "true" (Bootstrap's default state for a hidden modal)
+    <div className="modal fade" id="registrationModal" tabIndex="-1" aria-labelledby="registrationModalLabel" aria-hidden="true" ref={modalRef}>
       <div className="modal-dialog">
         <div className="modal-content">
           <div className="modal-header">
@@ -137,6 +185,7 @@ const RegistrationModal = () => {
               className="btn-close"
               data-bs-dismiss="modal"
               aria-label="Close"
+              disabled={isLoading}
             ></button>
           </div>
           <div className="modal-body">
@@ -158,6 +207,7 @@ const RegistrationModal = () => {
                   placeholder="Enter full name"
                   value={formData.fullName}
                   onChange={handleInputChange}
+                  disabled={isLoading}
                 />
               </div>
 
@@ -173,6 +223,7 @@ const RegistrationModal = () => {
                   placeholder="Enter username"
                   value={formData.username}
                   onChange={handleInputChange}
+                  disabled={isLoading}
                 />
               </div>
 
@@ -188,6 +239,7 @@ const RegistrationModal = () => {
                   placeholder="Enter email"
                   value={formData.email}
                   onChange={handleInputChange}
+                  disabled={isLoading}
                 />
               </div>
 
@@ -203,6 +255,7 @@ const RegistrationModal = () => {
                   placeholder="Password"
                   value={formData.password}
                   onChange={handleInputChange}
+                  disabled={isLoading}
                 />
               </div>
 
@@ -216,6 +269,7 @@ const RegistrationModal = () => {
                   className="form-select"
                   value={formData.role}
                   onChange={handleInputChange}
+                  disabled={isLoading}
                 >
                   <option value="">Select a role</option>
                   <option value="student">Student</option>
@@ -229,8 +283,9 @@ const RegistrationModal = () => {
                 className="btn btn-primary w-100"
                 aria-label="Create Account"
                 data-testid="create-account-btn"
+                disabled={isLoading}
               >
-                Create Account
+                {isLoading ? 'Creating...' : 'Create Account'}
               </button>
             </form>
           </div>
@@ -238,6 +293,6 @@ const RegistrationModal = () => {
       </div>
     </div>
   );
-};
+});
 
 export default RegistrationModal;

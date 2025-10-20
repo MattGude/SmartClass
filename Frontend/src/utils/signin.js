@@ -1,7 +1,7 @@
 // Function for login modal for connecting to backend of legin verification
 export async function signIn(email, password) {
   const response = await fetch(
-    "http://sddec25-10.ece.iastate.edu:8080/api/auth/login/professor",
+    "https://sddec25-10.ece.iastate.edu:8080/api/auth/login/professor",
     {
       method: "POST",
       headers: {

@@ -15,7 +15,8 @@ public class CorsConfig {
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
                         //.allowedOrigins("http://localhost:3000")
-                        .allowedOrigins("http://sddec25-10.ece.iastate.edu")
+                        //.allowedOrigins("http://sddec25-10.ece.iastate.edu")
+                        .allowedOrigins("https://sddec25-10.ece.iastate.edu")
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*");
             }

@@ -23,6 +23,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+@CrossOrigin(origins = "https://sddec25-10.ece.iastate.edu", allowCredentials = "true")
 @RestController
 @RequestMapping("/api/auth/globus")
 public class GlobusAuthController {

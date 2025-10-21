@@ -5,6 +5,7 @@ import "../styles/Dashboard.css";
 import ConversationList from "../components/ConversationList";
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from "../utils/apiFetch";
+import { getSessionUser } from "../utils/getSessionUser";
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
@@ -16,49 +17,60 @@ const StudentDashboard = () => {
   const [conversations, setConversations] = useState([]);
   const navigate = useNavigate(); // Navigates to the live class page when link is clicked
 
-  // Fetch user data from localStorage and set it on load
   useEffect(() => {
-    // Handle Globus redirect (if URL has ?email, ?name, ?id)
-    const urlParams = new URLSearchParams(window.location.search);
-    const email = urlParams.get("email");
-    const name = urlParams.get("name");
-    const id = urlParams.get("id");
+    const initUser = async () => {
+      // Step 1: Check if user just returned from Globus redirect
+      const urlParams = new URLSearchParams(window.location.search);
+      const email = urlParams.get("email");
+      const name = urlParams.get("name");
+      const id = urlParams.get("id");
 
-    if (email && name && id) {
-      console.log("Detected Globus redirect. Saving user:", name);
-      localStorage.setItem("user", JSON.stringify({ email, username: name, id }));
-      localStorage.setItem("username", name);
-      localStorage.setItem("id", id);
-      setUsername(name);
-      setUserId(id);
+      if (email && name && id) {
+        console.log("Detected Globus redirect. Saving user:", name);
+        localStorage.setItem("user", JSON.stringify({ email, username: name, id }));
+        localStorage.setItem("username", name);
+        localStorage.setItem("id", id);
+        setUsername(name);
+        setUserId(id);
 
-      // Remove query params from the URL so they don’t stay visible
-      const cleanUrl = window.location.origin + window.location.pathname;
-      window.history.replaceState({}, document.title, cleanUrl);
-    }
+        // Remove query params from the URL
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+        return; // skip session check on first redirect load
+      }
 
-    // Get username and userId from storage and save them to local variables username and userId
-    const savedUsername = localStorage.getItem("username");
-    const savedClasses = localStorage.getItem("classes");
-    const savedUserId = localStorage.getItem("id");
+      // Step 2: Try restoring user session via /api/auth/me
+      const sessionUser = await getSessionUser();
+      if (sessionUser) {
+        console.log("Loaded session user from backend:", sessionUser);
+        setUsername(sessionUser.username);
+        setUserId(sessionUser.id);
+        localStorage.setItem("username", sessionUser.username);
+        localStorage.setItem("id", sessionUser.id);
+        localStorage.setItem("email", sessionUser.email);
+        localStorage.setItem("baseRole", sessionUser.baseRole);
+        localStorage.setItem("realName", sessionUser.realName);
 
-    if (savedUsername) {
-      setUsername(savedUsername);
-    }
+        fetchEnrollments(sessionUser.id);
+        return;
+      }
 
-    if (savedClasses) {
-      setEnrolledClasses(JSON.parse(savedClasses)); // Retrieve the saved classes from localStorage
-    }
+      // Step 3: Fallback to localStorage if session not found
+      const savedUsername = localStorage.getItem("username");
+      const savedClasses = localStorage.getItem("classes");
+      const savedUserId = localStorage.getItem("id");
 
-    const userId = parseInt(localStorage.getItem("id"));
+      if (savedUsername) setUsername(savedUsername);
+      if (savedClasses) setEnrolledClasses(JSON.parse(savedClasses));
+      if (savedUserId) {
+        setUserId(savedUserId);
+        fetchEnrollments(savedUserId);
+      }
+    };
 
-    if (userId) {
-      fetchEnrollments(userId); // Fetch the enrolled classes when the component loads
-    }
-    if (savedUserId) {
-      setUserId(savedUserId);
-    }
+    initUser();
   }, []);
+
 
   // Function to fetch enrolled courses
   const fetchEnrollments = async (userId) => {

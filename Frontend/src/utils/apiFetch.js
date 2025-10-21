@@ -41,8 +41,10 @@ export async function apiFetch(path, options = {}) {
         method,
     };
 
-    if(isMutating(method)) {
-        await ensureCsrfToken();
+    // Always make sure CSRF cookie exists
+    await ensureCsrfToken();
+
+    if (isMutating(method)) {
         const csrfToken = getCookie("XSRF-TOKEN");
         if (csrfToken) {
             opts.headers = {
@@ -51,6 +53,7 @@ export async function apiFetch(path, options = {}) {
             };
         }
     }
+
     try {
         const response = await fetch(url, opts);
         return response;

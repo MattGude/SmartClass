@@ -105,7 +105,7 @@ public class GlobusAuthController {
         // Debugging line for visibility in logs
         System.out.println("Globus login email received: " + email);
 
-        if (email == null || email.isEmpty() || !email.endsWith("@IASTATE.EDU") || !email.endsWith("@iastate.edu")) {
+        if (email == null || email.isEmpty() || (!email.endsWith("@IASTATE.EDU") && !email.endsWith("@iastate.edu"))) {
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body("Not an Iowa State user (email=" + email + ")");

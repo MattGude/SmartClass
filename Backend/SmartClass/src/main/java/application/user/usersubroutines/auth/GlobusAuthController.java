@@ -1,13 +1,19 @@
 package application.user.usersubroutines.auth;
 
+import application.security.MyUserDetails;
 import application.user.User;
 import application.user.usersubroutines.UserService;
 import application.user.Role;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
@@ -15,6 +21,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/auth/globus")
@@ -56,7 +63,8 @@ public class GlobusAuthController {
 
     // STEP 2: Handle Globus redirect (callback)
     @GetMapping("/callback")
-    public ResponseEntity<?> handleCallback(@RequestParam("code") String code) throws IOException {
+    public ResponseEntity<?> handleCallback(@RequestParam("code") String code, HttpServletRequest request) throws IOException {
+
         RestTemplate rest = new RestTemplate();
         ObjectMapper mapper = new ObjectMapper();
 
@@ -69,8 +77,8 @@ public class GlobusAuthController {
                 "&client_secret=" + clientSecret +
                 "&redirect_uri=" + URLEncoder.encode(redirectUri, StandardCharsets.UTF_8);
 
-        HttpEntity<String> request = new HttpEntity<>(body, headers);
-        ResponseEntity<String> tokenResponse = rest.exchange(tokenUrl, HttpMethod.POST, request, String.class);
+        HttpEntity<String> tokenRequest = new HttpEntity<>(body, headers);
+        ResponseEntity<String> tokenResponse = rest.exchange(tokenUrl, HttpMethod.POST, tokenRequest, String.class);
 
         // Parse tokens using Jackson
         JsonNode tokens = mapper.readTree(tokenResponse.getBody());
@@ -86,6 +94,9 @@ public class GlobusAuthController {
         String email = userJson.path("email").asText();
         String name = userJson.path("name").asText("Unknown User");
 
+        // Debugging line for visibility in logs
+        System.out.println("Globus login email received: " + email);
+
         if (email == null || email.isEmpty() || !email.endsWith("@IASTATE.EDU")) {
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
@@ -97,6 +108,14 @@ public class GlobusAuthController {
         if (user == null) {
             user = userService.registerGlobusUser(email, name);
         }
+
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                new MyUserDetails(user),
+                null,
+                List.of(new SimpleGrantedAuthority(user.getBaseRole().name()))
+        );
+        SecurityContextHolder.getContext().setAuthentication(auth);
+        request.getSession(true); // ensures session creation for this user
 
         String redirect = (user.getBaseRole() == Role.PROFESSOR || user.getBaseRole() == Role.TA)
                 ? "https://sddec25-10.ece.iastate.edu/teacher-dashboard"

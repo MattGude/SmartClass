@@ -3,19 +3,19 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
 import ConversationList from "../components/ConversationList";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/apiFetch";
 import { getSessionUser } from "../utils/getSessionUser";
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
-  const [courseId, setCourseId] = useState(""); // State for courseId
-  const [enrolledClasses, setEnrolledClasses] = useState([]); // State to hold enrolled classes
-  const [username, setUsername] = useState(""); // State to hold the username
-  const [userId, setUserId] = useState(""); // State to hold the username
-  const [selectedConversation, setSelectedConversation] = useState(null); // Holds list of conversations for this student
+  const [courseId, setCourseId] = useState("");
+  const [enrolledClasses, setEnrolledClasses] = useState([]);
+  const [username, setUsername] = useState("");
+  const [userId, setUserId] = useState("");
+  const [selectedConversation, setSelectedConversation] = useState(null);
   const [conversations, setConversations] = useState([]);
-  const navigate = useNavigate(); // Navigates to the live class page when link is clicked
+  const navigate = useNavigate();
 
   useEffect(() => {
     const initUser = async () => {
@@ -40,19 +40,27 @@ const StudentDashboard = () => {
       }
 
       // Step 2: Try restoring user session via /api/auth/me
-      const sessionUser = await getSessionUser();
-      if (sessionUser) {
-        console.log("Loaded session user from backend:", sessionUser);
-        setUsername(sessionUser.username);
-        setUserId(sessionUser.id);
-        localStorage.setItem("username", sessionUser.username);
-        localStorage.setItem("id", sessionUser.id);
-        localStorage.setItem("email", sessionUser.email);
-        localStorage.setItem("baseRole", sessionUser.baseRole);
-        localStorage.setItem("realName", sessionUser.realName);
+      try {
+        console.log("Verifying existing session with /api/auth/me...");
+        const res = await apiFetch("/api/auth/me");
+        if (res.ok) {
+          const user = await res.json();
+          console.log("Verified session user:", user);
+          setUsername(user.username);
+          setUserId(user.id);
+          localStorage.setItem("username", user.username);
+          localStorage.setItem("id", user.id);
+          localStorage.setItem("email", user.email);
+          localStorage.setItem("baseRole", user.baseRole);
+          localStorage.setItem("realName", user.realName);
 
-        fetchEnrollments(sessionUser.id);
-        return;
+          fetchEnrollments(user.id);
+          return;
+        } else {
+          console.warn("⚠Session not verified (401). Trying fallback...");
+        }
+      } catch (err) {
+        console.warn("Session verification failed:", err);
       }
 
       // Step 3: Fallback to localStorage if session not found
@@ -71,18 +79,14 @@ const StudentDashboard = () => {
     initUser();
   }, []);
 
-
   // Function to fetch enrolled courses
   const fetchEnrollments = async (userId) => {
     try {
-      const response = await apiFetch(
-        `/api/course/enrollments/${userId}`
-      );
+      const response = await apiFetch(`/api/course/enrollments/${userId}`);
       if (response.ok) {
         const data = await response.json();
         console.log("Fetched enrolled classes:", data);
-        setEnrolledClasses(data); // Set the fetched enrollments in the state
-        // console.log(data.getItem("courseName"));
+        setEnrolledClasses(data);
       } else {
         console.error("Failed to fetch enrollments.");
       }
@@ -93,58 +97,46 @@ const StudentDashboard = () => {
 
   const joinClass = async (event) => {
     event.preventDefault();
-    if (classCode.trim() === "" || courseId.trim() === "") return; // Check if both fields are filled
+    if (classCode.trim() === "" || courseId.trim() === "") return;
 
     const userId = parseInt(localStorage.getItem("id"));
-    const role = "STUDENT"; // This is fixed for students
+    const role = "STUDENT";
     const courseCode = classCode.trim();
-    const courseIdValue = parseInt(courseId.trim()); // Convert courseId to number
+    const courseIdValue = parseInt(courseId.trim());
 
     const payload = {
       userId: parseInt(userId),
       courseCode: courseCode,
-      courseId: parseInt(courseIdValue), // Include courseId in the payload
+      courseId: parseInt(courseIdValue),
       role: role,
     };
 
     try {
-      console.log(JSON.stringify(payload));
+      console.log("Joining class with payload:", payload);
       const response = await apiFetch(`/api/course/assign`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       if (response.ok) {
         const data = await response.json();
         console.log("Joined class:", data);
-
-        // Save the new class to localStorage and update state
-        setEnrolledClasses([
-          ...enrolledClasses,
-          { courseId: courseIdValue, courseCode },
-        ]); // Add both courseId and courseCode
+        setEnrolledClasses([...enrolledClasses, { courseId: courseIdValue, courseCode }]);
         localStorage.setItem(
           "classes",
-          JSON.stringify([
-            ...enrolledClasses,
-            { courseId: courseIdValue, courseCode },
-          ])
+          JSON.stringify([...enrolledClasses, { courseId: courseIdValue, courseCode }])
         );
         setClassCode("");
-        setCourseId(""); // Reset courseId input
+        setCourseId("");
         alert("Successfully joined the class!");
         window.location.reload();
       } else {
         console.error("Failed to join class.");
-        // alert("Failed to join class.");
       }
     } catch (error) {
-      window.location.reload();
       console.error("Error joining class:", error);
-      // alert("An error occurred while joining the class.");
+      window.location.reload();
     }
   };
 
@@ -165,8 +157,8 @@ const StudentDashboard = () => {
       </nav>
 
       <Navbar />
+
       <div className="dashboard-container">
-        {/* Student Dashboard */}
         <div className="container">
           <div className="dashboard-header">
             <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
@@ -179,7 +171,7 @@ const StudentDashboard = () => {
             </button>
           </div>
 
-          {/* Enrolled Classes List */}
+          {/* Enrolled Classes */}
           <div className="class-list">
             {enrolledClasses.length > 0 ? (
               enrolledClasses.map((classItem, index) => (
@@ -206,11 +198,7 @@ const StudentDashboard = () => {
             <div className="modal-content">
               <div className="modal-header">
                 <h5 className="modal-title">Join a Class</h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  data-bs-dismiss="modal"
-                ></button>
+                <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
               </div>
               <div className="modal-body">
                 <form onSubmit={joinClass}>
@@ -242,7 +230,8 @@ const StudentDashboard = () => {
             </div>
           </div>
         </div>
-        {/* Joinable Live Lectures */}
+
+        {/* Live Chat Section */}
         <div id="lectures">
           <h1>Live Chat</h1>
 
@@ -251,14 +240,12 @@ const StudentDashboard = () => {
               userId={userId}
               onSelect={(conv) => {
                 console.log("Joining conversation:", conv);
-                // setSelectedConversation(conv);
                 navigate(`/live-class/${conv.id}`);
               }}
             />
           ) : (
             <div>
               <h2>Chatroom: {selectedConversation.title}</h2>
-              {/* Replace with WebSocketChatRoom component */}
             </div>
           )}
         </div>

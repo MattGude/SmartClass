@@ -92,18 +92,11 @@ public class GlobusAuthController {
         HttpHeaders infoHeaders = new HttpHeaders();
         infoHeaders.set("Authorization", "Bearer " + accessToken);
         ResponseEntity<String> infoResponse = rest.exchange(userInfoUrl, HttpMethod.GET, new HttpEntity<>(infoHeaders), String.class);
-        // Log the full JSON returned by Globus
-        System.out.println("========== Globus User Info JSON ==========");
-        System.out.println(infoResponse.getBody());
-        System.out.println("===========================================");
 
         // Parse user info JSON
         JsonNode userJson = mapper.readTree(infoResponse.getBody());
         String email = userJson.path("email").asText();
         String name = userJson.path("name").asText("Unknown User");
-
-        // Debugging line for visibility in logs
-        System.out.println("Globus login email received: " + email);
 
         if (email == null || email.isEmpty() || (!email.endsWith("@IASTATE.EDU") && !email.endsWith("@iastate.edu"))) {
             return ResponseEntity
@@ -111,11 +104,24 @@ public class GlobusAuthController {
                     .body("Not an Iowa State user (email=" + email + ")");
         }
 
-        // Find or create user in your database
+        // Determine role using professors.txt whitelist
+        Role assignedRole = ProfessorEmailRegistry.isProfessor(email)
+                ? Role.PROFESSOR
+                : Role.STUDENT;
+        System.out.println("Assigned role for " + email + " = " + assignedRole);
+
         User user = userService.findByEmail(email);
         if (user == null) {
             user = userService.registerGlobusUser(email, name);
+            user.setBaseRole(assignedRole);
+            userService.save(user);
+        } else {
+            if (user.getBaseRole() == null || user.getBaseRole() != assignedRole) {
+                user.setBaseRole(assignedRole);
+                userService.save(user);
+            }
         }
+
 
         Authentication auth = new UsernamePasswordAuthenticationToken(
                 new MyUserDetails(user),

@@ -93,11 +93,22 @@ public class UserService {
     
     }
 
+    /**
+     * Finds a user by email
+     * @param email the user's email
+     * @return the user
+     */
     public User findByEmail(String email) {
         Optional<User> existingUser = userRepository.findByEmail(email);
         return existingUser.orElse(null);
     }
 
+    /**
+     * Register users via Globus
+     * @param email the email provided from globus
+     * @param realName the real name provided from globus
+     * @return the user
+     */
     public User registerGlobusUser(String email, String realName) {
         Optional<User> existingUser = userRepository.findByEmail(email);
         if (existingUser.isPresent()) {
@@ -110,6 +121,15 @@ public class UserService {
         user.setRealName(realName);
         user.setBaseRole(Role.STUDENT);
         user.setPassword(passwordEncoder.encode("GLOBUS_SSO")); // dummy password for consistency
+        return userRepository.save(user);
+    }
+
+    /**
+     * save a user
+     * @param user user to save
+     * @return user
+     */
+    public User save(User user) {
         return userRepository.save(user);
     }
 }

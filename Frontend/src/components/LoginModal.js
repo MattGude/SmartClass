@@ -105,6 +105,21 @@ const LoginModal = () => {
               >
                 Login
               </button>
+              <div className="text-center mt-3">
+                <hr />
+                <p>or</p>
+                <a
+                  href={`${BACKEND_URL}/api/auth/globus/login`}
+                  className="btn btn-outline-secondary w-100"
+                >
+                  <img
+                    src="/globus-icon.png"
+                    alt="Globus logo"
+                    style={{ width: "20px", marginRight: "8px", verticalAlign: "middle" }}
+                  />
+                  Login with Iowa State (Globus)
+                </a>
+              </div>
             </form>
           </div>
         </div>

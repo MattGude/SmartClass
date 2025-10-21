@@ -1,7 +1,9 @@
 package application.user.usersubroutines;
 
 import java.util.List;
+import java.util.Optional;
 
+import application.user.Role;
 import application.user.User;
 import application.user.usersubroutines.userdtos.UserDataTransfer;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,5 +91,25 @@ public class UserService {
     public User getUserById(Long id) {
         return userRepository.findById(id).orElse(null);
     
+    }
+
+    public User findByEmail(String email) {
+        Optional<User> existingUser = userRepository.findByEmail(email);
+        return existingUser.orElse(null);
+    }
+
+    public User registerGlobusUser(String email, String realName) {
+        Optional<User> existingUser = userRepository.findByEmail(email);
+        if (existingUser.isPresent()) {
+            return existingUser.get();
+        }
+
+        User user = new User();
+        user.setEmail(email);
+        user.setUsername(email.split("@")[0]);
+        user.setRealName(realName);
+        user.setBaseRole(Role.STUDENT);
+        user.setPassword(passwordEncoder.encode("GLOBUS_SSO")); // dummy password for consistency
+        return userRepository.save(user);
     }
 }

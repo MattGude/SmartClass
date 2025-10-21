@@ -287,6 +287,21 @@ const RegistrationModal = forwardRef((props, ref) => {
               >
                 {isLoading ? 'Creating...' : 'Create Account'}
               </button>
+              <div className="text-center mt-3">
+                <hr />
+                <p className="mb-2">Are you an Iowa State student or professor?</p>
+                <a
+                  href={`${BACKEND_URL}/api/auth/globus/login`}
+                  className="btn btn-outline-secondary w-100"
+                >
+                  <img
+                    src="/globus-icon.png"
+                    alt="Globus logo"
+                    style={{ width: "20px", marginRight: "8px", verticalAlign: "middle" }}
+                  />
+                  Sign in with Iowa State (Globus)
+                </a>
+              </div>
             </form>
           </div>
         </div>

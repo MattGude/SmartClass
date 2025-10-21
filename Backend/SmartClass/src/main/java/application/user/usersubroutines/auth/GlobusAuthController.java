@@ -1,0 +1,107 @@
+package application.user.usersubroutines.auth;
+
+import application.user.User;
+import application.user.usersubroutines.UserService;
+import application.user.Role;
+import jakarta.servlet.http.HttpServletResponse;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+@RestController
+@RequestMapping("/api/auth/globus")
+public class GlobusAuthController {
+
+    @Value("${globus.client-id}")
+    private String clientId;
+
+    @Value("${globus.client-secret}")
+    private String clientSecret;
+
+    @Value("${globus.redirect-uri}")
+    private String redirectUri;
+
+    @Value("${globus.auth-url}")
+    private String authUrl;
+
+    @Value("${globus.token-url}")
+    private String tokenUrl;
+
+    @Value("${globus.userinfo-url}")
+    private String userInfoUrl;
+
+    private final UserService userService;
+
+    public GlobusAuthController(UserService userService) {
+        this.userService = userService;
+    }
+
+    // STEP 1: Redirect user to Globus login page
+    @GetMapping("/login")
+    public void redirectToGlobus(HttpServletResponse response) throws IOException {
+        String url = String.format(
+                "%s?client_id=%s&response_type=code&scope=openid+email+profile&redirect_uri=%s",
+                authUrl, clientId, URLEncoder.encode(redirectUri, StandardCharsets.UTF_8)
+        );
+        response.sendRedirect(url);
+    }
+
+    // STEP 2: Handle Globus redirect (callback)
+    @GetMapping("/callback")
+    public ResponseEntity<?> handleCallback(@RequestParam("code") String code) throws IOException {
+        RestTemplate rest = new RestTemplate();
+        ObjectMapper mapper = new ObjectMapper();
+
+        // Exchange code for token
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        String body = "grant_type=authorization_code&code=" + code +
+                "&client_id=" + clientId +
+                "&client_secret=" + clientSecret +
+                "&redirect_uri=" + URLEncoder.encode(redirectUri, StandardCharsets.UTF_8);
+
+        HttpEntity<String> request = new HttpEntity<>(body, headers);
+        ResponseEntity<String> tokenResponse = rest.exchange(tokenUrl, HttpMethod.POST, request, String.class);
+
+        // Parse tokens using Jackson
+        JsonNode tokens = mapper.readTree(tokenResponse.getBody());
+        String accessToken = tokens.path("access_token").asText();
+
+        // Retrieve user info
+        HttpHeaders infoHeaders = new HttpHeaders();
+        infoHeaders.set("Authorization", "Bearer " + accessToken);
+        ResponseEntity<String> infoResponse = rest.exchange(userInfoUrl, HttpMethod.GET, new HttpEntity<>(infoHeaders), String.class);
+
+        // Parse user info JSON
+        JsonNode userJson = mapper.readTree(infoResponse.getBody());
+        String email = userJson.path("email").asText();
+        String name = userJson.path("name").asText("Unknown User");
+
+        if (email == null || email.isEmpty() || !email.endsWith("@iastate.edu")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Not an Iowa State user");
+        }
+
+        // Find or create user in your database
+        User user = userService.findByEmail(email);
+        if (user == null) {
+            user = userService.registerGlobusUser(email, name);
+        }
+
+        String redirect = (user.getBaseRole() == Role.PROFESSOR || user.getBaseRole() == Role.TA)
+                ? "https://sddec25-10.ece.iastate.edu/teacher-dashboard"
+                : "https://sddec25-10.ece.iastate.edu/student-dashboard";
+
+        HttpHeaders redirectHeaders = new HttpHeaders();
+        redirectHeaders.setLocation(URI.create(redirect));
+        return new ResponseEntity<>(redirectHeaders, HttpStatus.FOUND);
+    }
+}

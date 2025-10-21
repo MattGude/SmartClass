@@ -15,6 +15,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.context.SecurityContextImpl;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
@@ -117,8 +119,13 @@ public class GlobusAuthController {
                 List.of(new SimpleGrantedAuthority(user.getBaseRole().name()))
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
-        HttpSession session = request.getSession(true); // ensures session creation for this user
-        System.out.println("Session created: " + session.getId());
+        var context = new SecurityContextImpl(auth);
+        request.getSession(true).setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context
+        );
+
+        System.out.println("Stored SecurityContext in session for user: " + user.getEmail());
+        System.out.println("Session ID: " + request.getSession().getId());
 
         String redirect = (user.getBaseRole() == Role.PROFESSOR || user.getBaseRole() == Role.TA)
                 ? "https://sddec25-10.ece.iastate.edu/teacher-dashboard"

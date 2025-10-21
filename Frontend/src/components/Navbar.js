@@ -1,50 +1,80 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/Navbar.css";
-import { BACKEND_URL } from "../config.js";
+import { apiFetch } from "../utils/apiFetch";
 
 const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userRole, setUserRole] = useState(null);
+  const [username, setUsername] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Check if the user is logged in
-  useEffect(() => {
-    const token = localStorage.getItem("email");
-    const rawUser = localStorage.getItem("user");
-    const user = rawUser ? JSON.parse(rawUser) : null;
-    const role = user?.base_role?.toLowerCase();
-  
-    if (token && role) {
-      setIsLoggedIn(true);
-      setUserRole(role);
-    } else {
-      setIsLoggedIn(false);
-      setUserRole(null);
+  // Checks backend + localStorage for login state
+  const checkLoginStatus = async () => {
+    try {
+      // Step 1: Try session verification via backend
+      const res = await apiFetch("/api/auth/me");
+      if (res.ok) {
+        const user = await res.json();
+        console.log("Verified session via /me:", user);
+        setIsLoggedIn(true);
+        setUserRole(user.baseRole?.toLowerCase());
+        setUsername(user.username);
+
+        // Update localStorage in case it's missing
+        localStorage.setItem("user", JSON.stringify(user));
+        localStorage.setItem("username", user.username);
+        localStorage.setItem("baseRole", user.baseRole);
+        localStorage.setItem("email", user.email);
+        localStorage.setItem("id", user.id);
+        return;
+      }
+    } catch (err) {
+      console.warn("Session check failed:", err);
     }
-  }, []);
 
-  const handleLogout = () => {
-    // Remove the JWT token and any other stored user data from localStorage
+    // Step 2: Fallback to localStorage
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      const parsedUser = JSON.parse(storedUser);
+      if (parsedUser.username) {
+        console.log("Using localStorage for Navbar state:", parsedUser);
+        setIsLoggedIn(true);
+        setUserRole(parsedUser.baseRole?.toLowerCase() || parsedUser.base_role?.toLowerCase());
+        setUsername(parsedUser.username);
+        return;
+      }
+    }
+
+    // Step 3: Not logged in
+    setIsLoggedIn(false);
+    setUserRole(null);
+    setUsername("");
+  };
+
+  // Re-run whenever user navigates or state might change
+  useEffect(() => {
+    checkLoginStatus();
+  }, [location.pathname]);
+
+  const handleLogout = async () => {
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+      console.log("Logged out from backend");
+    } catch (err) {
+      console.warn("Logout request failed:", err);
+    }
+
+    // Clear all stored data
     localStorage.clear();
-    // localStorage.removeItem("token");
-    // localStorage.removeItem("email");
-    // localStorage.removeItem("username");
-    // localStorage.removeItem("classes");
-    // localStorage.removeItem("id");
-    // localStorage.removeItem("baseRole");
-    // localStorage.removeItem("realName");
-    // localStorage.removeItem("createdAt");
-    // localStorage.removeItem("roles");
+    setIsLoggedIn(false);
+    setUserRole(null);
+    setUsername("");
 
-    // Optionally, you can also clear any other relevant data (e.g., rememberMe)
-    localStorage.removeItem("rememberMe");
-    localStorage.removeItem("user");
-
-    // Redirect the user to the login page
+    // Redirect
     navigate("/");
     window.location.reload();
-    console.log("Logged out successfully");
   };
 
   return (
@@ -99,9 +129,14 @@ const Navbar = () => {
                 </button>
               </>
             ) : (
-              <button onClick={handleLogout} className="btn btn-danger">
-                Logout
-              </button>
+              <>
+                <span className="navbar-text me-3">
+                  Welcome, {username || "User"}
+                </span>
+                <button onClick={handleLogout} className="btn btn-danger">
+                  Logout
+                </button>
+              </>
             )}
           </div>
         </div>

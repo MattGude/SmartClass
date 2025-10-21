@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -116,7 +117,8 @@ public class GlobusAuthController {
                 List.of(new SimpleGrantedAuthority(user.getBaseRole().name()))
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
-        request.getSession(true); // ensures session creation for this user
+        HttpSession session = request.getSession(true); // ensures session creation for this user
+        System.out.println("Session created: " + session.getId());
 
         String redirect = (user.getBaseRole() == Role.PROFESSOR || user.getBaseRole() == Role.TA)
                 ? "https://sddec25-10.ece.iastate.edu/teacher-dashboard"

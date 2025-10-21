@@ -28,11 +28,15 @@ public class SecurityConfig {
     @Profile({"prod", "default"})
     public SecurityFilterChain securityFilterChainProd(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> {})
+                .cors(cors -> cors.configurationSource(request -> {
+                    var config = new org.springframework.web.cors.CorsConfiguration();
+                    config.setAllowCredentials(true);
+                    config.addAllowedOrigin("https://sddec25-10.ece.iastate.edu");
+                    config.addAllowedHeader("*");
+                    config.addAllowedMethod("*");
+                    return config;
+                }))
                 .csrf(csrf -> csrf.disable())
-                /*.csrf(csrf -> csrf
-                    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                )*/
                 .sessionManagement(sm -> sm
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                         .maximumSessions(5)
@@ -40,38 +44,20 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/createaccount/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
-
                         .anyRequest().permitAll()
-
-
-                        /*.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/", "/static/**", "/public/**", "/favicon.ico").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/createaccount/**").permitAll()
-
-                        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/delete_user").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/auth/users").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/auth/user/**").authenticated()
-                        .requestMatchers("/api/course/**").authenticated()
-                        .requestMatchers("/api/class/**").authenticated()
-                        .requestMatchers("/api/conversations/**").authenticated()
-                        .requestMatchers("/api/messages/**").authenticated()
-                        .anyRequest().authenticated()*/
                 )
                 .logout(this::configureLogout)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable);
+
         http.addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class);
         return http.build();
     }
+
     @Bean
     @Profile("dev")
     public SecurityFilterChain securityFilterChainDev(HttpSecurity http) throws Exception {

@@ -86,7 +86,7 @@ public class GlobusAuthController {
         String email = userJson.path("email").asText();
         String name = userJson.path("name").asText("Unknown User");
 
-        if (email == null || email.isEmpty() || !email.endsWith("@iastate.edu")) {
+        if (email == null || email.isEmpty() || !email.endsWith("@IASTATE.EDU")) {
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body("Not an Iowa State user (email=" + email + ")");

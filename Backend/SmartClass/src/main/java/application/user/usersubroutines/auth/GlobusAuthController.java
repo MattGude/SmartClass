@@ -20,22 +20,22 @@ import java.nio.charset.StandardCharsets;
 @RequestMapping("/api/auth/globus")
 public class GlobusAuthController {
 
-    @Value("${globus.client-id}")
+    @Value("f627993a-215b-4a4a-b011-28db5fd0b66f")
     private String clientId;
 
-    @Value("${globus.client-secret}")
+    @Value("oTNGLr0pzgNCY49GAPUJloi0KFFx5TmLBy/cL/PjAYA=")
     private String clientSecret;
 
-    @Value("${globus.redirect-uri}")
+    @Value("https://sddec25-10.ece.iastate.edu/api/auth/globus/callback")
     private String redirectUri;
 
-    @Value("${globus.auth-url}")
+    @Value("https://auth.globus.org/v2/oauth2/authorize")
     private String authUrl;
 
-    @Value("${globus.token-url}")
+    @Value("https://auth.globus.org/v2/oauth2/token")
     private String tokenUrl;
 
-    @Value("${globus.userinfo-url}")
+    @Value("https://auth.globus.org/v2/oauth2/userinfo")
     private String userInfoUrl;
 
     private final UserService userService;

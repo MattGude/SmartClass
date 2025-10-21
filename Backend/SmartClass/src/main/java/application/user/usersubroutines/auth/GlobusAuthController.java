@@ -102,6 +102,10 @@ public class GlobusAuthController {
                 ? "https://sddec25-10.ece.iastate.edu/teacher-dashboard"
                 : "https://sddec25-10.ece.iastate.edu/student-dashboard";
 
+        redirect += "?email=" + URLEncoder.encode(user.getEmail(), StandardCharsets.UTF_8)
+                + "&name=" + URLEncoder.encode(user.getUsername(), StandardCharsets.UTF_8)
+                + "&id=" + user.getId();
+
         HttpHeaders redirectHeaders = new HttpHeaders();
         redirectHeaders.setLocation(URI.create(redirect));
         return new ResponseEntity<>(redirectHeaders, HttpStatus.FOUND);

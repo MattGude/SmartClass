@@ -18,6 +18,25 @@ const StudentDashboard = () => {
 
   // Fetch user data from localStorage and set it on load
   useEffect(() => {
+    // Handle Globus redirect (if URL has ?email, ?name, ?id)
+    const urlParams = new URLSearchParams(window.location.search);
+    const email = urlParams.get("email");
+    const name = urlParams.get("name");
+    const id = urlParams.get("id");
+
+    if (email && name && id) {
+      console.log("Detected Globus redirect. Saving user:", name);
+      localStorage.setItem("user", JSON.stringify({ email, username: name, id }));
+      localStorage.setItem("username", name);
+      localStorage.setItem("id", id);
+      setUsername(name);
+      setUserId(id);
+
+      // Remove query params from the URL so they don’t stay visible
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+
     // Get username and userId from storage and save them to local variables username and userId
     const savedUsername = localStorage.getItem("username");
     const savedClasses = localStorage.getItem("classes");

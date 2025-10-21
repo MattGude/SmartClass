@@ -65,11 +65,9 @@ public class AllAuthController {
     @GetMapping("/me")
     public ResponseEntity<?> me(Authentication auth, HttpServletRequest request) {
         if (auth == null || !auth.isAuthenticated()) {
-            System.out.println("No authenticated session found. Session ID: " + (request.getSession(false) != null ? request.getSession(false).getId() : "none"));
             return ResponseEntity.status(401).build();
         }
 
-        System.out.println("Authenticated user from session: " + auth.getName() + " (Session ID: " + request.getSession().getId() + ")");
         return ResponseEntity.ok(toDto(auth));
     }
 

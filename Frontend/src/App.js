@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useEffect} from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -13,8 +13,19 @@ import './styles/App.css';
 import StudentCourseView from "./pages/StudentCourseView";
 import TeacherCourseView from "./pages/TeacherCourseView";
 import LiveClass from "./pages/LiveClass";
+import QuizCreation from "./pages/QuizCreation"
+import {apiFetch} from "./utils/apiFetch";
 
 const App = () => {
+  useEffect(() => {
+    (async () => {
+      try {
+        await apiFetch("/api/auth/me")
+      } catch {
+
+      }
+    })();
+  }, []);
   return (
     <Router>
       <div className="page-wrapper">
@@ -32,8 +43,11 @@ const App = () => {
             <Route path="/class/:courseId" element={<StudentCourseView />} />
             <Route path="/manage/:courseId" element={<TeacherCourseView />} />
             {/* <Route path="/live-class" element={<LiveClass />} /> */}
-        <Route path="/class/:courseId/live-chat/:conversationId" element={<LiveClass  />} />
-        <Route path="/manage/:courseId/live-chat/:conversationId" element={<LiveClass  />} />
+            <Route path="/class/:courseId/live-chat/:conversationId" element={<LiveClass  />} />
+            <Route path="/manage/:courseId/live-chat/:conversationId" element={<LiveClass  />} />
+
+
+            <Route path="/QuizCreation" element={<QuizCreation />} />
 
       </Routes>
         </div>

@@ -57,6 +57,7 @@ const About = () => {
       </div>
 
       <LoginModal />
+      <RegistrationModal />
     </div>
   );
 };

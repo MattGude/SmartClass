@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "../../utils/apiFetch";
 import { BACKEND_URL } from "../../config";
 
 const ForumSection = ({ classId }) => {
   const [questionText, setQuestionText] = useState("");
+  const [imageFile, setImageFile] = useState(null);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [forumPosts, setForumPosts] = useState([]);
   const [replyText, setReplyText] = useState({});
@@ -16,11 +18,11 @@ const ForumSection = ({ classId }) => {
   const realName = localStorage.getItem("realName") || "Unknown Student";
   const userId = localStorage.getItem("id");
 
-  console.log(realName);
+  // console.log(realName);
 
   const fetchForumPosts = async () => {
     try {
-      const response = await fetch(`${BACKEND_URL}/api/class/forum/${classId}`);
+      const response = await apiFetch(`/api/class/forum/${classId}`);
       if (response.ok) {
         const data = await response.json();
         setForumPosts(data);
@@ -32,8 +34,6 @@ const ForumSection = ({ classId }) => {
           }
         });
         setExpandedThreads(expandedState);
-      } else {
-        console.error("Failed to fetch forum posts");
       }
     } catch (error) {
       console.error("Error fetching forum posts:", error);
@@ -49,23 +49,22 @@ const ForumSection = ({ classId }) => {
 
     if (!questionText.trim()) return;
 
-    const newPost = {
-      classId: classId,
-      postedBy: isAnonymous ? "Anonymous Student" : username,
-      realName: isAnonymous ? "Anonymous Student" : realName,
-      content: questionText,
-      timestamp: new Date().toISOString(),
-      userId: userId,
-      parentId: null,
-    };
+    const formData = new FormData();
+    formData.append("classId", classId);
+    formData.append("postedBy", isAnonymous ? "Anonymous Student" : username);
+    formData.append("realName", isAnonymous ? "Anonymous Student" : realName);
+    formData.append("content", questionText);
+    formData.append("timestamp", new Date().toISOString());
+    formData.append("userId", userId);
+    // parentId intentionally omitted for top-level question
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
 
     try {
-      const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
+      const response = await apiFetch(`/api/class/forum/post`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newPost),
+        body: formData,
       });
 
       if (response.ok) {
@@ -79,6 +78,7 @@ const ForumSection = ({ classId }) => {
 
     setQuestionText("");
     setIsAnonymous(false);
+    setImageFile(null);
   };
 
   const handleReplySubmit = async (e, parentId) => {
@@ -97,7 +97,7 @@ const ForumSection = ({ classId }) => {
     };
 
     try {
-      const response = await fetch(`${BACKEND_URL}/api/class/forum/post`, {
+      const response = await apiFetch(`/api/class/forum/post`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -123,8 +123,8 @@ const ForumSection = ({ classId }) => {
 
   const handleEditSubmit = async (postId) => {
     try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/class/forum/update/${postId}`,
+      const response = await apiFetch(
+        `/api/class/forum/update/${postId}`,
         {
           method: "PUT",
           headers: {
@@ -151,8 +151,8 @@ const ForumSection = ({ classId }) => {
 
   const handleDelete = async (postId) => {
     try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/class/forum/delete/${postId}`,
+      const response = await apiFetch(
+        `/api/class/forum/delete/${postId}`,
         {
           method: "DELETE",
           headers: {
@@ -176,15 +176,17 @@ const ForumSection = ({ classId }) => {
 
   const renderPosts = (posts, parentId = null, level = 0) => {
     return posts
-      .filter((post) => (post.parentId ?? null) === parentId)
-      .map((post) => (
-        <div
-          key={post.id}
-          className="p-4 bg-white rounded shadow-sm mb-3 border border-light card"
-          style={{ marginLeft: `${level * 30}px` }}
-        >
+      .filter((post) => ((post.parentId ?? null) === parentId))
+      .map((post) => {
+        const postId = post.id || post._id;
+        return (
+          <div
+            key={postId}
+            className="p-4 bg-white rounded shadow-sm mb-3 border border-light card"
+            style={{ marginLeft: `${level * 30}px` }}
+          >
           <div className="d-flex justify-content-between align-items-center">
-            {editingPostId === post.id ? (
+            {editingPostId === postId ? (
               <input
                 type="text"
                 className="form-control"
@@ -192,7 +194,20 @@ const ForumSection = ({ classId }) => {
                 onChange={(e) => setEditText(e.target.value)}
               />
             ) : (
-              <h5 className="fw-bold">{post.content}</h5>
+              <>
+                <div>
+                  <h5 className="fw-bold">{post.content}</h5>
+                  {post.imageUrl && (
+                    <div className="mb-2 d-flex justify-content-center">
+                      <img
+                        src={`${BACKEND_URL}${post.imageUrl}`}
+                        alt="Forum Post"
+                        style={{ maxWidth: "300px", maxHeight: "180px", borderRadius: "8px", marginTop: "12px" }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </>
             )}
             <small className="text-muted">
               {new Date(post.timestamp).toLocaleString()}
@@ -210,24 +225,24 @@ const ForumSection = ({ classId }) => {
               onClick={() =>
                 setShowReplyBox({
                   ...showReplyBox,
-                  [post.id]: !showReplyBox[post.id],
+                  [postId]: !showReplyBox[postId],
                 })
               }
             >
-              {showReplyBox[post.id] ? "Cancel" : "Reply"}
+              {showReplyBox[postId] ? "Cancel" : "Reply"}
             </button>
 
-            {posts.some((p) => p.parentId === post.id) && (
+            {posts.some((p) => (p.parentId === postId)) && (
               <button
                 className="btn btn-sm btn-outline-secondary"
                 onClick={() =>
                   setExpandedThreads({
                     ...expandedThreads,
-                    [post.id]: !expandedThreads[post.id],
+                    [postId]: !expandedThreads[postId],
                   })
                 }
               >
-                {expandedThreads[post.id] ? "Hide Thread" : "Show Thread"}
+                {expandedThreads[postId] ? "Hide Thread" : "Show Thread"}
               </button>
             )}
 
@@ -236,7 +251,7 @@ const ForumSection = ({ classId }) => {
                 <button
                   className="btn btn-sm btn-outline-warning"
                   onClick={() => {
-                    setEditingPostId(post.id);
+                    setEditingPostId(postId);
                     setEditText(post.content);
                   }}
                 >
@@ -244,14 +259,14 @@ const ForumSection = ({ classId }) => {
                 </button>
                 <button
                   className="btn btn-sm btn-outline-danger"
-                  onClick={() => handleDelete(post.id)}
+                  onClick={() => handleDelete(postId)}
                 >
                   Delete
                 </button>
-                {editingPostId === post.id && (
+                {editingPostId === postId && (
                   <button
                     className="btn btn-sm btn-success"
-                    onClick={() => handleEditSubmit(post.id)}
+                    onClick={() => handleEditSubmit(postId)}
                   >
                     Save
                   </button>
@@ -260,14 +275,14 @@ const ForumSection = ({ classId }) => {
             )}
           </div>
           
-          {showReplyBox[post.id] && (
-            <form onSubmit={(e) => handleReplySubmit(e, post.id)}>
+          {showReplyBox[postId] && (
+            <form onSubmit={(e) => handleReplySubmit(e, postId)}>
               <textarea
                 className="form-control mb-2"
                 placeholder="Write a reply..."
-                value={replyText[post.id] || ""}
+                value={replyText[postId] || ""}
                 onChange={(e) =>
-                  setReplyText({ ...replyText, [post.id]: e.target.value })
+                  setReplyText({ ...replyText, [postId]: e.target.value })
                 }
                 rows={2}
               />
@@ -275,18 +290,18 @@ const ForumSection = ({ classId }) => {
                 <input
                   className="form-check-input"
                   type="checkbox"
-                  id={`anonymousReplyCheck-${post.id}`}
-                  checked={replyAnonymous[post.id] || false}
+                  id={`anonymousReplyCheck-${postId}`}
+                  checked={replyAnonymous[postId] || false}
                   onChange={(e) =>
                     setReplyAnonymous({
                       ...replyAnonymous,
-                      [post.id]: e.target.checked,
+                      [postId]: e.target.checked,
                     })
                   }
                 />
                 <label
                   className="form-check-label"
-                  htmlFor={`anonymousReplyCheck-${post.id}`}
+                  htmlFor={`anonymousReplyCheck-${postId}`}
                 >
                   Post as Anonymous
                 </label>
@@ -296,11 +311,12 @@ const ForumSection = ({ classId }) => {
               </button>
             </form>
           )}
-          {expandedThreads[post.id] !== false &&
-            post.id &&
-            renderPosts(posts, post.id, level + 1)}
+          {expandedThreads[postId] !== false &&
+            postId &&
+            renderPosts(posts, postId, level + 1)}
         </div>
-      ));
+      );
+    });
   };
 
   return (
@@ -329,9 +345,25 @@ const ForumSection = ({ classId }) => {
           </label>
         </div>
 
-        <button type="submit" className="btn btn-primary">
-          Post Question
-        </button>
+        <div className="d-flex gap-2">
+          <button type="submit" className="btn btn-primary">
+            Post Question
+          </button>
+          <label className="btn btn-secondary mb-0">
+            Upload Image
+            <input
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                setImageFile(e.target.files[0]);
+              }}
+            />
+          </label>
+          {imageFile && (
+            <span className="align-self-center text-success">Image selected</span>
+          )}
+        </div>
       </form>
 
       <div className="question-list">

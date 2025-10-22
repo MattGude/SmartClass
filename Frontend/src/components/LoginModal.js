@@ -13,12 +13,11 @@ const LoginModal = () => {
 
   // Check if user is already logged in
   useEffect(() => {
-    const token = localStorage.getItem("token");
     const rawUser = localStorage.getItem("user");
     const user = rawUser ? JSON.parse(rawUser) : null;
     const role = user?.base_role?.toLowerCase();
 
-    if (token && role) {
+    if (user && role) {
       let destination = "/";
       if (role === "student") {
         destination = "/student-dashboard";
@@ -39,9 +38,8 @@ const LoginModal = () => {
     if (error) {
       setError(error);
     } else {
-      console.log(destination)
+      console.log("Login success! Navigating to:", destination);
       navigate(destination);
-      window.location.reload();
     }
   };
 
@@ -65,9 +63,10 @@ const LoginModal = () => {
             )}
             <form onSubmit={handleLogin}>
               <div className="form-group mb-3">
-                <label>Email</label>
+                <label htmlFor="login-email">Email</label>
                 {/* Email input */}
                 <input
+                  id="login-email"
                   type="email"
                   className="form-control"
                   required
@@ -77,9 +76,10 @@ const LoginModal = () => {
                 />
               </div>
               <div className="form-group mb-3">
-                <label>Password</label>
+                <label htmlFor="login-password">Password</label>
                 {/* Password Input */}
                 <input
+                  id="login-password"
                   type="password"
                   className="form-control"
                   required
@@ -90,12 +90,13 @@ const LoginModal = () => {
               </div>
               <div className="form-check mb-3">
                 <input
+                  id="login-remember"
                   type="checkbox"
                   className="form-check-input"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
                 />
-                <label className="form-check-label">Remember me</label>
+                <label htmlFor="login-remember" className="form-check-label">Remember me</label>
               </div>
               <button
                 type="submit"
@@ -104,6 +105,21 @@ const LoginModal = () => {
               >
                 Login
               </button>
+              <div className="text-center mt-3">
+                <hr />
+                <p>or</p>
+                <a
+                  href={`${BACKEND_URL}/api/auth/globus/login`}
+                  className="btn btn-outline-secondary w-100"
+                >
+                  <img
+                    src="/globus-icon.png"
+                    alt="Globus logo"
+                    style={{ width: "20px", marginRight: "8px", verticalAlign: "middle" }}
+                  />
+                  Login with Iowa State (Globus)
+                </a>
+              </div>
             </form>
           </div>
         </div>

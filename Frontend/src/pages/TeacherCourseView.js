@@ -5,7 +5,7 @@ import LoginModal from "../components/LoginModal";
 import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
 import ConversationList from "../components/ConversationList";
-import { BACKEND_WS } from "../config";
+import { BACKEND_WS, BACKEND_URL } from "../config";
 import { apiFetch } from "../utils/apiFetch";
 
 const TeacherCourseView = () => {
@@ -142,7 +142,7 @@ const TeacherCourseView = () => {
       }
 
       try {
-        const response = await apiFetch(`/api/course/upload`, {
+        const response = await apiFetch(`/api/class/upload`, {
           method: "POST",
           body: formData,
         });

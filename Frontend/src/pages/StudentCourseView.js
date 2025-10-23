@@ -14,6 +14,7 @@ const StudentCourseView = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("announcements");
   const [classData, setClassData] = useState(null);
+  const [materials, setMaterials] = useState([]);
   const userId = parseInt(localStorage.getItem("id"));
 
   useEffect(() => {
@@ -34,6 +35,20 @@ const StudentCourseView = () => {
       }
     };
     fetchClassData();
+
+    const fetchMaterials = async () => {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/class/materials/${courseId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setMaterials(data);
+        }
+      } catch (err) {
+        console.error("Error fetching materials:", err);
+      }
+    };
+
+    fetchMaterials();
   }, [courseId]);
 
  const handleUnenroll = async (courseId) => {
@@ -150,7 +165,72 @@ const StudentCourseView = () => {
         {activeTab === "materials" && (
           <div className="bg-white rounded shadow-sm p-4">
             <h5 className="fw-bold mb-3">Course Materials</h5>
-            <p className="text-muted">Uploaded materials go here.</p>
+            {materials.length === 0 ? (
+              <div className="text-center p-4">
+                <i className="bi bi-folder-x" style={{ fontSize: '3rem', color: '#6c757d' }}></i>
+                <p className="text-muted mt-2">No materials available yet.</p>
+              </div>
+            ) : (
+              <div className="row">
+                {materials.map((material) => {
+                  const getFileIcon = (fileType) => {
+                    if (fileType.includes('image')) return '🖼️';
+                    if (fileType.includes('pdf')) return '📄';
+                    if (fileType.includes('video')) return '🎥';
+                    return '📁';
+                  };
+
+                  const formatFileSize = (bytes) => {
+                    if (!bytes) return 'Unknown size';
+                    if (bytes < 1024) return bytes + ' B';
+                    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                    return (bytes / 1048576).toFixed(1) + ' MB';
+                  };
+
+                  return (
+                    <div key={material.id} className="col-md-6 col-lg-4 mb-3">
+                      <div className="card h-100">
+                        <div className="card-body">
+                          <div className="d-flex align-items-center mb-2">
+                            <span style={{ fontSize: '1.5rem' }} className="me-2">
+                              {getFileIcon(material.fileType)}
+                            </span>
+                            <h6 className="card-title mb-0" title={material.filename}>
+                              {material.filename.length > 20
+                                ? material.filename.substring(0, 20) + '...'
+                                : material.filename}
+                            </h6>
+                          </div>
+                          <p className="card-text small text-muted">
+                            Size: {formatFileSize(material.fileSize)}
+                            <br />
+                            {material.uploadDate && `Uploaded: ${new Date(material.uploadDate).toLocaleDateString()}`}
+                          </p>
+                          <div className="d-flex gap-2">
+                            <a
+                              href={`${BACKEND_URL}/api/class/view/${material.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn-outline-primary btn-sm"
+                              title="View file"
+                            >
+                              <i className="bi bi-eye"></i> View
+                            </a>
+                            <a
+                              href={`${BACKEND_URL}/api/class/download/${material.id}`}
+                              className="btn btn-outline-success btn-sm"
+                              title="Download file"
+                            >
+                              <i className="bi bi-download"></i> Download
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

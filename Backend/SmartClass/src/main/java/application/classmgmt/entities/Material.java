@@ -1,6 +1,7 @@
 package application.classmgmt.entities;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 public class Material {
@@ -12,6 +13,13 @@ public class Material {
     private Long courseId;
     private String fileName;
     private String fileType;
+    private Long fileSize;
+    private LocalDateTime uploadDate;
+    private String uploadedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "section_id")
+    private Section section;
 
     @Lob
     @Column(length = 1000000)
@@ -38,6 +46,22 @@ public class Material {
         return data;
     }
 
+    public Long getFileSize() {
+        return fileSize;
+    }
+
+    public LocalDateTime getUploadDate() {
+        return uploadDate;
+    }
+
+    public String getUploadedBy() {
+        return uploadedBy;
+    }
+
+    public Section getSection() {
+        return section;
+    }
+
     // Setters
     public void setCourseId(Long courseId) {
         this.courseId = courseId;
@@ -53,5 +77,21 @@ public class Material {
 
     public void setData(byte[] data) {
         this.data = data;
+    }
+
+    public void setFileSize(Long fileSize) {
+        this.fileSize = fileSize;
+    }
+
+    public void setUploadDate(LocalDateTime uploadDate) {
+        this.uploadDate = uploadDate;
+    }
+
+    public void setUploadedBy(String uploadedBy) {
+        this.uploadedBy = uploadedBy;
+    }
+
+    public void setSection(Section section) {
+        this.section = section;
     }
 }

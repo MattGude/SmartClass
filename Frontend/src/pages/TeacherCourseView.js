@@ -24,7 +24,24 @@ const TeacherCourseView = () => {
     const [newSectionName, setNewSectionName] = useState("");
     const [newSectionDescription, setNewSectionDescription] = useState("");
     const [showAddSection, setShowAddSection] = useState(false);
-  
+    const [currentUser, setCurrentUser] = useState(null);
+
+    useEffect(() => {
+      const fetchCurrentUser = async () => {
+        try {
+          const response = await apiFetch(`/api/auth/me`);
+          if (response.ok) {
+            const data = await response.json();
+            setCurrentUser(data);
+          }
+        } catch (error) {
+          console.error("Error fetching current user:", error);
+        }
+      };
+
+      fetchCurrentUser();
+    }, []);
+
     useEffect(() => {
       const fetchClassData = async () => {
         try {

@@ -62,20 +62,25 @@ public class SecurityConfig {
     @Profile("dev")
     public SecurityFilterChain securityFilterChainDev(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> {})
+                .cors(cors -> cors.configurationSource(request -> {
+                    var config = new org.springframework.web.cors.CorsConfiguration();
+                    config.setAllowCredentials(true);
+                    config.addAllowedOrigin("https://localhost:3000");
+                    config.addAllowedHeader("*");
+                    config.addAllowedMethod("*");
+                    config.setExposedHeaders(java.util.Arrays.asList("X-XSRF-TOKEN", "X-CSRF-TOKEN"));
+                    return config;
+                }))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/createaccount/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
-
                         .anyRequest().permitAll()
                 )
                 .logout(this::configureLogout)

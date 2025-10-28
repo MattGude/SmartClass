@@ -8,6 +8,10 @@ import ConversationList from "../components/ConversationList";
 import { BACKEND_WS, BACKEND_URL } from "../config";
 import { apiFetch } from "../utils/apiFetch";
 
+ const username = localStorage.getItem("username") || "Unknown Student";
+  const realName = localStorage.getItem("realName") || "Unknown Student";
+  const userId = localStorage.getItem("id");
+
 const TeacherCourseView = () => {
     const { courseId } = useParams();
     const [activeTab, setActiveTab] = useState("announcements");
@@ -55,17 +59,18 @@ const TeacherCourseView = () => {
           console.error("Error fetching class data:", error);
         }
       };  
-    //   const fetchAnnouncements = async () => {
-    //     try {
-    //       const res = await fetch(`${BACKEND_URL}/api/course/announcements/${courseId}`);
-    //       if (res.ok) {
-    //         const data = await res.json();
-    //         setAnnouncements(data);
-    //       }
-    //     } catch (err) {
-    //       console.error("Error fetching announcements:", err);
-    //     }
-    //   };
+      const fetchAnnouncements = async () => {
+        try {
+          const res = await fetch(`${BACKEND_URL}/api/class/announcements/${courseId}`);
+          if (res.ok) {
+            const data = await res.json();
+            setAnnouncements(data);
+            console.log("Announcements:", data);
+          }
+        } catch (err) {
+          console.error("Error fetching announcements:", err);
+        }
+      };
   
     const fetchMaterials = async () => {
       try {
@@ -100,7 +105,7 @@ const TeacherCourseView = () => {
     };
 
       fetchClassData();
-    //   fetchAnnouncements();
+      fetchAnnouncements();
       fetchMaterials();
       fetchSections();
     }, [courseId]);
@@ -127,25 +132,72 @@ const TeacherCourseView = () => {
       };
   
     const handleAnnouncementSubmit = async () => {
-      try {
-        const response = await apiFetch(`/api/announcement`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ courseId, subject, description }),
-        });
-        if (response.ok) {
-          setSubject("");
-          setDescription("");
-          const newAnn = await response.json();
-          setAnnouncements((prev) => [newAnn, ...prev]);
-        } else {
-          alert("Failed to post announcement.");
-        }
-      } catch (error) {
-        console.error("Error posting announcement:", error);
-      }
-    };
+  if (!realName) {
+    alert("User not loaded. Please wait and try again.");
+    return;
+  }
+
+  console.log("Posting with:", { userId, realName, subject, description }); // Debug log
+
+  try {
+    const response = await apiFetch(`/api/class/announcements/create`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ 
+        courseId, 
+        teacherId: userId, 
+        realName: realName, 
+        title: subject, 
+        content: description 
+      }),
+    });
+    if (response.ok) {
+      setSubject("");
+      setDescription("");
+      const newAnn = await response.json();
+      setAnnouncements((prev) => [newAnn, ...prev]);
+    } else {
+      alert("Failed to post announcement.");
+    }
+  } catch (error) {
+    console.log("Error details:", { courseId, userId, realName, subject, description });
+    console.error("Error posting announcement:", error);
+  }
+};
   
+    const handleDeleteAnnouncement = async (announcementId) => {
+  if (!window.confirm('Are you sure you want to delete this announcement?')) {
+    return;
+  }
+
+  try {
+    const response = await apiFetch(`/api/class/announcements/delete/${announcementId}`, {
+      method: "DELETE",
+    });
+
+    if (response.ok || response.status === 204) {
+      setAnnouncements((prev) => prev.filter(a => a.id !== announcementId));
+      alert("Announcement deleted successfully!");
+    } else {
+      alert("Failed to delete announcement.");
+    }
+  } catch (error) {
+    console.error("Error deleting announcement:", error);
+    alert("Failed to delete announcement. Please try again.");
+  }
+};
+
+const handleEditAnnouncement = (announcement) => {
+  setSubject(announcement.title || "");
+  setDescription(announcement.content || "");
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  
+  // Note: Since your backend doesn't have an update endpoint,
+  // this will just populate the form. The user can then delete the old
+  // announcement and post a new one, or you can add an update endpoint
+  alert("Edit the announcement above and post it again. Don't forget to delete the old one!");
+};
+
     const handleFileUpload = async (e) => {
       e.preventDefault();
       if (!file) return alert("Please select a file first.");
@@ -357,39 +409,67 @@ const TeacherCourseView = () => {
         )}
 
           {activeTab === "announcements" && (
-            <div className="bg-white rounded shadow-sm p-4">
-              <h5 className="fw-bold mb-3">Make an Announcement</h5>
-              <input
-                type="text"
-                className="form-control mb-2"
-                placeholder="Subject"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-              />
-              <textarea
-                className="form-control mb-3"
-                rows="4"
-                placeholder="Description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              ></textarea>
-              <button className="btn btn-primary mb-4" onClick={handleAnnouncementSubmit}>
-                Post Announcement
-              </button>
-  
-              <h6 className="fw-bold">Existing Announcements</h6>
-              {announcements.length === 0 ? (
-                <p className="text-muted">There are no announcements.</p>
-              ) : (
-                announcements.map((a) => (
-                  <div key={a.id} className="border-bottom py-2">
-                    <strong>{a.subject}</strong>
-                    <p className="mb-1">{a.description}</p>
-                  </div>
-                ))
-              )}
+  <div className="bg-white rounded shadow-sm p-4">
+    <h5 className="fw-bold mb-3">Make an Announcement</h5>
+    <input
+      type="text"
+      className="form-control mb-2"
+      placeholder="Subject"
+      value={subject}
+      onChange={(e) => setSubject(e.target.value)}
+    />
+    <textarea
+      className="form-control mb-3"
+      rows="4"
+      placeholder="Description"
+      value={description}
+      onChange={(e) => setDescription(e.target.value)}
+    ></textarea>
+    <button className="btn btn-primary mb-4" onClick={handleAnnouncementSubmit}>
+      Post Announcement
+    </button>
+
+    <h6 className="fw-bold">Existing Announcements</h6>
+    {announcements.length === 0 ? (
+      <p className="text-muted">There are no announcements.</p>
+    ) : (
+      announcements.map((a) => (
+        <div key={a.id} className="border rounded p-3 mb-3 shadow-sm">
+          <div className="d-flex justify-content-between align-items-start">
+            <div className="flex-grow-1">
+              <strong className="d-block mb-2">{a.title}</strong>
+              <p className="mb-2">{a.content}</p>
+              <small className="text-muted">
+                {a.createdAt && `Posted: ${new Date(a.createdAt).toLocaleString()}`}
+              </small>
             </div>
-          )}
+            <div className="d-flex flex-column align-items-end ms-3">
+              <div className="text-muted small mb-3">
+  <i className="bi bi-person-circle"></i> {a.realName || `Teacher ${a.teacherId}`}
+</div>
+              <div className="d-flex gap-2">
+                <button
+                  className="btn btn-outline-primary btn-sm"
+                  onClick={() => handleEditAnnouncement(a)}
+                  title="Edit announcement"
+                >
+                  <i className="bi bi-pencil"></i>
+                </button>
+                <button
+                  className="btn btn-outline-danger btn-sm"
+                  onClick={() => handleDeleteAnnouncement(a.id)}
+                  title="Delete announcement"
+                >
+                  <i className="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    )}
+  </div>
+)}
   
           {activeTab === "materials" && (
             <div className="bg-white rounded shadow-sm p-4">

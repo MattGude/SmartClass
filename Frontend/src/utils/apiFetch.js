@@ -3,7 +3,6 @@ import { BACKEND_URL } from "../config";
 const isMutating = (m) => !["GET","HEAD"].includes((m || "GET").toUpperCase());
 const isAbsolute = (u) => /^https?:\/\//i.test(u);
 
-
 function getCookie(name) {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
@@ -11,27 +10,8 @@ function getCookie(name) {
     return null;
 }
 
-let csrfPrimePromise = null;
-async function ensureCsrfToken() {
-    if (getCookie("XSRF-TOKEN")) return;
-
-    if (!csrfPrimePromise) {
-        csrfPrimePromise = fetch(`${BACKEND_URL}/api/auth/me`, {
-            method: "GET",
-            mode: "cors",
-            credentials: "include",
-        })
-            .then(() => {
-                csrfPrimePromise = null;
-            })
-            .catch((error) => {
-            console.warn("CSRF token priming failed", error);
-            csrfPrimePromise = null;
-        });
-    }
-    await csrfPrimePromise;
-}
 export async function apiFetch(path, options = {}) {
+    console.log("Fetching from:", `${BACKEND_URL}${path}`);
     const url = isAbsolute(path) ? path : `${BACKEND_URL}${path}`;
     const method = (options.method || "GET").toUpperCase();
     const opts = {
@@ -41,9 +21,7 @@ export async function apiFetch(path, options = {}) {
         method,
     };
 
-    // Always make sure CSRF cookie exists
-    await ensureCsrfToken();
-
+    // Only add CSRF token if it exists (for mutating requests)
     if (isMutating(method)) {
         const csrfToken = getCookie("XSRF-TOKEN");
         if (csrfToken) {

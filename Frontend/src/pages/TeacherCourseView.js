@@ -382,7 +382,7 @@ const handleEditAnnouncement = (announcement) => {
              </div>
   
           <ul className="nav nav-tabs mb-3">
-            {["announcements", "questions", "students", "materials", ""].map((tab) => (
+            {["announcements", "questions", "students", "materials", "settings"].map((tab) => (
               <li key={tab} className="nav-item">
                 <button
                   className={`nav-link ${activeTab === tab ? "active" : ""}`}

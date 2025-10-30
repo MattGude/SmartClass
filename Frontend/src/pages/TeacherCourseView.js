@@ -382,7 +382,7 @@ const handleEditAnnouncement = (announcement) => {
              </div>
   
           <ul className="nav nav-tabs mb-3">
-            {["announcements", "questions", "students", "materials", "settings"].map((tab) => (
+            {["announcements", "questions", "students", "materials", ""].map((tab) => (
               <li key={tab} className="nav-item">
                 <button
                   className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -723,6 +723,8 @@ const handleEditAnnouncement = (announcement) => {
                 );
               })}
 
+              
+
               {/* Empty sections */}
               {sections && sections.length > 0 && sections.filter(section => getMaterialsBySection(section.id).length === 0).map((section) => (
                 <div key={section.id} className="mb-3 p-3 border rounded bg-light">
@@ -754,7 +756,15 @@ const handleEditAnnouncement = (announcement) => {
             </div>
           )}
   
-          {/* other tabs stay the same... */}
+          {activeTab === "settings" && (
+          <div className="bg-white rounded shadow-sm p-4">
+            <h5 className="fw-bold mb-3 text-danger">Course Settings</h5>
+            <p className="text-muted mb-3">If you no longer wish to participate in this course, you may unenroll below.</p>
+            <button className="btn btn-outline-danger" onClick={() => handleUnenroll(classData.courseId)}>
+              Unenroll from Course
+            </button>
+          </div>
+        )}
         </div>
       </div>
     );

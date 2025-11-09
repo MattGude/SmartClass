@@ -9,6 +9,7 @@ import WriteInBuilder from "../components/QuizCreation/WriteInBuilder.js";
 
 export default function DynamicBuilder() {
   const [components, setComponents] = useState([]);
+  const [quizName, setQuizName] = useState("");
 
   // Add a new question
   const addComponent = (type) => {
@@ -29,15 +30,41 @@ export default function DynamicBuilder() {
   };
 
   // Submit quiz
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     console.log("Quiz data:", JSON.stringify(components, null, 2));
 
-    // Example backend call
-    // fetch(BACKEND_URL + "/api/quizzes", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(components),
-    // });
+    // Transform components to match backend format
+    const quizData = {
+      quizName: quizName || "Untitled Quiz",
+      courseId: 1, // TODO: Get from context/course selection
+      questions: components.map(comp => ({
+        type: comp.type,
+        question: comp.data.question || "",
+        options: comp.data.options || [],
+        correctAnswer: comp.data.correctAnswer,
+        correctAnswers: comp.data.correctAnswers || []
+      }))
+    };
+
+    try {
+      const response = await fetch(BACKEND_URL + "/api/quiz/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(quizData),
+      });
+
+      if (response.ok) {
+        const result = await response.text();
+        console.log("Quiz created:", result);
+        alert("Quiz created successfully!");
+      } else {
+        console.error("Failed to create quiz:", response.statusText);
+        alert("Failed to create quiz");
+      }
+    } catch (error) {
+      console.error("Error creating quiz:", error);
+      alert("Error creating quiz");
+    }
   };
 
   // Central map of question types
@@ -55,7 +82,19 @@ export default function DynamicBuilder() {
     <>
       <Navbar />
       <div className="p-6 space-y-4">
-        <h1 className="text-2xl font-bold">Quiz Name</h1>
+        <div className="mb-4">
+          <label className="form-label">Quiz Name:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Enter quiz name"
+            value={quizName}
+            onChange={(e) => setQuizName(e.target.value)}
+            required
+          />
+        </div>
+
+        <h1 className="text-2xl font-bold">Quiz Questions</h1>
 
         {/* Render dynamic components */}
         <div className="space-y-4">

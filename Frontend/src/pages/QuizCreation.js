@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { BACKEND_URL } from "../config.js";
 
@@ -8,7 +9,11 @@ import TrueFalseBuilder from "../components/QuizCreation/TrueFalseBuilder.js";
 import WriteInBuilder from "../components/QuizCreation/WriteInBuilder.js";
 
 export default function DynamicBuilder() {
+  const [searchParams] = useSearchParams();
+  const courseId = searchParams.get("courseId");
   const [components, setComponents] = useState([]);
+  const [quizName, setQuizName] = useState("");
+  const [error, setError] = useState("");
 
   // Add a new question
   const addComponent = (type) => {
@@ -29,15 +34,48 @@ export default function DynamicBuilder() {
   };
 
   // Submit quiz
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (!courseId) {
+      setError(
+        "Error: No course selected. Please navigate to a course page to create quizzes."
+      );
+      return;
+    }
+
     console.log("Quiz data:", JSON.stringify(components, null, 2));
 
-    // Example backend call
-    // fetch(BACKEND_URL + "/api/quizzes", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(components),
-    // });
+    // Transform components to match backend format
+    const quizData = {
+      quizName: quizName || "Untitled Quiz",
+      courseId: parseInt(courseId),
+      questions: components.map((comp) => ({
+        type: comp.type,
+        question: comp.data.question || "",
+        options: comp.data.options || [],
+        correctAnswer: comp.data.correctAnswer,
+        correctAnswers: comp.data.correctAnswers || [],
+      })),
+    };
+
+    try {
+      const response = await fetch(BACKEND_URL + "/api/quiz/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(quizData),
+      });
+
+      if (response.ok) {
+        const result = await response.text();
+        console.log("Quiz created:", result);
+        alert("Quiz created successfully!");
+      } else {
+        console.error("Failed to create quiz:", response.statusText);
+        alert("Failed to create quiz");
+      }
+    } catch (error) {
+      console.error("Error creating quiz:", error);
+      alert("Error creating quiz");
+    }
   };
 
   // Central map of question types
@@ -54,8 +92,25 @@ export default function DynamicBuilder() {
   return (
     <>
       <Navbar />
+      {error && (
+        <div className="alert alert-danger m-3" role="alert">
+          {error}
+        </div>
+      )}
       <div className="p-6 space-y-4">
-        <h1 className="text-2xl font-bold">Quiz Name</h1>
+        <div className="mb-4">
+          <label className="form-label">Quiz Name:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Enter quiz name"
+            value={quizName}
+            onChange={(e) => setQuizName(e.target.value)}
+            required
+          />
+        </div>
+
+        <h1 className="text-2xl font-bold">Quiz Questions</h1>
 
         {/* Render dynamic components */}
         <div className="space-y-4">
@@ -86,9 +141,7 @@ export default function DynamicBuilder() {
         </div>
 
         {/* Dropdown menu (auto-generated from questionTypes) */}
-        <div
-          className="dropdown mt-4 flex justify-center"
-        >
+        <div className="dropdown mt-4 flex justify-center">
           <h3 className="mr-4">Add Question</h3>
           <button
             className="btn btn-secondary btn-lg dropdown-toggle"
@@ -114,7 +167,11 @@ export default function DynamicBuilder() {
         </div>
 
         <div className="mt-4 flex justify-center">
-          <button className="btn btn-primary" onClick={handleSubmit}>
+          <button
+            className="btn btn-primary"
+            onClick={handleSubmit}
+            disabled={!courseId}
+          >
             Submit Quiz
           </button>
         </div>

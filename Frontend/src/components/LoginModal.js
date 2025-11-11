@@ -17,6 +17,8 @@ const LoginModal = () => {
     const user = rawUser ? JSON.parse(rawUser) : null;
     const role = user?.base_role?.toLowerCase();
 
+
+    // Bug NavBar checks login status. Always redirects when it finds a logged-in user.
     if (user && role) {
       let destination = "/";
       if (role === "student") {
@@ -26,7 +28,7 @@ const LoginModal = () => {
       } else if (role === "ta") {
         destination = "/ta-dashboard";
       }
-      navigate(destination);
+      // navigate(destination);
     }
   }, [navigate]);
 

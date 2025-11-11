@@ -231,24 +231,7 @@ const StudentDashboard = () => {
           </div>
         </div>
 
-        {/* Live Chat Section */}
-        <div id="lectures">
-          <h1>Live Chat</h1>
-
-          {!selectedConversation ? (
-            <ConversationList
-              userId={userId}
-              onSelect={(conv) => {
-                console.log("Joining conversation:", conv);
-                navigate(`/live-class/${conv.id}`);
-              }}
-            />
-          ) : (
-            <div>
-              <h2>Chatroom: {selectedConversation.title}</h2>
-            </div>
-          )}
-        </div>
+       
       </div>
     </div>
   );

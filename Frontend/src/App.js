@@ -17,6 +17,7 @@ import QuizCreation from "./pages/QuizCreation"
 import {apiFetch} from "./utils/apiFetch";
 
 const App = () => {
+
   useEffect(() => {
     (async () => {
       try {
@@ -36,12 +37,13 @@ const App = () => {
             <Route path="/about" element={<About />} />
             <Route path="/faq" element={<FAQ />} />
             {/* <Route path="/contact" element={<Contact />} /> */}
+            <Route path="/class/:courseId" element={<StudentCourseView />} />
+            <Route path="/manage/:courseId" element={<TeacherCourseView />} />
+
             <Route path="/student-dashboard" element={<StudentDashboard />} />
             <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
             <Route path="/create-account" element={<CreateAccount />} />
             <Route path="/class-management" element={<ClassManagement />} />
-            <Route path="/class/:courseId" element={<StudentCourseView />} />
-            <Route path="/manage/:courseId" element={<TeacherCourseView />} />
             {/* <Route path="/live-class" element={<LiveClass />} /> */}
             <Route path="/class/:courseId/live-chat/:conversationId" element={<LiveClass  />} />
             <Route path="/manage/:courseId/live-chat/:conversationId" element={<LiveClass  />} />

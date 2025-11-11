@@ -23,6 +23,7 @@ const TeacherCourseView = () => {
     const [dragActive, setDragActive] = useState(false);
     const [announcements, setAnnouncements] = useState([]);
     const [materials, setMaterials] = useState([]);
+    const [quizzes, setQuizzes] = useState([]);
     const [sections, setSections] = useState([]);
     const [selectedSection, setSelectedSection] = useState(null);
     const [newSectionName, setNewSectionName] = useState("");
@@ -71,6 +72,19 @@ const TeacherCourseView = () => {
           console.error("Error fetching announcements:", err);
         }
       };
+
+      const fetchQuizzes = async () => {
+        try {
+          const res = await fetch(`${BACKEND_URL}/api/quiz/course/${courseId}`);
+          if (res.ok) {
+            const data = await res.json();
+            setQuizzes(data);
+            console.log("Quizzes:", data);
+          }
+        } catch (err) {
+          console.error("Error fetching quizzes:", err);
+        }
+      };
   
     const fetchMaterials = async () => {
       try {
@@ -106,6 +120,7 @@ const TeacherCourseView = () => {
 
       fetchClassData();
       fetchAnnouncements();
+      fetchQuizzes();
       fetchMaterials();
       fetchSections();
     }, [courseId]);
@@ -382,7 +397,7 @@ const handleEditAnnouncement = (announcement) => {
              </div>
   
           <ul className="nav nav-tabs mb-3">
-            {["announcements", "questions", "students", "materials", "settings"].map((tab) => (
+            {["announcements", "questions", "quizzes", "students", "materials", "settings"].map((tab) => (
               <li key={tab} className="nav-item">
                 <button
                   className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -406,6 +421,47 @@ const handleEditAnnouncement = (announcement) => {
             user={currentUser}
             classId={courseId}
           />
+        )}
+
+        {activeTab === "quizzes" && (
+          <div className="bg-white rounded shadow-sm p-4">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h5 className="fw-bold mb-0">Course Quizzes</h5>
+              <Link
+                to={`/QuizCreation?courseId=${courseId}`}
+                className="btn btn-primary"
+              >
+                <i className="bi bi-plus"></i> Create Quiz
+              </Link>
+            </div>
+
+            {quizzes.length === 0 ? (
+              <p className="text-muted">No quizzes created yet. Click "Create Quiz" to add your first quiz.</p>
+            ) : (
+              <div className="row">
+                {quizzes.map((quiz) => (
+                  <div key={quiz.id} className="col-md-6 mb-3">
+                    <div className="card h-100">
+                      <div className="card-body">
+                        <h6 className="card-title fw-bold">{quiz.quizName}</h6>
+                        <p className="card-text text-muted">
+                          {quiz.questions ? `${quiz.questions.length} questions` : 'No questions'}
+                        </p>
+                        <div className="d-flex gap-2">
+                          <button className="btn btn-outline-primary btn-sm">
+                            <i className="bi bi-play"></i> Start Quiz
+                          </button>
+                          <button className="btn btn-outline-secondary btn-sm">
+                            <i className="bi bi-pencil"></i> Edit
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
           {activeTab === "announcements" && (

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { BACKEND_URL } from "../config.js";
 
@@ -8,8 +9,11 @@ import TrueFalseBuilder from "../components/QuizCreation/TrueFalseBuilder.js";
 import WriteInBuilder from "../components/QuizCreation/WriteInBuilder.js";
 
 export default function DynamicBuilder() {
+  const [searchParams] = useSearchParams();
+  const courseId = searchParams.get("courseId");
   const [components, setComponents] = useState([]);
   const [quizName, setQuizName] = useState("");
+  const [error, setError] = useState("");
 
   // Add a new question
   const addComponent = (type) => {
@@ -31,19 +35,26 @@ export default function DynamicBuilder() {
 
   // Submit quiz
   const handleSubmit = async () => {
+    if (!courseId) {
+      setError(
+        "Error: No course selected. Please navigate to a course page to create quizzes."
+      );
+      return;
+    }
+
     console.log("Quiz data:", JSON.stringify(components, null, 2));
 
     // Transform components to match backend format
     const quizData = {
       quizName: quizName || "Untitled Quiz",
-      courseId: 1, // TODO: Get from context/course selection
-      questions: components.map(comp => ({
+      courseId: parseInt(courseId),
+      questions: components.map((comp) => ({
         type: comp.type,
         question: comp.data.question || "",
         options: comp.data.options || [],
         correctAnswer: comp.data.correctAnswer,
-        correctAnswers: comp.data.correctAnswers || []
-      }))
+        correctAnswers: comp.data.correctAnswers || [],
+      })),
     };
 
     try {
@@ -81,6 +92,11 @@ export default function DynamicBuilder() {
   return (
     <>
       <Navbar />
+      {error && (
+        <div className="alert alert-danger m-3" role="alert">
+          {error}
+        </div>
+      )}
       <div className="p-6 space-y-4">
         <div className="mb-4">
           <label className="form-label">Quiz Name:</label>
@@ -125,9 +141,7 @@ export default function DynamicBuilder() {
         </div>
 
         {/* Dropdown menu (auto-generated from questionTypes) */}
-        <div
-          className="dropdown mt-4 flex justify-center"
-        >
+        <div className="dropdown mt-4 flex justify-center">
           <h3 className="mr-4">Add Question</h3>
           <button
             className="btn btn-secondary btn-lg dropdown-toggle"
@@ -153,7 +167,11 @@ export default function DynamicBuilder() {
         </div>
 
         <div className="mt-4 flex justify-center">
-          <button className="btn btn-primary" onClick={handleSubmit}>
+          <button
+            className="btn btn-primary"
+            onClick={handleSubmit}
+            disabled={!courseId}
+          >
             Submit Quiz
           </button>
         </div>

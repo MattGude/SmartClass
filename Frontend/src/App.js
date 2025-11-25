@@ -9,6 +9,7 @@ import StudentDashboard from "./pages/StudentDashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import CreateAccount from "./pages/CreateAccount";
 import ClassManagement from "./pages/ClassManagement";
+import Settings from "./pages/Settings";
 import './styles/App.css';
 import StudentCourseView from "./pages/StudentCourseView";
 import TeacherCourseView from "./pages/TeacherCourseView";
@@ -44,6 +45,7 @@ const App = () => {
             <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
             <Route path="/create-account" element={<CreateAccount />} />
             <Route path="/class-management" element={<ClassManagement />} />
+            <Route path="/settings" element={<Settings />} />
             {/* <Route path="/live-class" element={<LiveClass />} /> */}
             <Route path="/class/:courseId/live-chat/:conversationId" element={<LiveClass  />} />
             <Route path="/manage/:courseId/live-chat/:conversationId" element={<LiveClass  />} />

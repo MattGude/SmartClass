@@ -1,6 +1,7 @@
 package application.courses.coursedtos;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -15,7 +16,6 @@ import application.user.Role;
 @NoArgsConstructor
 public class AssignUserRequest {
     @NotNull private Long userId;
-    @NotNull private Long courseId;
     @NotNull private Role role;
-    @NotNull private String courseCode;
+    @NotBlank private String courseCode;
 }

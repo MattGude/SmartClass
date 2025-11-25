@@ -7,10 +7,12 @@ import "../styles/ClassManagement.css";
 import ConversationList from "../components/ConversationList";
 import { BACKEND_WS, BACKEND_URL } from "../config";
 import { apiFetch } from "../utils/apiFetch";
+import { getItem } from "../utils/localStorage";
+import StudentsList from "./tabs/StudentsList";
 
- const username = localStorage.getItem("username") || "Unknown Student";
-  const realName = localStorage.getItem("realName") || "Unknown Student";
-  const userId = localStorage.getItem("id");
+ const username = getItem("username") || "Unknown Student";
+  const realName = getItem("realName") || "Unknown Student";
+  const userId = getItem("id");
 
 const TeacherCourseView = () => {
     const { courseId } = useParams();
@@ -30,6 +32,10 @@ const TeacherCourseView = () => {
     const [newSectionDescription, setNewSectionDescription] = useState("");
     const [showAddSection, setShowAddSection] = useState(false);
     const [currentUser, setCurrentUser] = useState(null);
+    const [editingDescription, setEditingDescription] = useState(false);
+    const [newDescription, setNewDescription] = useState("");
+    const [editingSubject, setEditingSubject] = useState(false);
+    const [newSubject, setNewSubject] = useState("");
 
     useEffect(() => {
       const fetchCurrentUser = async () => {
@@ -54,6 +60,8 @@ const TeacherCourseView = () => {
           if (response.ok) {
             const data = await response.json();
             setClassData(data);
+            setNewDescription(data.description || "");
+            setNewSubject(data.subject || "");
             console.log("Class Data:", data);
           }
         } catch (error) {
@@ -125,26 +133,98 @@ const TeacherCourseView = () => {
       fetchSections();
     }, [courseId]);
 
-    const renderStudents = (students) => {
-        const studentList = students.filter((user) => user.courseRole === "STUDENT");
-    
-      if (studentList.length === 0) {
-        return <p className="text-muted">No students enrolled yet.</p>;
+  
+    const handleUnenroll = async (courseId) => {
+      const rawPass = prompt("Enter your account password to confirm course deletion:");
+      
+      if (!rawPass) {
+        return alert("Password is required to delete the course.");
       }
-    
-      return studentList.map((student) => (
-        <div
-          key={student.id}
-          className="border-bottom py-2 d-flex justify-content-between align-items-center"
-        >
-          <div>
-            <div>{student.username}</div>
-            <small className="text-muted">{student.email}</small>
-          </div>
-          <span className="badge bg-primary">{student.courseRole}</span>
-        </div>
-      ));
-      };
+
+      if (!window.confirm("Are you sure you want to delete this course? This action cannot be undone.")) {
+        return;
+      }
+
+      try {
+        const response = await apiFetch(`/api/course/${courseId}`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: userId,
+            rawPass,
+          }),
+        });
+
+        if (response.ok) {
+          alert("Course deleted successfully.");
+          setTimeout(() => {
+            window.location.href = "/teacher-dashboard";
+          }, 500);
+        } else {
+          const errorData = await response.text();
+          alert("Failed to delete course: " + errorData);
+        }
+      } catch (error) {
+        console.error("Error deleting course:", error);
+        alert("An error occurred. Please try again later.");
+      }
+    };
+
+    const handleUpdateSubject = async () => {
+      if (!newSubject.trim()) {
+        alert("Subject cannot be empty");
+        return;
+      }
+
+      try {
+        const response = await apiFetch(`/api/course/${courseId}/subject`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subject: newSubject }),
+        });
+
+        if (response.ok) {
+          setClassData({ ...classData, subject: newSubject });
+          setEditingSubject(false);
+          alert("Course subject updated successfully!");
+        } else {
+          const errorData = await response.text();
+          alert("Failed to update subject: " + errorData);
+        }
+      } catch (error) {
+        console.error("Error updating subject:", error);
+        alert("Error updating subject: " + error.message);
+      }
+    };
+
+    const handleUpdateDescription = async () => {
+      if (!newDescription.trim()) {
+        alert("Description cannot be empty");
+        return;
+      }
+
+      try {
+        const response = await apiFetch(`/api/course/${courseId}/description`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ description: newDescription }),
+        });
+
+        if (response.ok) {
+          setClassData({ ...classData, description: newDescription });
+          setEditingDescription(false);
+          alert("Course description updated successfully!");
+        } else {
+          const errorData = await response.text();
+          alert("Failed to update description: " + errorData);
+        }
+      } catch (error) {
+        console.error("Error updating description:", error);
+        alert("Error updating description: " + error.message);
+      }
+    };
   
     const handleAnnouncementSubmit = async () => {
   if (!realName) {
@@ -388,13 +468,11 @@ const handleEditAnnouncement = (announcement) => {
       <div className="bg-light min-vh-100 pt-5">
         <div className="container py-5 mt-5">
           <div className="d-flex justify-content-between align-items-center mb-4">
-            <div>
-              <h2 className="fw-bold text-primary">{classData?.courseName || "Class Name"}</h2>
-              <p className="text-muted">Manage your course below</p>
+            <h2 className="fw-bold text-primary">{classData?.courseName || "Class Name"}</h2>
+            <div style={{ flexShrink: 0 }}>
+              <Link to={`/manage/${classData?.courseId}/live-chat/${classData?.courseId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
             </div>
-          
-      <Link to={`/manage/${classData?.courseId}/live-chat/${classData?.courseId}`} className="btn btn-primary">Live-Chat</Link>
-             </div>
+        </div>
   
           <ul className="nav nav-tabs mb-3">
             {["announcements", "questions", "quizzes", "students", "materials", "settings"].map((tab) => (
@@ -412,7 +490,7 @@ const handleEditAnnouncement = (announcement) => {
           {activeTab === "students" && (
           <div className="bg-white rounded shadow-sm p-4">
             <h5 className="fw-bold mb-3">Enrolled Students</h5>
-            {renderStudents(classData.enrolledUsers)}
+            <StudentsList students={classData.enrolledUsers} />
           </div>
         )}
 
@@ -814,11 +892,106 @@ const handleEditAnnouncement = (announcement) => {
   
           {activeTab === "settings" && (
           <div className="bg-white rounded shadow-sm p-4">
-            <h5 className="fw-bold mb-3 text-danger">Course Settings</h5>
-            <p className="text-muted mb-3">If you no longer wish to participate in this course, you may unenroll below.</p>
-            <button className="btn btn-outline-danger" onClick={() => handleUnenroll(classData.courseId)}>
-              Unenroll from Course
-            </button>
+            <h5 className="fw-bold mb-3">Course Settings</h5>
+            
+            {/* Subject Section */}
+            <div className="mb-4 p-3 border rounded">
+              <h6 className="fw-bold mb-3">Course Subject</h6>
+              {!editingSubject ? (
+                <div>
+                  <p className="text-muted mb-3">{classData?.subject || "Not set"}</p>
+                  <button 
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={() => setEditingSubject(true)}
+                  >
+                    Edit Subject
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <input
+                    type="text"
+                    className="form-control mb-2"
+                    value={newSubject}
+                    onChange={(e) => setNewSubject(e.target.value)}
+                    placeholder="Enter course subject"
+                  />
+                  <div className="d-flex gap-2">
+                    <button 
+                      className="btn btn-primary btn-sm"
+                      onClick={handleUpdateSubject}
+                    >
+                      Save Subject
+                    </button>
+                    <button 
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        setEditingSubject(false);
+                        setNewSubject(classData?.subject || "");
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            {/* Description Section */}
+            <div className="mb-4 p-3 border rounded">
+              <h6 className="fw-bold mb-3">Course Description</h6>
+              {!editingDescription ? (
+                <div>
+                  <p className="text-muted mb-3">{classData?.description || "Not set"}</p>
+                  <button 
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={() => setEditingDescription(true)}
+                  >
+                    Edit Description
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <textarea
+                    className="form-control mb-2"
+                    rows="4"
+                    value={newDescription}
+                    onChange={(e) => setNewDescription(e.target.value)}
+                    placeholder="Enter course description"
+                  />
+                  <div className="d-flex gap-2">
+                    <button 
+                      className="btn btn-primary btn-sm"
+                      onClick={handleUpdateDescription}
+                    >
+                      Save Description
+                    </button>
+                    <button 
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        setEditingDescription(false);
+                        setNewDescription(classData?.description || "");
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Delete Course Section */}
+            <div className="p-3 border rounded border-danger">
+              <h6 className="fw-bold mb-3 text-danger">Danger Zone</h6>
+              <p className="text-muted mb-3">Delete this course permanently. This action cannot be undone.</p>
+              <button 
+                className="btn btn-outline-danger" 
+                onClick={() => handleUnenroll(classData.courseId)}
+                style={{ flexShrink: 0 }}
+              >
+                Delete Course
+              </button>
+            </div>
           </div>
         )}
         </div>

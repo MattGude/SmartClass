@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/Navbar.css";
 import { apiFetch } from "../utils/apiFetch";
+import { getItem, setItem, clear } from "../utils/localStorage";
 
 const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -23,11 +24,11 @@ const Navbar = () => {
         setUsername(user.username);
 
         // Update localStorage in case it's missing
-        localStorage.setItem("user", JSON.stringify(user));
-        localStorage.setItem("username", user.username);
-        localStorage.setItem("baseRole", user.baseRole);
-        localStorage.setItem("email", user.email);
-        localStorage.setItem("id", user.id);
+        setItem("user", JSON.stringify(user));
+        setItem("username", user.username);
+        setItem("baseRole", user.baseRole);
+        setItem("email", user.email);
+        setItem("id", user.id);
         return;
       }
     } catch (err) {
@@ -35,7 +36,7 @@ const Navbar = () => {
     }
 
     // Step 2: Fallback to localStorage
-    const storedUser = localStorage.getItem("user");
+    const storedUser = getItem("user");
     if (storedUser) {
       const parsedUser = JSON.parse(storedUser);
       if (parsedUser.username) {
@@ -67,7 +68,7 @@ const Navbar = () => {
     }
 
     // Clear all stored data
-    localStorage.clear();
+    clear();
     setIsLoggedIn(false);
     setUserRole(null);
     setUsername("");
@@ -75,6 +76,10 @@ const Navbar = () => {
     // Redirect
     navigate("/");
     window.location.reload();
+  };
+
+  const handleSettingsClick = () => {
+    navigate("/settings");
   };
 
   return (
@@ -129,14 +134,39 @@ const Navbar = () => {
                 </button>
               </>
             ) : (
-              <>
-                <span className="navbar-text me-3">
-                  Welcome, {username || "User"}
-                </span>
-                <button onClick={handleLogout} className="btn btn-danger">
-                  Logout
+              <div className="dropdown">
+                <button
+                  className="btn btn-outline-primary dropdown-toggle"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  {username || "Account"}
                 </button>
-              </>
+                <ul className="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <button
+                      className="dropdown-item"
+                      onClick={handleSettingsClick}
+                      style={{ cursor: "pointer" }}
+                    >
+                      Settings
+                    </button>
+                  </li>
+                  <li>
+                    <hr className="dropdown-divider" />
+                  </li>
+                  <li>
+                    <button
+                      className="dropdown-item"
+                      onClick={handleLogout}
+                      style={{ cursor: "pointer" }}
+                    >
+                      Logout
+                    </button>
+                  </li>
+                </ul>
+              </div>
             )}
           </div>
         </div>

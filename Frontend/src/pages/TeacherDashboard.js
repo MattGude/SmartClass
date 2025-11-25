@@ -32,8 +32,8 @@ const TeacherDashboard = () => {
         .then((data) => {
           const formattedClasses = data.map((item) => ({
             name: item.courseName,
-            subject: item.role,
-            description: `Course ID: ${item.courseId}` + ` Course Code: ${item.courseCode}`,
+            subject: item.subject,
+            description: item.description,
             courseCode: item.courseCode,
             courseId: item.courseId,
             role: item.role,
@@ -136,8 +136,9 @@ const TeacherDashboard = () => {
             {classes.map((classItem, index) => (
               <div key={index} className="class-card">
                 <h5>{classItem.name}</h5>
-                <p>Subject: {classItem.subject}</p>
-                <p>Description: {classItem.description}</p>
+                {classItem.subject && <p><strong>Subject:</strong> {classItem.subject}</p>}
+                {!classItem.subject && <p className="text-muted"><em>Subject: Not set</em></p>}
+                {classItem.description && <p>{classItem.description}</p>}
                 <Link
                   to={`/manage/${classItem.courseId}`}
                   className="btn btn-primary"

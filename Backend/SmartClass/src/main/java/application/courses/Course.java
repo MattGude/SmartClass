@@ -38,6 +38,18 @@ public class Course {
      */
     private String courseCode;
 
+    /**
+     * The subject or topic of the course
+     * Ex. Mathematics, Computer Science, etc.
+     */
+    private String subject;
+
+    /**
+     * The description of the course
+     */
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
     private long numStudents;
 
     private long numTAs;

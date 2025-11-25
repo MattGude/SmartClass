@@ -8,6 +8,8 @@ import "../styles/ClassManagement.css";
 import ConversationList from "../components/ConversationList";
 import { BACKEND_URL, BACKEND_WS } from "../config";
 import { apiFetch } from "../utils/apiFetch";
+import { getItem } from "../utils/localStorage";
+import StudentsList from "./tabs/StudentsList";
 
 const StudentCourseView = () => {
   const { courseId } = useParams();
@@ -15,7 +17,8 @@ const StudentCourseView = () => {
   const [activeTab, setActiveTab] = useState("announcements");
   const [classData, setClassData] = useState(null);
   const [materials, setMaterials] = useState([]);
-  const userId = parseInt(localStorage.getItem("id"));
+  const [announcements, setAnnouncements] = useState([]);
+  const userId = parseInt(getItem("id"));
 
   useEffect(() => {
     const fetchClassData = async () => {
@@ -48,7 +51,21 @@ const StudentCourseView = () => {
       }
     };
 
+    const fetchAnnouncements = async () => {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/class/announcements/${courseId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setAnnouncements(data);
+        }
+      } catch (err) {
+        console.error("Error fetching announcements:", err);
+      }
+    };
+
+    fetchClassData();
     fetchMaterials();
+    fetchAnnouncements();
   }, [courseId]);
 
  const handleUnenroll = async (courseId) => {
@@ -85,33 +102,13 @@ const StudentCourseView = () => {
   }
 };
 
-  const renderStudents = (students) => {
-    const studentList = students.filter((user) => user.courseRole === "STUDENT");
-
-  if (studentList.length === 0) {
-    return <p className="text-muted">No students enrolled yet.</p>;
-  }
-
-  return studentList.map((student) => (
-    <div
-      key={student.id}
-      className="border-bottom py-2 d-flex justify-content-between align-items-center"
-    >
-      <div>
-        <div>{student.username}</div>
-        <small className="text-muted">{student.email}</small>
-      </div>
-      <span className="badge bg-primary">{student.courseRole}</span>
-    </div>
-  ));
-  };
 
   if (!classData) {
     return <div className="text-center mt-5">Loading class details...</div>;
   }
 
   const currentUser = {
-    fullName: localStorage.getItem("username") || "Unknown Student",
+    fullName: getItem("username") || "Unknown Student",
   };
 
   return (
@@ -120,11 +117,10 @@ const StudentCourseView = () => {
 
       <div className="container py-5 mt-5">
         <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
-            <p className="text-muted">Not currently tracked</p>
+          <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
+          <div style={{ flexShrink: 0 }}>
+            <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
           </div>
-    <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary">Live-Chat</Link>
         </div>
 
         {/* Tabs reordered: Announcements first */}
@@ -144,7 +140,26 @@ const StudentCourseView = () => {
         {activeTab === "announcements" && (
           <div className="bg-white rounded shadow-sm p-4">
             <h5 className="fw-bold mb-3">Course Announcements</h5>
-            <p className="text-muted">No announcements posted yet.</p>
+            {announcements.length === 0 ? (
+              <p className="text-muted">No announcements posted yet.</p>
+            ) : (
+              announcements.map((a) => (
+                <div key={a.id} className="border rounded p-3 mb-3 shadow-sm">
+                  <div className="d-flex justify-content-between align-items-start">
+                    <div className="flex-grow-1">
+                      <strong className="d-block mb-2">{a.title}</strong>
+                      <p className="mb-2">{a.content}</p>
+                      <small className="text-muted">
+                        {a.createdAt && `Posted: ${new Date(a.createdAt).toLocaleString()}`}
+                      </small>
+                    </div>
+                    <div className="text-muted small ms-3">
+                      <i className="bi bi-person-circle"></i> {a.realName || `Teacher ${a.teacherId}`}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         )}
 
@@ -158,7 +173,7 @@ const StudentCourseView = () => {
         {activeTab === "students" && (
           <div className="bg-white rounded shadow-sm p-4">
             <h5 className="fw-bold mb-3">Enrolled Students</h5>
-            {renderStudents(classData.enrolledUsers)}
+            <StudentsList students={classData.enrolledUsers} />
           </div>
         )}
 

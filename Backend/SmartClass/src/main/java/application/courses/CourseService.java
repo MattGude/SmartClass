@@ -101,6 +101,8 @@ public class CourseService {
         CourseInformationDTO courseInfo = new CourseInformationDTO(
                 course.getId(),
                 course.getCourseName(),
+                course.getSubject(),
+                course.getDescription(),
                 course.getCreatedAt(),
                 course.getNumStudents(),
                 course.getNumPeople(),
@@ -115,20 +117,18 @@ public class CourseService {
     /**
      * Assign a user to a course with a specific role after validating the course code
      * @param userId ID of the user to assign
-     * @param courseId ID of the course
      * @param role role to assign to user within the course
-     * @param courseCode secure code used for verification
+     * @param courseCode secure code used for verification and lookup
      */
-    public void assignUserToCourse(Long userId, Long courseId, Role role, String courseCode) {
+    public void assignUserToCourse(Long userId, Role role, String courseCode) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        Course courseObject = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+        
+        // Find course by course code
+        Course courseObject = courseRepository.findByCourseCode(courseCode)
+                .orElseThrow(() -> new RuntimeException("Course not found with code: " + courseCode));
 
-        if (!courseCode.equals(courseObject.getCourseCode())) {
-            throw new RuntimeException("Course code mismatch!");
-        }
-        if (coursesEnrolledRepository.existsByUserIdAndCourseObjectId(userId, courseId)) {
+        if (coursesEnrolledRepository.existsByUserIdAndCourseObjectId(userId, courseObject.getId())) {
             throw new RuntimeException("Student already in course!");
         }
         if (role == STUDENT) {
@@ -211,5 +211,61 @@ public class CourseService {
         enrolled.setRole(Role.PROFESSOR);
         coursesEnrolledRepository.save(enrolled);
         return newSavedCourse;
+    }
+
+    /**
+     * Updates the subject of a course
+     * @param courseId ID of the course to update
+     * @param subject new subject name
+     */
+    public void updateCourseSubject(Long courseId, String subject) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+        course.setSubject(subject);
+        courseRepository.save(course);
+    }
+
+    /**
+     * Updates the description of a course
+     * @param courseId ID of the course to update
+     * @param description new description
+     */
+    public void updateCourseDescription(Long courseId, String description) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+        course.setDescription(description);
+        courseRepository.save(course);
+    }
+
+    /**
+     * Deletes a course. Only the professor who created/owns the course can delete it.
+     * @param courseId ID of the course to delete
+     * @param userId ID of the user attempting to delete
+     * @param rawPass unencrypted password for authentication
+     */
+    public void deleteCourse(Long courseId, Long userId, String rawPass) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
+        if (!passwordEncoder.matches(rawPass, user.getPassword())) {
+            throw new RuntimeException("Password mismatch!");
+        }
+
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        // Check if user is a professor in this course
+        CoursesEnrolled enrollment = coursesEnrolledRepository.findByUserIdAndCourseObjectId(userId, courseId)
+                .orElseThrow(() -> new RuntimeException("User not enrolled in this course"));
+
+        if (enrollment.getRole() != Role.PROFESSOR) {
+            throw new RuntimeException("Only professors can delete courses");
+        }
+
+        // Delete all enrollments for this course
+        coursesEnrolledRepository.deleteAll(course.getCoursesEnrolled());
+        
+        // Delete the course
+        courseRepository.delete(course);
     }
 }

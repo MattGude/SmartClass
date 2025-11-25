@@ -6,6 +6,7 @@ import ConversationList from "../components/ConversationList";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/apiFetch";
 import { getSessionUser } from "../utils/getSessionUser";
+import { getItem, setItem } from "../utils/localStorage";
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
@@ -27,9 +28,9 @@ const StudentDashboard = () => {
 
       if (email && name && id) {
         console.log("Detected Globus redirect. Saving user:", name);
-        localStorage.setItem("user", JSON.stringify({ email, username: name, id }));
-        localStorage.setItem("username", name);
-        localStorage.setItem("id", id);
+        setItem("user", JSON.stringify({ email, username: name, id }));
+        setItem("username", name);
+        setItem("id", id);
         setUsername(name);
         setUserId(id);
 
@@ -48,11 +49,11 @@ const StudentDashboard = () => {
           console.log("Verified session user:", user);
           setUsername(user.username);
           setUserId(user.id);
-          localStorage.setItem("username", user.username);
-          localStorage.setItem("id", user.id);
-          localStorage.setItem("email", user.email);
-          localStorage.setItem("baseRole", user.baseRole);
-          localStorage.setItem("realName", user.realName);
+          setItem("username", user.username);
+          setItem("id", user.id);
+          setItem("email", user.email);
+          setItem("baseRole", user.baseRole);
+          setItem("realName", user.realName);
 
           fetchEnrollments(user.id);
           return;
@@ -64,9 +65,9 @@ const StudentDashboard = () => {
       }
 
       // Step 3: Fallback to localStorage if session not found
-      const savedUsername = localStorage.getItem("username");
-      const savedClasses = localStorage.getItem("classes");
-      const savedUserId = localStorage.getItem("id");
+      const savedUsername = getItem("username");
+      const savedClasses = getItem("classes");
+      const savedUserId = getItem("id");
 
       if (savedUsername) setUsername(savedUsername);
       if (savedClasses) setEnrolledClasses(JSON.parse(savedClasses));
@@ -97,17 +98,26 @@ const StudentDashboard = () => {
 
   const joinClass = async (event) => {
     event.preventDefault();
-    if (classCode.trim() === "" || courseId.trim() === "") return;
+    if (classCode.trim() === "") return;
 
-    const userId = parseInt(localStorage.getItem("id"));
+    const userIdStr = getItem("id");
+    if (!userIdStr) {
+      alert("User ID not found. Please log in again.");
+      return;
+    }
+
+    const userId = parseInt(userIdStr);
     const role = "STUDENT";
     const courseCode = classCode.trim();
-    const courseIdValue = parseInt(courseId.trim());
+
+    if (isNaN(userId)) {
+      alert("Invalid user ID. Please log in again.");
+      return;
+    }
 
     const payload = {
-      userId: parseInt(userId),
+      userId: userId,
       courseCode: courseCode,
-      courseId: parseInt(courseIdValue),
       role: role,
     };
 
@@ -122,20 +132,20 @@ const StudentDashboard = () => {
       if (response.ok) {
         const data = await response.json();
         console.log("Joined class:", data);
-        setEnrolledClasses([...enrolledClasses, { courseId: courseIdValue, courseCode }]);
-        localStorage.setItem(
-          "classes",
-          JSON.stringify([...enrolledClasses, { courseId: courseIdValue, courseCode }])
-        );
         setClassCode("");
         setCourseId("");
         alert("Successfully joined the class!");
         window.location.reload();
       } else {
-        console.error("Failed to join class.");
+        const errorData = await response.text();
+        console.error("Failed to join class. Status:", response.status);
+        console.error("Error response:", errorData);
+        // alert("Failed to join class: " + errorData);
+        window.location.reload();
       }
     } catch (error) {
       console.error("Error joining class:", error);
+      // alert("Error joining class: " + error.message);
       window.location.reload();
     }
   };
@@ -177,7 +187,9 @@ const StudentDashboard = () => {
               enrolledClasses.map((classItem, index) => (
                 <div key={index} className="class-card">
                   <h5>{classItem.courseName}</h5>
-                  <p>Class Id: {classItem.courseId}</p>
+                  {classItem.subject && <p><strong>Subject:</strong> {classItem.subject}</p>}
+                  {!classItem.subject && <p className="text-muted"><em>Subject: Not set</em></p>}
+                  {classItem.description && <p>{classItem.description}</p>}
                   <Link
                     to={`/class/${classItem.courseId}`}
                     className="view-class-btn"
@@ -203,22 +215,13 @@ const StudentDashboard = () => {
               <div className="modal-body">
                 <form onSubmit={joinClass}>
                   <div className="form-group">
-                    <label>Course ID</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={courseId}
-                      onChange={(e) => setCourseId(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
                     <label>Class Code</label>
                     <input
                       type="text"
                       className="form-control"
                       value={classCode}
                       onChange={(e) => setClassCode(e.target.value)}
+                      placeholder="Enter the class code"
                       required
                     />
                   </div>

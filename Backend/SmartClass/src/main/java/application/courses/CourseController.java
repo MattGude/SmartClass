@@ -50,7 +50,9 @@ public class CourseController {
                         e.getCourseObject().getCourseName(),
                         e.getCourseObject().getId(),
                         e.getRole(),
-                        e.getCourseObject().getCourseCode()
+                        e.getCourseObject().getCourseCode(),
+                        e.getCourseObject().getSubject(),
+                        e.getCourseObject().getDescription()
                 )).toList();
         return ResponseEntity.ok(enrollments);
     }
@@ -78,22 +80,25 @@ public class CourseController {
     }
 
     /**
-     * Assigns a user to an existing course with a specific role (STUDENT, TA)
-     * @param aur DTO containing user ID, course ID, role to assign, and course code (for validation)
+     * Assigns a user to an existing course with a specific role
+     * @param aur DTO containing user ID, role to assign, and course code (for lookup)
      * @return a response confirming the assignment of the user to the course
      */
     @PostMapping("/assign")
     public ResponseEntity<String> assignUserToCourse(@Valid @RequestBody AssignUserRequest aur) {
-        courseService.assignUserToCourse(
-                aur.getUserId(),
-                aur.getCourseId(),
-                aur.getRole(),
-                aur.getCourseCode()
-        );
-        String username = userRepository.findById(aur.getUserId())
-                .map(User::getUsername)
-                .orElse("Unknown user");
-        return ResponseEntity.ok("User " + username + " assigned to course: " + aur.getCourseId() + " as " + aur.getRole());
+        try {
+            courseService.assignUserToCourse(
+                    aur.getUserId(),
+                    aur.getRole(),
+                    aur.getCourseCode()
+            );
+            String username = userRepository.findById(aur.getUserId())
+                    .map(User::getUsername)
+                    .orElse("Unknown user");
+            return ResponseEntity.ok("User " + username + " assigned to course with code: " + aur.getCourseCode() + " as " + aur.getRole());
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     /**
@@ -139,5 +144,53 @@ public class CourseController {
                 .orElse("Unknown user");
 
         return ResponseEntity.ok("Student " + username + " role changed from " + oldRole + " to new role " + roleChangeRequest.getRoleToAssign());
+    }
+
+    /**
+     * Updates the subject of a course
+     * @param courseId the Course ID
+     * @param subject the new subject name
+     * @return response confirming the subject update
+     */
+    @PutMapping("/{courseId}/subject")
+    public ResponseEntity<String> updateCourseSubject(@PathVariable Long courseId, @RequestBody SubjectUpdateRequest request) {
+        try {
+            courseService.updateCourseSubject(courseId, request.getSubject());
+            return ResponseEntity.ok("Course subject updated successfully");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    /**
+     * Updates the description of a course
+     * @param courseId the Course ID
+     * @param description the new description
+     * @return response confirming the description update
+     */
+    @PutMapping("/{courseId}/description")
+    public ResponseEntity<String> updateCourseDescription(@PathVariable Long courseId, @RequestBody DescriptionUpdateRequest request) {
+        try {
+            courseService.updateCourseDescription(courseId, request.getDescription());
+            return ResponseEntity.ok("Course description updated successfully");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    /**
+     * Deletes a course. Only the professor who created the course can delete it.
+     * @param courseId the Course ID
+     * @param deleteRequest DTO containing user ID and password for authentication
+     * @return response confirming course deletion
+     */
+    @DeleteMapping("/{courseId}")
+    public ResponseEntity<String> deleteCourse(@PathVariable Long courseId, @RequestBody DeleteCourseRequest deleteRequest) {
+        try {
+            courseService.deleteCourse(courseId, deleteRequest.getUserId(), deleteRequest.getRawPass());
+            return ResponseEntity.ok("Course deleted successfully");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config";
 import { apiFetch } from "./apiFetch";
+import { setItem } from "./localStorage";
 
 export const loginUser = async (email, password) => {
   try {
@@ -46,14 +47,14 @@ export const loginUser = async (email, password) => {
       createdAt: user.createdAt,
       roles: user.roles,
     };
-    localStorage.setItem("user", JSON.stringify(userPayload));
-    localStorage.setItem("id", user.id);
-    localStorage.setItem("username", user.username);
-    localStorage.setItem("email", user.email);
-    localStorage.setItem("baseRole", user.baseRole);
-    localStorage.setItem("realName", user.realName);
-    localStorage.setItem("createdAt", user.createdAt);
-    localStorage.setItem("roles", JSON.stringify(user.roles));
+    setItem("user", JSON.stringify(userPayload));
+    setItem("id", user.id);
+    setItem("username", user.username);
+    setItem("email", user.email);
+    setItem("baseRole", user.baseRole);
+    setItem("realName", user.realName);
+    setItem("createdAt", user.createdAt);
+    setItem("roles", JSON.stringify(user.roles));
 
       console.log("User logged in successfully:", userPayload);
     

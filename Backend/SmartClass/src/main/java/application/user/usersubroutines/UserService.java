@@ -18,6 +18,31 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class UserService {
+
+    /**
+     * Finds a user by username
+     * @param username the user's username
+     * @return the user or null if not found
+     */
+    public User findByUsername(String username) {
+        Optional<User> existingUser = userRepository.findByUsername(username);
+        return existingUser.orElse(null);
+    }
+
+    /**
+     * Checks if the provided raw password matches the user's current password
+     */
+    public boolean checkPassword(User user, String rawPassword) {
+        return passwordEncoder.matches(rawPassword, user.getPassword());
+    }
+
+    /**
+     * Updates the user's password to a new encoded password
+     */
+    public void updatePassword(User user, String newPassword) {
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 

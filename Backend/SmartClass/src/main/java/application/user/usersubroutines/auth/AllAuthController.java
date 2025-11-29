@@ -1,4 +1,6 @@
+
 package application.user.usersubroutines.auth;
+import application.user.usersubroutines.userdtos.UpdateProfileRequest;
 
 import application.courses.CourseService;
 import application.security.MyUserDetails;
@@ -34,6 +36,38 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 public class AllAuthController {
+
+    /**
+     * Update user profile (realName, username, password)
+     */
+    @PutMapping("/update-profile")
+    public ResponseEntity<?> updateProfile(@RequestBody UpdateProfileRequest req) {
+        // Find user by userId (provided in request)
+        if (req.getUserId() == null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "User ID is required to update profile."));
+        }
+        User user = userService.getUserById(req.getUserId());
+        if (user == null) {
+            return ResponseEntity.status(404).body(Map.of("message", "User not found"));
+        }
+
+        // Update username
+        if (req.getUsername() != null && !req.getUsername().isBlank()) {
+            user.setUsername(req.getUsername());
+        }
+        // Update real name
+        if (req.getRealName() != null && !req.getRealName().isBlank()) {
+            user.setRealName(req.getRealName());
+        }
+
+        // Handle password change (no authentication check)
+        if (req.getNewPassword() != null && !req.getNewPassword().isBlank()) {
+            userService.updatePassword(user, req.getNewPassword());
+        }
+
+        userService.save(user);
+        return ResponseEntity.ok(new UserDTO(user.getId(), user.getUsername(), user.getEmail(), user.getRealName(), user.getBaseRole()));
+    }
     private final UserService userService;
     private final CourseService courseService;
 

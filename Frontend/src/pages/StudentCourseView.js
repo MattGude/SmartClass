@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
@@ -10,11 +10,14 @@ import { BACKEND_URL, BACKEND_WS } from "../config";
 import { apiFetch } from "../utils/apiFetch";
 import { getItem } from "../utils/localStorage";
 import StudentsList from "./tabs/StudentsList";
+import TakeQuiz from "./TakeQuiz";
+import { useNavigate } from "react-router-dom";
 
 const StudentCourseView = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("announcements");
+  const [quizzes, setQuizzes] = useState([]);
   const [classData, setClassData] = useState(null);
   const [materials, setMaterials] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
@@ -27,13 +30,10 @@ const StudentCourseView = () => {
         if (response.ok) {
           const data = await response.json();
           setClassData(data);
-          console.log(data);
         } else {
-          console.error("Failed to fetch class data");
           setClassData({ failed: true });
         }
       } catch (error) {
-        console.error("Error fetching class data:", error);
         setClassData({ failed: true });
       }
     };
@@ -46,9 +46,7 @@ const StudentCourseView = () => {
           const data = await res.json();
           setMaterials(data);
         }
-      } catch (err) {
-        console.error("Error fetching materials:", err);
-      }
+      } catch (err) {}
     };
 
     const fetchAnnouncements = async () => {
@@ -58,14 +56,33 @@ const StudentCourseView = () => {
           const data = await res.json();
           setAnnouncements(data);
         }
-      } catch (err) {
-        console.error("Error fetching announcements:", err);
-      }
+      } catch (err) {}
+    };
+
+    const fetchQuizzes = async () => {
+      try {
+        const res = await apiFetch(`/api/quiz/course/${courseId}`);
+        if (res.ok) {
+          let data = await res.json();
+          // Sort quizzes by createdAt descending (latest first)
+          data = data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          // Format createdAt as MM/DD/YYYY
+          data = data.map(q => {
+            if (q.createdAt) {
+              const d = new Date(q.createdAt);
+              q.createdAtFormatted = `${(d.getMonth()+1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')}/${d.getFullYear()}`;
+            }
+            return q;
+          });
+          setQuizzes(data);
+        }
+      } catch (err) {}
     };
 
     fetchClassData();
     fetchMaterials();
     fetchAnnouncements();
+    fetchQuizzes();
   }, [courseId]);
 
  const handleUnenroll = async (courseId) => {
@@ -125,7 +142,7 @@ const StudentCourseView = () => {
 
         {/* Tabs reordered: Announcements first */}
         <ul className="nav nav-tabs mb-3">
-          {["announcements", "questions", "students", "materials", "settings"].map((tab) => (
+            {["announcements", "students", "quizzes", "questions", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">
               <button
                 className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -136,6 +153,28 @@ const StudentCourseView = () => {
             </li>
           ))}
         </ul>
+        {activeTab === "quizzes" && (
+          <div className="bg-white rounded shadow-sm p-4">
+            <h5 className="fw-bold mb-3">Available Quizzes</h5>
+            {quizzes.length === 0 ? (
+              <div className="text-muted">No quizzes available.</div>
+            ) : (
+              <ul className="list-group">
+                {quizzes.map((quiz) => (
+                  <li key={quiz.id} className="list-group-item d-flex justify-content-between align-items-center">
+                    <span>
+                      {quiz.quizName}
+                      {quiz.createdAtFormatted && (
+                        <span className="text-muted ms-2" style={{ fontSize: '0.9em' }}>({quiz.createdAtFormatted})</span>
+                      )}
+                    </span>
+                    <button className="btn btn-primary btn-sm" onClick={() => navigate(`/take-quiz/${quiz.id}`)}>Take Quiz</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
         {activeTab === "announcements" && (
           <div className="bg-white rounded shadow-sm p-4">

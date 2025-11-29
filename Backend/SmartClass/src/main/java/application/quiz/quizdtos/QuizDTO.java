@@ -15,6 +15,14 @@ public class QuizDTO {
     private String courseName;
     private LocalDateTime createdAt;
     private List<QuestionDTO> questions;
+    private Integer questionsCount;
+    public Integer getQuestionsCount() {
+        return questionsCount;
+    }
+
+    public void setQuestionsCount(Integer questionsCount) {
+        this.questionsCount = questionsCount;
+    }
 
     // Getters and setters
     public Long getId() {

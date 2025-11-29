@@ -37,6 +37,27 @@ const TeacherCourseView = () => {
     const [editingSubject, setEditingSubject] = useState(false);
     const [newSubject, setNewSubject] = useState("");
 
+    // Delete quiz handler
+    const handleDeleteQuiz = async (quizId) => {
+      if (!window.confirm('Are you sure you want to delete this quiz? This action cannot be undone.')) {
+        return;
+      }
+      try {
+        const response = await apiFetch(`/api/quiz/${quizId}`, {
+          method: "DELETE",
+        });
+        if (response.ok || response.status === 204) {
+          setQuizzes((prev) => prev.filter(q => q.id !== quizId));
+          alert("Quiz deleted successfully!");
+        } else {
+          alert("Failed to delete quiz.");
+        }
+      } catch (error) {
+        console.error("Error deleting quiz:", error);
+        alert("Failed to delete quiz. Please try again.");
+      }
+    };
+
     useEffect(() => {
       const fetchCurrentUser = async () => {
         try {
@@ -523,14 +544,21 @@ const handleEditAnnouncement = (announcement) => {
                       <div className="card-body">
                         <h6 className="card-title fw-bold">{quiz.quizName}</h6>
                         <p className="card-text text-muted">
-                          {quiz.questions ? `${quiz.questions.length} questions` : 'No questions'}
+                          {Array.isArray(quiz.questions) && quiz.questions.length > 0
+                            ? `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''}`
+                            : (typeof quiz.questionsCount === 'number' && quiz.questionsCount > 0)
+                              ? `${quiz.questionsCount} question${quiz.questionsCount !== 1 ? 's' : ''}`
+                              : (typeof quiz.numQuestions === 'number' && quiz.numQuestions > 0)
+                                ? `${quiz.numQuestions} question${quiz.numQuestions !== 1 ? 's' : ''}`
+                                : '0 questions'}
                         </p>
                         <div className="d-flex gap-2">
-                          <button className="btn btn-outline-primary btn-sm">
-                            <i className="bi bi-play"></i> Start Quiz
-                          </button>
-                          <button className="btn btn-outline-secondary btn-sm">
-                            <i className="bi bi-pencil"></i> Edit
+                          <button
+                            className="btn btn-outline-danger btn-sm"
+                            onClick={() => handleDeleteQuiz(quiz.id)}
+                            title="Delete quiz"
+                          >
+                            <i className="bi bi-trash"></i> Delete
                           </button>
                         </div>
                       </div>

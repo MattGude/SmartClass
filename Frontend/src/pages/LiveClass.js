@@ -14,14 +14,22 @@ const LiveClass = () => {
   const [username, setUsername] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const fileInputRef = useRef(null);
-  // Handle file upload
+  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
+  // Handle file upload (local only)
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    if (!username || !userId) {
+      alert("User data not loaded. Please refresh the page.");
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
-      // Send file as base64 string (or just file name/type for metadata)
-      const messagejson = {
+      // Create file object for display (local only)
+      const fileObject = {
         name: username,
         senderId: userId,
         conversationId: conversationId,
@@ -31,22 +39,32 @@ const LiveClass = () => {
           data: reader.result
         }
       };
-      socket.current.send(JSON.stringify(messagejson));
+      // Add to messages (local only)
+      setMessages((prev) => [...prev, fileObject]);
     };
     reader.readAsDataURL(file);
-    // Reset input so same file can be uploaded again if needed
+    // Reset input
     e.target.value = "";
   };
   const [userId, setUserId] = useState();
-  const { conversationId } = useParams(); // <- read the room id from URL!
+  const { conversationId, courseId } = useParams(); // <- read the room id and course/class id from URL!
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [recording, setRecording] = useState(false);
   const [recordedMessages, setRecordedMessages] = useState([]);
   const [showLectureNameModal, setShowLectureNameModal] = useState(false);
   const [lectureName, setLectureName] = useState("");
   const [showPastLectures, setShowPastLectures] = useState(false);
+  const [showStartLectureModal, setShowStartLectureModal] = useState(false);
   const [pastLectures, setPastLectures] = useState([]);
+  const [selectedLecture, setSelectedLecture] = useState(null);
   const baseRole = getItem("baseRole");
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
+  }, [messages]);
 
   useEffect(() => {
     // Fetch Previous messages from database and display them in the chat window
@@ -94,10 +112,19 @@ const LiveClass = () => {
   
     // Recieve a message from socket
     socket.current.onmessage = (event) => {
+      let messageData = event.data;
+      // Try to parse as JSON to check for files
+      try {
+        messageData = JSON.parse(event.data);
+      } catch {
+        // If it's not JSON, keep it as a string
+        messageData = event.data;
+      }
+      
       setMessages((prev) => {
-        const newMessages = [...prev, event.data];
+        const newMessages = [...prev, messageData];
         // If recording, save the message
-        if (recording) setRecordedMessages((rec) => [...rec, event.data]);
+        if (recording) setRecordedMessages((rec) => [...rec, messageData]);
         return newMessages;
       });
     };
@@ -110,7 +137,7 @@ const LiveClass = () => {
     return () => {
       socket.current.close();
     };
-  }, [conversationId]);
+  }, [conversationId, recording]);
   // Sending message to socket
   const sendMessage = () => {
     if (input.trim() !== "") {
@@ -128,34 +155,62 @@ const LiveClass = () => {
     }
   };
 
-  // Recording logic
   const handleRecord = () => {
+    setShowLectureNameModal(true);
+  };
+
+  // Recording logic
+  const handleStartRecord = () => {
+    // Send starting message to chat with lecture name
+    const startMessage = {
+      name: "System",
+      senderId: userId,
+      conversationId: conversationId,
+      message: `Starting ${lectureName}. From here all of the chats will be saved until the teacher clicks stop lecture.`
+    };
+    socket.current.send(JSON.stringify(startMessage));
     setRecording(true);
     setRecordedMessages([]);
   };
-  const handleStopRecord = () => {
-    setRecording(false);
-    setShowLectureNameModal(true);
+  const handleSaveLecture = () => {
+    if (lectureName.trim()) {
+      handleStartRecord();
+      setShowLectureNameModal(false);
+    }
   };
-  const handleSaveLecture = async () => {
-    // Save lecture to backend (implement endpoint as needed)
-    await apiFetch(`/api/lectures/save`, {
+
+  const handleStopRecord = async () => {
+    setRecording(false);
+    
+    // Filter recorded messages to only include strings (text messages)
+    // Skip file objects since backend expects List<String>
+    const textMessages = recordedMessages.filter(msg => typeof msg === 'string');
+    
+    // Save lecture to backend
+    const response = await apiFetch(`/api/lectures/save`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        conversationId,
+        conversationId: parseInt(conversationId),
+        classId: parseInt(courseId),
         name: lectureName,
-        messages: recordedMessages
+        messages: textMessages
       })
     });
-    setShowLectureNameModal(false);
+    
+    if (!response.ok) {
+      console.error("Failed to save lecture:", response.status, response.statusText);
+      const errorData = await response.json().catch(() => ({}));
+      console.error("Error details:", errorData);
+    }
+    
     setLectureName("");
     setRecordedMessages([]);
     // Optionally refresh past lectures
     fetchPastLectures();
   };
   const fetchPastLectures = async () => {
-    const res = await apiFetch(`/api/lectures/${conversationId}`);
+    const res = await apiFetch(`/api/lectures/conversation/${conversationId}/class/${courseId}`);
     if (res.ok) {
       const data = await res.json();
       setPastLectures(data);
@@ -179,28 +234,46 @@ const LiveClass = () => {
             Past Lectures
           </button>
         </div>
-        <div className="border p-3 mb-3" style={{ height: "300px", overflowY: "scroll" }}>
+        <div className="border p-3 mb-3" style={{ height: "300px", overflowY: "scroll" }} ref={messagesContainerRef}>
           {messages.map((msg, idx) => {
-            // If it's an object with file, show file
+            // If it's an object with file, show file (local only)
             if (msg && typeof msg === "object" && msg.file) {
               const { name, type, data } = msg.file;
               const isImage = type && type.startsWith("image/");
-              return (
-                <div key={idx} className="text-muted mb-2">
-                  <strong>{msg.name || "User"}:</strong> {isImage ? (
-                    <>
-                      <a href={data} download={name} target="_blank" rel="noopener noreferrer">
-                        <img src={data} alt={name} style={{ maxWidth: 120, maxHeight: 120, display: "block", margin: "6px 0" }} />
-                      </a>
-                      <div>
-                        <a href={data} download={name} target="_blank" rel="noopener noreferrer">{name}</a>
-                      </div>
-                    </>
-                  ) : (
+              const isVideo = type && type === "video/mp4";
+              if (isImage) {
+                return (
+                  <div key={idx} className="text-muted mb-2">
+                    <strong>{msg.name || "User"}:</strong>
+                    <a href={data} target="_blank" rel="noopener noreferrer">
+                      <img src={data} alt={name} style={{ maxWidth: 120, maxHeight: 120, display: "block", margin: "6px 0" }} />
+                    </a>
+                    <div>
+                      <a href={data} download={name} target="_blank" rel="noopener noreferrer">{name}</a>
+                    </div>
+                  </div>
+                );
+              } else if (isVideo) {
+                return (
+                  <div key={idx} className="text-muted mb-2">
+                    <strong>{msg.name || "User"}:</strong>
+                    <video style={{ maxWidth: 200, maxHeight: 150, display: "block", margin: "6px 0" }} controls>
+                      <source src={data} type="video/mp4" />
+                      Your browser does not support the video tag.
+                    </video>
+                    <div>
+                      <a href={data} download={name} target="_blank" rel="noopener noreferrer">{name}</a>
+                    </div>
+                  </div>
+                );
+              } else {
+                return (
+                  <div key={idx} className="text-muted mb-2">
+                    <strong>{msg.name || "User"}:</strong>
                     <a href={data} download={name} target="_blank" rel="noopener noreferrer">{name}</a>
-                  )}
-                </div>
-              );
+                  </div>
+                );
+              }
             }
             // Otherwise, try to parse as JSON for sender/message
             let parsed = null;
@@ -209,6 +282,29 @@ const LiveClass = () => {
             } catch {
               parsed = null;
             }
+            
+            // Check if parsed has a file property
+            if (parsed && parsed.file) {
+              const { name, type, url } = parsed.file;
+              const isImage = type && type.startsWith("image/");
+              return (
+                <div key={idx} className="text-muted mb-2">
+                  <strong>{parsed.name || "User"}:</strong> {isImage ? (
+                    <>
+                      <a href={url} download={name} target="_blank" rel="noopener noreferrer">
+                        <img src={url} alt={name} style={{ maxWidth: 120, maxHeight: 120, display: "block", margin: "6px 0" }} />
+                      </a>
+                      <div>
+                        <a href={url} download={name} target="_blank" rel="noopener noreferrer">{name}</a>
+                      </div>
+                    </>
+                  ) : (
+                    <a href={url} download={name} target="_blank" rel="noopener noreferrer">{name}</a>
+                  )}
+                </div>
+              );
+            }
+            
             if (parsed && parsed.message) {
               return (
                 <div key={idx} className="text-muted">
@@ -264,23 +360,41 @@ const LiveClass = () => {
               <div className="modal-content">
                 <div className="modal-header">
                   <h5 className="modal-title">Past Lectures</h5>
-                  <button className="btn-close" onClick={() => setShowPastLectures(false)}></button>
+                  <button className="btn-close" onClick={() => { setShowPastLectures(false); setSelectedLecture(null); }}></button>
                 </div>
                 <div className="modal-body" style={{ maxHeight: 400, overflowY: "auto" }}>
-                  {pastLectures.length === 0 && <div>No past lectures found.</div>}
-                  {pastLectures.map((lecture, idx) => (
-                    <div key={idx} className="mb-3">
-                      <strong>{lecture.name}</strong>
+                  {selectedLecture ? (
+                    <>
+                      <button className="btn btn-sm btn-secondary mb-3" onClick={() => setSelectedLecture(null)}>← Back to Lectures</button>
+                      <h6>{selectedLecture.name}</h6>
                       <div className="border p-2 mt-1" style={{ background: "#f8f9fa" }}>
-                        {lecture.messages && lecture.messages.map((msg, i) => (
-                          <div key={i} className="text-muted">{msg}</div>
-                        ))}
+                        {selectedLecture.messages && selectedLecture.messages.length > 0 ? (
+                          selectedLecture.messages.map((msg, i) => (
+                            <div key={i} className="text-muted mb-2">{msg}</div>
+                          ))
+                        ) : (
+                          <div className="text-muted">No messages in this lecture.</div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    </>
+                  ) : (
+                    <>
+                      {pastLectures.length === 0 && <div>No past lectures found.</div>}
+                      {pastLectures.map((lecture, idx) => (
+                        <div key={idx} className="mb-2">
+                          <button 
+                            className="btn btn-outline-primary btn-sm w-100 text-start"
+                            onClick={() => setSelectedLecture(lecture)}
+                          >
+                            {lecture.name}
+                          </button>
+                        </div>
+                      ))}
+                    </>
+                  )}
                 </div>
                 <div className="modal-footer">
-                  <button className="btn btn-secondary" onClick={() => setShowPastLectures(false)}>Close</button>
+                  <button className="btn btn-secondary" onClick={() => { setShowPastLectures(false); setSelectedLecture(null); }}>Close</button>
                 </div>
               </div>
             </div>

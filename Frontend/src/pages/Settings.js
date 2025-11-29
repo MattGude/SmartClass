@@ -35,6 +35,7 @@ const Settings = () => {
             ...prev,
             realName: user.realName || "",
             username: user.username || "",
+            userId: user.id,
           }));
           setLoading(false);
           return;
@@ -54,6 +55,7 @@ const Settings = () => {
               ...prev,
               realName: user.realName || "",
               username: user.username || "",
+              userId: user.id,
             }));
             setLoading(false);
             return;
@@ -118,6 +120,7 @@ const Settings = () => {
 
     try {
       const updatePayload = {
+        userId: formData.userId,
         realName: formData.realName,
         username: formData.username,
       };
@@ -135,11 +138,11 @@ const Settings = () => {
       });
 
       if (response.ok) {
+        // Use the response from update-profile to update localStorage
         const updatedUser = await response.json();
-
-        // Update localStorage
         setItem("username", updatedUser.username);
         setItem("realName", updatedUser.realName);
+        setItem("user", JSON.stringify(updatedUser));
 
         setMessage({ type: "success", text: "Profile updated successfully!" });
 

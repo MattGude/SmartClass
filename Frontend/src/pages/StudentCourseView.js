@@ -18,6 +18,7 @@ const StudentCourseView = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("announcements");
   const [quizzes, setQuizzes] = useState([]);
+  const [quizSubmissions, setQuizSubmissions] = useState({});
   const [classData, setClassData] = useState(null);
   const [materials, setMaterials] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
@@ -75,6 +76,21 @@ const StudentCourseView = () => {
             return q;
           });
           setQuizzes(data);
+
+          // Fetch submissions for each quiz for this user
+          const submissions = {};
+          await Promise.all(
+            data.map(async (quiz) => {
+              try {
+                const res = await apiFetch(`/api/quiz/${quiz.id}/submission/${userId}`);
+                if (res.ok) {
+                  const submission = await res.json();
+                  submissions[quiz.id] = submission;
+                }
+              } catch {}
+            })
+          );
+          setQuizSubmissions(submissions);
         }
       } catch (err) {}
     };
@@ -160,17 +176,26 @@ const StudentCourseView = () => {
               <div className="text-muted">No quizzes available.</div>
             ) : (
               <ul className="list-group">
-                {quizzes.map((quiz) => (
-                  <li key={quiz.id} className="list-group-item d-flex justify-content-between align-items-center">
-                    <span>
-                      {quiz.quizName}
-                      {quiz.createdAtFormatted && (
-                        <span className="text-muted ms-2" style={{ fontSize: '0.9em' }}>({quiz.createdAtFormatted})</span>
-                      )}
-                    </span>
-                    <button className="btn btn-primary btn-sm" onClick={() => navigate(`/take-quiz/${quiz.id}`)}>Take Quiz</button>
-                  </li>
-                ))}
+                {quizzes.map((quiz) => {
+                  const submission = quizSubmissions[quiz.id];
+                  return (
+                    <li key={quiz.id} className="list-group-item d-flex justify-content-between align-items-center">
+                      <span>
+
+                        {quiz.quizName}
+                        {quiz.createdAtFormatted && (
+                          <span className="text-muted ms-2" style={{ fontSize: '0.9em' }}>({quiz.createdAtFormatted})</span>
+                        )}
+                        {submission && (
+                          <span className="badge bg-success ms-2">Score: {submission.score} / {quiz.questionsCount ?? quiz.questions?.length ?? '?'}</span>
+                        )}
+                      </span>
+                      <button className="btn btn-primary btn-sm" onClick={() => navigate(`/take-quiz/${quiz.id}`)}>
+                        {submission ? "Retake Quiz" : "Take Quiz"}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

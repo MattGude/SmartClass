@@ -57,7 +57,7 @@ const TakeQuiz = () => {
   }, [quizId]);
 
   const handleChange = (qIdx, value) => {
-    setAnswers({ ...answers, [qIdx]: value });
+      setAnswers({ ...answers, [qIdx]: value }); // For MC and TF, value is index (for MC) or string (for TF)
   };
 
   const handleMultiChange = (qIdx, opt) => {
@@ -82,10 +82,25 @@ const TakeQuiz = () => {
         setError("User not logged in. Please log in again.");
         return;
       }
+      // For MC, answers should be indices; for multi, arrays of indices; for tf/writein, values
+      // For multi, convert selected options to indices
+      const formattedAnswers = quiz.questions.map((q, idx) => {
+        if (q.type === "mc") {
+          return answers[idx]; // index
+        } else if (q.type === "multi") {
+          // answers[idx] is array of selected option values, convert to indices and stringify
+          const indices = Array.isArray(answers[idx])
+            ? answers[idx].map(val => q.options.findIndex(opt => opt === val)).filter(i => i !== -1)
+            : [];
+          return JSON.stringify(indices);
+        } else {
+          return answers[idx];
+        }
+      });
       const res = await apiFetch(`/api/quiz/${quizId}/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.id, answers: Object.values(answers) }),
+        body: JSON.stringify({ userId: user.id, answers: formattedAnswers }),
       });
       if (res.ok) {
         const data = await res.json();
@@ -124,9 +139,36 @@ const TakeQuiz = () => {
             <h4>Review</h4>
             <ol>
               {quiz.questions.map((q, i) => {
-                const userAnswer = Array.isArray(result.answers) && result.answers[i] !== undefined
-                  ? (Array.isArray(result.answers[i]) ? result.answers[i].join(", ") : result.answers[i])
-                  : "N/A";
+                let userAnswer = "N/A";
+                if (Array.isArray(result.answers) && result.answers[i] !== undefined) {
+                  const ans = result.answers[i];
+                  if (q.type === "mc" && Array.isArray(q.options)) {
+                    // If answer is a string, parse as int index; if number, use as index
+                    let idx = typeof ans === "string" ? parseInt(ans, 10) : ans;
+                    if (!isNaN(idx) && q.options[idx] !== undefined) {
+                      userAnswer = `"${q.options[idx]}"`;
+                    } else {
+                      userAnswer = ans;
+                    }
+                  } else if (q.type === "multi" && Array.isArray(q.options)) {
+                    // If answer is a string, parse as array of indices
+                    let indices = [];
+                    if (typeof ans === "string") {
+                      try { indices = JSON.parse(ans); } catch { indices = []; }
+                    } else if (Array.isArray(ans)) {
+                      indices = ans;
+                    }
+                    if (Array.isArray(indices) && indices.length > 0) {
+                      userAnswer = indices.map(idx => q.options[idx]).map(opt => `"${opt}"`).join(", ");
+                    } else {
+                      userAnswer = "";
+                    }
+                  } else if (q.type === "tf") {
+                    userAnswer = ans === "true" ? "True" : ans === "false" ? "False" : ans;
+                  } else {
+                    userAnswer = Array.isArray(ans) ? ans.join(", ") : ans;
+                  }
+                }
                 const correctArr = Array.isArray(result.correct) ? result.correct : [];
                 const isCorrect = correctArr[i];
                 let correctDisplay = "N/A";
@@ -169,7 +211,7 @@ const TakeQuiz = () => {
               )}
               {q.type === "mc" && q.options.map((opt, idx) => (
                 <div key={idx} className="form-check">
-                  <input type="radio" className="form-check-input" name={`mc-${i}`} value={opt} checked={answers[i] === opt} onChange={() => handleChange(i, opt)} />
+                  <input type="radio" className="form-check-input" name={`mc-${i}`} value={idx} checked={answers[i] === idx} onChange={() => handleChange(i, idx)} />
                   <label className="form-check-label">{opt}</label>
                 </div>
               ))}

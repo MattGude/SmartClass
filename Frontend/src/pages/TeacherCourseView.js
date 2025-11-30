@@ -117,7 +117,7 @@ const TeacherCourseView = () => {
   
     const fetchMaterials = async () => {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/class/materials/${courseId}`);
+        const res = await apiFetch(`/api/class/materials/${courseId}`);
         if (res.ok) {
           const data = await res.json();
           setMaterials(Array.isArray(data) ? data : []);

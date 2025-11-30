@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "../styles/Dashboard.css";
 import { apiFetch } from "../utils/apiFetch";
+import { getItem, setItem } from "../utils/localStorage";
 
 const TeacherDashboard = () => {
   const [classDetails, setClassDetails] = useState({
@@ -14,8 +15,8 @@ const TeacherDashboard = () => {
   const [username, setUsername] = useState(""); // State to hold the username
 
   useEffect(() => {
-    const savedUsername = localStorage.getItem("username");
-    const userId = parseInt(localStorage.getItem("id"));
+  const savedUsername = getItem("username");
+  const userId = parseInt(getItem("id"));
   
     if (savedUsername) {
       setUsername(savedUsername);
@@ -42,7 +43,7 @@ const TeacherDashboard = () => {
           
           // Save the fetched classes to localStorage
           console.log("Fetched classes:", formattedClasses);
-          localStorage.setItem("classes", JSON.stringify(formattedClasses));
+          setItem("classes", JSON.stringify(formattedClasses));
         })
         .catch((error) => {
           console.error("Error fetching enrolled classes:", error);
@@ -71,7 +72,7 @@ const TeacherDashboard = () => {
       return;
   
     const courseCode = generateCourseCode();
-    const creatorId = parseInt(localStorage.getItem("id"));
+  const creatorId = parseInt(getItem("id"));
   
     const payload = {
       courseName: classDetails.name,
@@ -135,7 +136,14 @@ const TeacherDashboard = () => {
           <div className="class-list">
             {classes.map((classItem, index) => (
               <div key={index} className="class-card">
-                <h5>{classItem.name}</h5>
+                <h5 className="mb-1">{classItem.name}</h5>
+                {classItem.courseCode && (
+                  <div className="mb-2">
+                    <span className="text-secondary" style={{ fontSize: '0.95rem', fontWeight: 400 }}>
+                      Join Code: <span style={{ fontFamily: 'monospace', fontSize: '0.95em' }}>{classItem.courseCode}</span>
+                    </span>
+                  </div>
+                )}
                 {classItem.subject && <p><strong>Subject:</strong> {classItem.subject}</p>}
                 {!classItem.subject && <p className="text-muted"><em>Subject: Not set</em></p>}
                 {classItem.description && <p>{classItem.description}</p>}

@@ -4,11 +4,11 @@
   "main": "index.js",
   "proxy": "http://sddec25-10.ece.iastate.edu",
   "scripts": {
-    "start": "NODE_OPTIONS=\"--localstorage-file=/tmp/.localstorage\" react-scripts start",
-    "build": "NODE_OPTIONS=\"--localstorage-file=/tmp/.localstorage\" react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
+  "start": "react-scripts start",
+  "build": "react-scripts build",
+  "test": "react-scripts test",
+  "eject": "react-scripts eject"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",

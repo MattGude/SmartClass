@@ -486,10 +486,18 @@ const handleEditAnnouncement = (announcement) => {
     };
   
     return (
+
       <div className="bg-light min-vh-100 pt-5">
         <div className="container py-5 mt-5">
           <div className="d-flex justify-content-between align-items-center mb-4">
-            <h2 className="fw-bold text-primary">{classData?.courseName || "Class Name"}</h2>
+            <h2 className="fw-bold text-primary mb-0">
+              {classData?.courseName || "Class Name"}
+              {classData?.courseCode && (
+                <span className="ms-3 text-secondary" style={{ fontSize: '0.95rem', fontWeight: 400, verticalAlign: 'middle' }}>
+                  Join Code: <span style={{ fontFamily: 'monospace', fontSize: '0.95em' }}>{classData.courseCode}</span>
+                </span>
+              )}
+            </h2>
             <div style={{ flexShrink: 0 }}>
               <Link to={`/manage/${classData?.courseId}/live-chat/${classData?.courseId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
             </div>

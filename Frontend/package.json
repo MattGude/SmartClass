@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "proxy": "http://sddec25-10.ece.iastate.edu",
-  "scripts": {
+"scripts": {
   "start": "react-scripts start",
   "build": "react-scripts build",
   "test": "react-scripts test",

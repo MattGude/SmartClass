@@ -98,19 +98,19 @@ public class CourseService {
                     );
                 }).toList();
 
-        CourseInformationDTO courseInfo = new CourseInformationDTO(
-                course.getId(),
-                course.getCourseName(),
-                course.getSubject(),
-                course.getDescription(),
-                course.getCreatedAt(),
-                course.getNumStudents(),
-                course.getNumPeople(),
-                course.getNumTAs(),
-                users
-        );
-
-        return courseInfo;
+    CourseInformationDTO courseInfo = new CourseInformationDTO(
+        course.getId(),
+        course.getCourseName(),
+        course.getCourseCode(),
+        course.getSubject(),
+        course.getDescription(),
+        course.getCreatedAt(),
+        course.getNumStudents(),
+        course.getNumPeople(),
+        course.getNumTAs(),
+        users
+    );
+    return courseInfo;
     }
 
 

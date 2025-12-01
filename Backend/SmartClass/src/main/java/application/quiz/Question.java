@@ -1,5 +1,6 @@
 package application.quiz;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,6 +22,7 @@ public class Question {
     /**
      * The quiz this question belongs to
      */
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "quiz_id")
     private Quiz quiz;
@@ -38,24 +40,36 @@ public class Question {
     private String questionText;
 
     /**
-     * JSON data containing question-specific information
-     * For multiple choice: {"options": ["opt1", "opt2"], "correctAnswer": 0}
-     * For multi answer: {"options": ["opt1", "opt2"], "correctAnswers": [0, 1]}
-     * For true/false: {"correctAnswer": "true"}
-     * For write-in: {} (no additional data needed)
+     * JSON-encoded string holding type-specific details.
+     * Examples:
+     * - Multiple choice: {"options": ["opt1", "opt2"], "correctAnswer": 0}
+     * - Multiple answer: {"options": ["opt1", "opt2"], "correctAnswers": [0, 1]}
+     * - True/false: {"correctAnswer": "true"}
+     * - Write-in: {} (no extra data required)
      */
     @Column(columnDefinition = "TEXT")
     private String questionData;
 
     /**
-     * Order of the question in the quiz
+     * Position of this question within the quiz.
      */
     private int questionOrder;
-}
 
-enum QuestionType {
-    WRITEIN,
-    MULTCHOICE,
-    SELECTMULTIPLE,
-    TRUEFALSE
+    /**
+     * Percentage of correct answers.
+     */
+    @Column(name = "correct_percent", nullable = false)
+    private double correctPercent = 0.0;
+
+    /**
+     * Indicates if the question is active.
+     */
+    @Column(name = "live", nullable = false)
+    private boolean live = false;
+
+    /**
+     * Total number of responses recorded.
+     */
+    @Column(name = "responses", nullable = false)
+    private long responses = 0L;
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
@@ -16,13 +16,23 @@ import { useNavigate } from "react-router-dom";
 const StudentCourseView = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState("announcements");
   const [quizzes, setQuizzes] = useState([]);
-  const [quizSubmissions, setQuizSubmissions] = useState({});
+  const [quizAttempts, setQuizAttempts] = useState({});
   const [classData, setClassData] = useState(null);
   const [materials, setMaterials] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const userId = parseInt(getItem("id"));
+
+  // Handle activeTab from navigation state
+  useEffect(() => {
+    if (location.state?.activeTab) {
+      setActiveTab(location.state.activeTab);
+      // Clear the state to prevent it from persisting on refresh
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     const fetchClassData = async () => {
@@ -62,37 +72,31 @@ const StudentCourseView = () => {
 
     const fetchQuizzes = async () => {
       try {
-        const res = await apiFetch(`/api/quiz/course/${courseId}`);
+        const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
         if (res.ok) {
-          let data = await res.json();
-          // Sort quizzes by createdAt descending (latest first)
-          data = data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-          // Format createdAt as MM/DD/YYYY
-          data = data.map(q => {
-            if (q.createdAt) {
-              const d = new Date(q.createdAt);
-              q.createdAtFormatted = `${(d.getMonth()+1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')}/${d.getFullYear()}`;
-            }
-            return q;
-          });
+          const data = await res.json();
           setQuizzes(data);
 
-          // Fetch submissions for each quiz for this user
-          const submissions = {};
-          await Promise.all(
-            data.map(async (quiz) => {
-              try {
-                const res = await apiFetch(`/api/quiz/${quiz.id}/submission/${userId}`);
-                if (res.ok) {
-                  const submission = await res.json();
-                  submissions[quiz.id] = submission;
+          // Fetch attempts for each quiz
+          const attemptsMap = {};
+          for (const quiz of data) {
+            try {
+              const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
+              if (attemptRes.ok) {
+                const attempts = await attemptRes.json();
+                if (attempts.length > 0) {
+                  attemptsMap[quiz.id] = attempts[0]; // Get most recent attempt
                 }
-              } catch {}
-            })
-          );
-          setQuizSubmissions(submissions);
+              }
+            } catch (err) {
+              console.error(`Error fetching attempts for quiz ${quiz.id}:`, err);
+            }
+          }
+          setQuizAttempts(attemptsMap);
         }
-      } catch (err) {}
+      } catch (err) {
+        console.error("Error fetching quizzes:", err);
+      }
     };
 
     fetchClassData();
@@ -156,9 +160,8 @@ const StudentCourseView = () => {
           </div>
         </div>
 
-        {/* Tabs reordered: Announcements first */}
         <ul className="nav nav-tabs mb-3">
-            {["announcements", "students", "quizzes", "questions", "materials", "settings"].map((tab) => (
+          {["announcements", "questions", "quizzes", "students", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">
               <button
                 className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -169,37 +172,6 @@ const StudentCourseView = () => {
             </li>
           ))}
         </ul>
-        {activeTab === "quizzes" && (
-          <div className="bg-white rounded shadow-sm p-4">
-            <h5 className="fw-bold mb-3">Available Quizzes</h5>
-            {quizzes.length === 0 ? (
-              <div className="text-muted">No quizzes available.</div>
-            ) : (
-              <ul className="list-group">
-                {quizzes.map((quiz) => {
-                  const submission = quizSubmissions[quiz.id];
-                  return (
-                    <li key={quiz.id} className="list-group-item d-flex justify-content-between align-items-center">
-                      <span>
-
-                        {quiz.quizName}
-                        {quiz.createdAtFormatted && (
-                          <span className="text-muted ms-2" style={{ fontSize: '0.9em' }}>({quiz.createdAtFormatted})</span>
-                        )}
-                        {submission && (
-                          <span className="badge bg-success ms-2">Score: {submission.score} / {quiz.questionsCount ?? quiz.questions?.length ?? '?'}</span>
-                        )}
-                      </span>
-                      <button className="btn btn-primary btn-sm" onClick={() => navigate(`/take-quiz/${quiz.id}`)}>
-                        {submission ? "Retake Quiz" : "Take Quiz"}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        )}
 
         {activeTab === "announcements" && (
           <div className="bg-white rounded shadow-sm p-4">
@@ -232,6 +204,45 @@ const StudentCourseView = () => {
             user={currentUser}
             classId={courseId}
           />
+        )}
+
+        {activeTab === "quizzes" && (
+          <div className="bg-white rounded shadow-sm p-4">
+            <h5 className="fw-bold mb-3">Available Quizzes</h5>
+            {quizzes.length === 0 ? (
+              <p className="text-muted">No quizzes available yet.</p>
+            ) : (
+              <div className="row">
+                {quizzes.map((quiz) => (
+                  <div key={quiz.id} className="col-md-6 mb-3">
+                    <div className="card h-100">
+                      <div className="card-body">
+                        <h6 className="card-title fw-bold">{quiz.quizName}</h6>
+                        <p className="card-text text-muted">
+                          {quiz.questions ? `${quiz.questions.length} questions` : 'No questions'}
+                        </p>
+                        {quizAttempts[quiz.id] ? (
+                          <button 
+                            className="btn btn-success btn-sm"
+                            onClick={() => navigate(`/quiz/results/${quizAttempts[quiz.id].id}`)}
+                          >
+                            <i className="bi bi-check-circle"></i> View Results
+                          </button>
+                        ) : (
+                          <button 
+                            className="btn btn-primary btn-sm"
+                            onClick={() => navigate(`/quiz/take/${quiz.id}/${userId}`)}
+                          >
+                            <i className="bi bi-play"></i> Take Quiz
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         {activeTab === "students" && (

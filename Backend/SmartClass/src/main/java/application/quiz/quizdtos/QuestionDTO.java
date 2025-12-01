@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 /**
  * DTO for question data
+ * 
  * @author Ryan Lin
  */
 public class QuestionDTO {
@@ -18,7 +19,7 @@ public class QuestionDTO {
     private String[] options;
 
     // For single answer (multiple choice, true/false)
-    private Object correctAnswer;
+    private String correctAnswer;
 
     // For multiple answers
     private int[] correctAnswers;
@@ -52,7 +53,7 @@ public class QuestionDTO {
         return correctAnswer;
     }
 
-    public void setCorrectAnswer(Object correctAnswer) {
+    public void setCorrectAnswer(String correctAnswer) {
         this.correctAnswer = correctAnswer;
     }
 

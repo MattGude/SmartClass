@@ -1,8 +1,8 @@
 
-    /**
-     * Delete a quiz by ID
-     * @param quizId the quiz ID
-     */
+/**
+ * Delete a quiz by ID
+ * @param quizId the quiz ID
+ */
 package application.quiz;
 
 import application.courses.Course;
@@ -10,201 +10,318 @@ import application.courses.CourseRepository;
 import application.quiz.quizdtos.CreateQuizRequest;
 import application.quiz.quizdtos.QuestionDTO;
 import application.quiz.quizdtos.QuizDTO;
+import application.quiz.quizdtos.QuizSubmissionRequest;
+import application.quiz.quizdtos.QuizAttemptDTO;
+import application.quiz.quizdtos.QuestionResultDTO;
+import application.quiz.quizdtos.QuizTakingDTO;
+import application.quiz.quizdtos.QuestionTakingDTO;
+import application.user.User;
+import application.user.usersubroutines.UserRepository;
+import jakarta.transaction.Transactional;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * Service layer for quiz operations
+ * 
  * @author Ryan Lin
  */
 @Service
 public class QuizService {
 
-    /**
-     * Submit a quiz attempt, score it, and save the submission. Only one attempt per user.
-     * @param quizId the quiz ID
-     * @param userId the user ID
-     * @param answers the user's answers (as strings, one per question)
-     * @return the score (number of correct answers)
-     */
-    @Transactional
-    public int submitQuiz(Long quizId, Long userId, List<String> answers) {
-        Quiz quiz = quizRepository.findById(quizId)
-                .orElseThrow(() -> new RuntimeException("Quiz not found"));
-        // Check if already submitted
-        if (quizSubmissionRepository.existsByQuizIdAndUserId(quizId, userId)) {
-            throw new RuntimeException("Quiz already submitted");
-        }
-        List<Question> questions = quiz.getQuestions();
-        int score = 0;
-        for (int i = 0; i < questions.size(); i++) {
-            Question q = questions.get(i);
-            JSONObject data = new JSONObject(q.getQuestionData());
-            String userAnswer = answers.size() > i ? answers.get(i) : null;
-            boolean correct = false;
-            switch (q.getQuestionType()) {
-                case MULTCHOICE:
-                    int correctIdx = data.getInt("correctAnswer");
-                    correct = userAnswer != null && Integer.parseInt(userAnswer) == correctIdx;
-                    break;
-                case SELECTMULTIPLE:
-                    JSONArray correctArr = data.getJSONArray("correctAnswers");
-                    JSONArray userArr = new JSONArray(userAnswer);
-                    if (userArr.length() == correctArr.length()) {
-                        boolean allMatch = true;
-                        for (int j = 0; j < correctArr.length(); j++) {
-                            if (userArr.getInt(j) != correctArr.getInt(j)) {
-                                allMatch = false;
-                                break;
-                            }
-                        }
-                        correct = allMatch;
-                    }
-                    break;
-                case TRUEFALSE:
-                    String correctTF = data.getString("correctAnswer");
-                    correct = userAnswer != null && userAnswer.equalsIgnoreCase(correctTF);
-                    break;
-                case WRITEIN:
-                    String correctWrite = data.optString("correctAnswer", "");
-                    correct = userAnswer != null && userAnswer.trim().equalsIgnoreCase(correctWrite.trim());
-                    break;
-            }
-            if (correct) score++;
-        }
-    // Save submission
-    QuizSubmission submission = new QuizSubmission();
-    submission.setQuizId(quizId);
-    submission.setUserId(userId);
-    submission.setAnswers(answers);
-    submission.setScore(score);
-    quizSubmissionRepository.save(submission);
-    return score;
-    }
-
-    /**
-     * Get a user's quiz submission (if any)
-     */
-    public QuizSubmission getQuizSubmission(Long quizId, Long userId) {
-        return quizSubmissionRepository.findByQuizIdAndUserId(quizId, userId)
-                .orElse(null);
-    }
     private final QuizRepository quizRepository;
     private final QuestionRepository questionRepository;
     private final CourseRepository courseRepository;
-    private final QuizSubmissionRepository quizSubmissionRepository;
+    private final QuizAttemptRepository quizAttemptRepository;
+    private final StudentAnswerRepository studentAnswerRepository;
+    private final UserRepository userRepository;
 
-    public QuizService(QuizRepository quizRepository, QuestionRepository questionRepository, CourseRepository courseRepository, QuizSubmissionRepository quizSubmissionRepository) {
+    public QuizService(QuizRepository quizRepository, QuestionRepository questionRepository,
+            CourseRepository courseRepository, QuizAttemptRepository quizAttemptRepository,
+            StudentAnswerRepository studentAnswerRepository, UserRepository userRepository) {
         this.quizRepository = quizRepository;
         this.questionRepository = questionRepository;
         this.courseRepository = courseRepository;
-        this.quizSubmissionRepository = quizSubmissionRepository;
+        this.quizAttemptRepository = quizAttemptRepository;
+        this.studentAnswerRepository = studentAnswerRepository;
+        this.userRepository = userRepository;
     }
-
-    /**
-     * Delete a quiz by ID
-     * @param quizId the quiz ID
-     */
-    @Transactional
-    public void deleteQuiz(Long quizId) {
-        if (!quizRepository.existsById(quizId)) {
-            throw new RuntimeException("Quiz not found");
-        }
-        quizRepository.deleteById(quizId);
-    }
-
-    /**
-     * Submit a quiz attempt, score it, and save the submission. Only one attempt per user.
-     * @param quizId the quiz ID
-     * @param userId the user ID
-
 
     /**
      * Create a new quiz with questions
+     * 
      * @param request the quiz creation request
      * @return the created quiz
      */
     @Transactional
     public Quiz createQuiz(CreateQuizRequest request) {
-        // Find the course
-        Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new RuntimeException("Course not found"));
-
-        // Create the quiz
-        Quiz quiz = new Quiz();
-        quiz.setQuizName(request.getQuizName());
-        quiz.setCourse(course);
-
-        Quiz savedQuiz = quizRepository.save(quiz);
-
-        // Create questions
-        int order = 0;
-        for (QuestionDTO qDto : request.getQuestions()) {
-            Question question = new Question();
-            question.setQuiz(savedQuiz);
-            // Map frontend type to backend enum
-            String type = qDto.getType().toLowerCase();
-            QuestionType backendType;
-            switch (type) {
-                case "mc":
-                case "multchoice":
-                    backendType = QuestionType.MULTCHOICE;
-                    break;
-                case "multi":
-                case "selectmultiple":
-                    backendType = QuestionType.SELECTMULTIPLE;
-                    break;
-                case "tf":
-                case "truefalse":
-                    backendType = QuestionType.TRUEFALSE;
-                    break;
-                case "writein":
-                default:
-                    backendType = QuestionType.WRITEIN;
+        System.out.println("Creating quiz with request: " + request);
+        try {
+            // Validate input
+            if (request.getQuizName() == null || request.getQuizName().trim().isEmpty()) {
+                System.out.println("Quiz name is empty");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz name cannot be empty");
             }
-            question.setQuestionType(backendType);
-            question.setQuestionText(qDto.getQuestion());
-            question.setQuestionOrder(order++);
+            if (request.getCourseId() == null) {
+                System.out.println("Course ID is null");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Course ID cannot be null");
+            }
+            if (request.getQuestions() == null || request.getQuestions().isEmpty()) {
+                System.out.println("No questions provided");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz must have at least one question");
+            }
 
-            // Build question data JSON
-            JSONObject data = new JSONObject();
-            if (backendType == QuestionType.MULTCHOICE || backendType == QuestionType.SELECTMULTIPLE) {
-                data.put("options", new JSONArray(qDto.getOptions()));
-                if (backendType == QuestionType.MULTCHOICE) {
-                    data.put("correctAnswer", qDto.getCorrectAnswer());
-                } else {
-                    data.put("correctAnswers", new JSONArray(qDto.getCorrectAnswers()));
+            System.out.println("Looking for course with ID: " + request.getCourseId());
+            // Find the course
+            Course course = courseRepository.findById(request.getCourseId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
+
+            System.out.println("Found course: " + course.getCourseName());
+            // Create the quiz
+            Quiz quiz = new Quiz();
+            quiz.setQuizName(request.getQuizName().trim());
+            quiz.setCourse(course);
+
+            System.out.println("Saving quiz...");
+            Quiz savedQuiz = quizRepository.save(quiz);
+            System.out.println("Quiz saved with ID: " + savedQuiz.getId());
+
+            // Create questions
+            int order = 0;
+            for (QuestionDTO qDto : request.getQuestions()) {
+                // Validate question data
+                if (qDto.getQuestion() == null || qDto.getQuestion().trim().isEmpty()) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Question text cannot be empty");
                 }
-            } else if (backendType == QuestionType.TRUEFALSE) {
-                data.put("correctAnswer", qDto.getCorrectAnswer());
-            } else if (backendType == QuestionType.WRITEIN) {
-                data.put("correctAnswer", qDto.getCorrectAnswer() != null ? qDto.getCorrectAnswer() : "");
+                if (qDto.getType() == null || qDto.getType().trim().isEmpty()) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Question type cannot be empty");
+                }
+
+                Question question = new Question();
+                question.setQuiz(savedQuiz);
+                question.setQuestionType(mapQuestionType(qDto.getType()));
+                question.setQuestionText(qDto.getQuestion().trim());
+                question.setQuestionOrder(order++);
+                // Ensure required DB column has a value
+                question.setCorrectPercent(0.0);
+                question.setLive(false);
+                question.setResponses(0L);
+
+                // Build question data JSON
+                JSONObject data = new JSONObject();
+                if ("multchoice".equals(qDto.getType()) || "selectmultiple".equals(qDto.getType())) {
+                    if (qDto.getOptions() == null || qDto.getOptions().length == 0) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "Multiple choice questions must have options");
+                    }
+                    data.put("options", new JSONArray(qDto.getOptions()));
+                    if ("multchoice".equals(qDto.getType())) {
+                        if (qDto.getCorrectAnswer() == null) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                    "Multiple choice questions must have a correct answer");
+                        }
+                        try {
+                            // ensure numeric storage to match evaluation logic
+                            int idx = Integer.parseInt(String.valueOf(qDto.getCorrectAnswer()));
+                            data.put("correctAnswer", idx);
+                        } catch (NumberFormatException nfe) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                    "Correct answer index must be a number for multiple choice");
+                        }
+                    } else {
+                        if (qDto.getCorrectAnswers() == null || qDto.getCorrectAnswers().length == 0) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                    "Select multiple questions must have correct answers");
+                        }
+                        data.put("correctAnswers", new JSONArray(qDto.getCorrectAnswers()));
+                    }
+                } else if ("truefalse".equals(qDto.getType())) {
+                    if (qDto.getCorrectAnswer() == null) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "True/false questions must have a correct answer");
+                    }
+                    data.put("correctAnswer", qDto.getCorrectAnswer());
+                } else if ("writein".equals(qDto.getType())) {
+                    // Write-in questions don't need additional data
+                } else {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Unknown question type: " + qDto.getType());
+                }
+
+                String jsonData = "writein".equals(qDto.getType()) ? "{}" : data.toString();
+                question.setQuestionData(jsonData);
+                questionRepository.save(question);
             }
 
-            question.setQuestionData(data.toString());
-            questionRepository.save(question);
+            return savedQuiz;
+        } catch (ResponseStatusException e) {
+            throw e; // Re-throw ResponseStatusException
+        } catch (Exception e) {
+            System.err.println("Error creating quiz: " + e.getMessage());
+            e.printStackTrace();
+            String errorMessage = "Failed to create quiz";
+            if (e.getMessage() != null && !e.getMessage().isEmpty()) {
+                errorMessage += ": " + e.getMessage();
+            } else {
+                errorMessage += ": " + e.getClass().getSimpleName();
+            }
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, e);
         }
-
-        return savedQuiz;
     }
 
     /**
-     * Get all quizzes for a course
-     * @param courseId the course ID
-     * @return list of quiz DTOs
+     * Map frontend question type strings to QuestionType enum
+     * 
+     * @param type the frontend type string
+     * @return the corresponding QuestionType
      */
-    public List<QuizDTO> getQuizzesForCourse(Long courseId) {
-        List<Quiz> quizzes = quizRepository.findByCourseId(courseId);
-        return quizzes.stream().map(this::convertToDTO).collect(Collectors.toList());
+    private QuestionType mapQuestionType(String type) {
+        switch (type.toLowerCase()) {
+            case "multchoice":
+                return QuestionType.MULTCHOICE;
+            case "selectmultiple":
+                return QuestionType.SELECTMULTIPLE;
+            case "truefalse":
+                return QuestionType.TRUEFALSE;
+            case "writein":
+                return QuestionType.WRITEIN;
+            default:
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown question type: " + type);
+        }
+    }
+
+    /**
+     * Update an existing quiz with questions
+     * 
+     * @param quizId  the quiz ID to update
+     * @param request the quiz update request
+     * @return the updated quiz
+     */
+    @Transactional
+    public Quiz updateQuiz(Long quizId, CreateQuizRequest request) {
+        System.out.println("Updating quiz " + quizId + " with request: " + request);
+        try {
+            // Validate input
+            if (request.getQuizName() == null || request.getQuizName().trim().isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz name cannot be empty");
+            }
+            if (request.getCourseId() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Course ID cannot be null");
+            }
+            if (request.getQuestions() == null || request.getQuestions().isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz must have at least one question");
+            }
+
+            // Find the existing quiz
+            Quiz quiz = quizRepository.findById(quizId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
+
+            // Update quiz name
+            quiz.setQuizName(request.getQuizName().trim());
+
+            // Delete existing questions
+            questionRepository.deleteAll(quiz.getQuestions());
+            quiz.getQuestions().clear();
+
+            // Save the quiz with updated name
+            Quiz savedQuiz = quizRepository.save(quiz);
+
+            // Create new questions
+            int order = 0;
+            for (QuestionDTO qDto : request.getQuestions()) {
+                // Validate question data
+                if (qDto.getQuestion() == null || qDto.getQuestion().trim().isEmpty()) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Question text cannot be empty");
+                }
+                if (qDto.getType() == null || qDto.getType().trim().isEmpty()) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Question type cannot be empty");
+                }
+
+                Question question = new Question();
+                question.setQuiz(savedQuiz);
+                question.setQuestionType(mapQuestionType(qDto.getType()));
+                question.setQuestionText(qDto.getQuestion().trim());
+                question.setQuestionOrder(order++);
+                question.setCorrectPercent(0.0);
+                question.setLive(false);
+                question.setResponses(0L);
+
+                // Build question data JSON
+                JSONObject data = new JSONObject();
+                if ("multchoice".equals(qDto.getType()) || "selectmultiple".equals(qDto.getType())) {
+                    if (qDto.getOptions() == null || qDto.getOptions().length == 0) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "Multiple choice questions must have options");
+                    }
+                    data.put("options", new JSONArray(qDto.getOptions()));
+                    if ("multchoice".equals(qDto.getType())) {
+                        if (qDto.getCorrectAnswer() == null) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                    "Multiple choice questions must have a correct answer");
+                        }
+                        try {
+                            int idx = Integer.parseInt(String.valueOf(qDto.getCorrectAnswer()));
+                            data.put("correctAnswer", idx);
+                        } catch (NumberFormatException nfe) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                    "Correct answer index must be a number for multiple choice");
+                        }
+                    } else {
+                        if (qDto.getCorrectAnswers() == null || qDto.getCorrectAnswers().length == 0) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                    "Select multiple questions must have correct answers");
+                        }
+                        data.put("correctAnswers", new JSONArray(qDto.getCorrectAnswers()));
+                    }
+                } else if ("truefalse".equals(qDto.getType())) {
+                    if (qDto.getCorrectAnswer() == null) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "True/false questions must have a correct answer");
+                    }
+                    data.put("correctAnswer", qDto.getCorrectAnswer());
+                } else if ("writein".equals(qDto.getType())) {
+                    // Write-in questions don't need additional data
+                } else {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Unknown question type: " + qDto.getType());
+                }
+
+                String jsonData = "writein".equals(qDto.getType()) ? "{}" : data.toString();
+                question.setQuestionData(jsonData);
+                questionRepository.save(question);
+            }
+
+            return savedQuiz;
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Error updating quiz: " + e.getMessage());
+            e.printStackTrace();
+            String errorMessage = "Failed to update quiz";
+            if (e.getMessage() != null && !e.getMessage().isEmpty()) {
+                errorMessage += ": " + e.getMessage();
+            } else {
+                errorMessage += ": " + e.getClass().getSimpleName();
+            }
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, errorMessage, e);
+        }
     }
 
     /**
      * Get a specific quiz with questions
+     * 
      * @param quizId the quiz ID
      * @return quiz DTO with questions
      */
@@ -215,15 +332,57 @@ public class QuizService {
     }
 
     /**
+     * Get quiz for taking (with question IDs and raw data)
+     * 
+     * @param quizId the quiz ID
+     * @return quiz taking DTO
+     */
+    public QuizTakingDTO getQuizForTaking(Long quizId) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new RuntimeException("Quiz not found"));
+
+        QuizTakingDTO dto = new QuizTakingDTO();
+        dto.setId(quiz.getId());
+        dto.setQuizName(quiz.getQuizName());
+
+        List<QuestionTakingDTO> questionDTOs = quiz.getQuestions().stream()
+                .map(q -> {
+                    QuestionTakingDTO qDto = new QuestionTakingDTO();
+                    qDto.setId(q.getId());
+                    qDto.setQuestionType(q.getQuestionType().name());
+                    qDto.setQuestionText(q.getQuestionText());
+                    qDto.setQuestionData(q.getQuestionData());
+                    return qDto;
+                })
+                .collect(Collectors.toList());
+        dto.setQuestions(questionDTOs);
+
+        return dto;
+    }
+
+    /**
      * Convert Quiz entity to DTO (without questions for list view)
      */
     private QuizDTO convertToDTO(Quiz quiz) {
         QuizDTO dto = new QuizDTO();
         dto.setId(quiz.getId());
         dto.setQuizName(quiz.getQuizName());
-        dto.setCourseId(quiz.getCourse().getId());
-        dto.setCourseName(quiz.getCourse().getCourseName());
+        try {
+            if (quiz.getCourse() != null) {
+                dto.setCourseId(quiz.getCourse().getId());
+                dto.setCourseName(quiz.getCourse().getCourseName());
+            } else {
+                dto.setCourseId(null);
+                dto.setCourseName("Unknown course");
+            }
+        } catch (Exception ex) {
+            dto.setCourseId(null);
+            dto.setCourseName("Unknown course");
+        }
         dto.setCreatedAt(quiz.getCreatedAt());
+        dto.setPublished(Boolean.TRUE.equals(quiz.getPublished()));
+        dto.setPublishedAt(quiz.getPublishedAt());
+        // Set question count
         if (quiz.getQuestions() != null) {
             dto.setQuestionsCount(quiz.getQuestions().size());
         } else {
@@ -270,7 +429,6 @@ public class QuizService {
         dto.setType(frontendType);
         dto.setQuestion(question.getQuestionText());
 
-
         // Parse question data
         JSONObject data = new JSONObject(question.getQuestionData());
         if ("mc".equals(dto.getType()) || "multi".equals(dto.getType())) {
@@ -287,28 +445,442 @@ public class QuizService {
             }
             dto.setOptions(options);
 
-            if ("mc".equals(dto.getType())) {
-                if (data.has("correctAnswer")) {
-                    dto.setCorrectAnswer(data.getInt("correctAnswer"));
-                }
+            if ("multchoice".equals(dto.getType())) {
+                dto.setCorrectAnswer(String.valueOf(data.getInt("correctAnswer")));
             } else {
-                if (data.has("correctAnswers")) {
-                    JSONArray answersArray = data.getJSONArray("correctAnswers");
-                    int[] answers = new int[answersArray.length()];
-                    for (int i = 0; i < answersArray.length(); i++) {
-                        answers[i] = answersArray.getInt(i);
-                    }
-                    dto.setCorrectAnswers(answers);
+                JSONArray answersArray = data.getJSONArray("correctAnswers");
+                int[] answers = new int[answersArray.length()];
+                for (int i = 0; i < answersArray.length(); i++) {
+                    answers[i] = answersArray.getInt(i);
                 }
+                dto.setCorrectAnswers(answers);
             }
         } else if ("tf".equals(dto.getType())) {
             // Always set options for true/false questions
-            dto.setOptions(new String[] {"true", "false"});
+            dto.setOptions(new String[] { "true", "false" });
             if (data.has("correctAnswer")) {
                 dto.setCorrectAnswer(data.getString("correctAnswer"));
             }
         }
 
         return dto;
+    }
+
+    /**
+     * Publish a quiz (make it visible to students)
+     * 
+     * @param quizId the quiz ID
+     * @return the updated quiz
+     */
+    @Transactional
+    public Quiz publishQuiz(Long quizId) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
+
+        quiz.setPublished(true);
+        quiz.setPublishedAt(LocalDateTime.now());
+        return quizRepository.save(quiz);
+    }
+
+    /**
+     * Unpublish a quiz (hide it from students)
+     * 
+     * @param quizId the quiz ID
+     * @return the updated quiz
+     */
+    @Transactional
+    public Quiz unpublishQuiz(Long quizId) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
+
+        quiz.setPublished(false);
+        quiz.setPublishedAt(null);
+        return quizRepository.save(quiz);
+    }
+
+    /**
+     * Get all quizzes for a course
+     * 
+     * @param courseId the course ID
+     * @return list of quiz DTOs
+     */
+    public List<QuizDTO> getQuizzesForCourse(Long courseId) {
+        List<Quiz> quizzes = quizRepository.findByCourseIdFetchCourse(courseId);
+        return quizzes.stream().map(this::convertToDTO).collect(Collectors.toList());
+    }
+
+    /**
+     * Get all published quizzes for a course
+     * 
+     * @param courseId the course ID
+     * @return list of published quiz DTOs
+     */
+    public List<QuizDTO> getPublishedQuizzesForCourse(Long courseId) {
+        List<Quiz> quizzes = quizRepository.findByCourseIdFetchCourse(courseId).stream()
+                .filter(q -> Boolean.TRUE.equals(q.getPublished()))
+                .collect(Collectors.toList());
+        return quizzes.stream().map(this::convertToDTO).collect(Collectors.toList());
+    }
+
+    /**
+     * Start a quiz attempt for a student
+     * 
+     * @param quizId    the quiz ID
+     * @param studentId the student ID
+     * @return the created quiz attempt
+     */
+    @Transactional
+    public QuizAttempt startQuizAttempt(Long quizId, Long studentId) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
+
+        if (!Boolean.TRUE.equals(quiz.getPublished())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz is not published");
+        }
+
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
+
+        // Check if student already has a completed attempt
+        List<QuizAttempt> existingAttempts = quizAttemptRepository.findByStudentIdAndQuizId(studentId, quizId);
+        boolean hasCompletedAttempt = existingAttempts.stream()
+                .anyMatch(attempt -> attempt.getCompletedAt() != null);
+
+        if (hasCompletedAttempt) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Student has already completed this quiz");
+        }
+
+        // Create new attempt or return existing incomplete attempt
+        QuizAttempt attempt = existingAttempts.stream()
+                .filter(a -> a.getCompletedAt() == null)
+                .findFirst()
+                .orElse(new QuizAttempt());
+
+        if (attempt.getId() == null) {
+            attempt.setQuiz(quiz);
+            attempt.setStudent(student);
+            attempt.setTotalQuestions(quiz.getQuestions().size());
+        }
+
+        return quizAttemptRepository.save(attempt);
+    }
+
+    /**
+     * Submit answers for a quiz attempt
+     * 
+     * @param request the submission request
+     * @return the completed quiz attempt with results
+     */
+    @Transactional
+    public QuizAttemptDTO submitQuizAnswers(QuizSubmissionRequest request) {
+        System.out.println("[QuizService] Starting quiz submission for attemptId=" + request.getQuizAttemptId());
+
+        QuizAttempt attempt = quizAttemptRepository.findById(request.getQuizAttemptId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz attempt not found"));
+
+        System.out.println("[QuizService] Found attempt, checking if already completed...");
+        if (attempt.getCompletedAt() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz attempt is already completed");
+        }
+
+        // Process each answer
+        int correctCount = 0;
+        List<StudentAnswer> answers = new ArrayList<>();
+
+        System.out.println("[QuizService] Processing " + request.getAnswers().size() + " answers");
+
+        for (Map.Entry<Long, String> entry : request.getAnswers().entrySet()) {
+            Long questionId = entry.getKey();
+            String studentAnswerJson = entry.getValue();
+
+            System.out.println("[QuizService] Processing questionId=" + questionId + ", answer=" + studentAnswerJson);
+
+            Question question = questionRepository.findById(questionId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found"));
+
+            boolean isCorrect = evaluateAnswer(question, studentAnswerJson);
+            System.out.println("[QuizService] Answer evaluated as: " + (isCorrect ? "CORRECT" : "INCORRECT"));
+
+            StudentAnswer answer = new StudentAnswer();
+            answer.setQuizAttempt(attempt);
+            answer.setQuestion(question);
+            answer.setStudentAnswer(studentAnswerJson);
+            answer.setIsCorrect(isCorrect);
+
+            answers.add(answer);
+
+            if (isCorrect) {
+                correctCount++;
+            }
+        }
+
+        // Save answers
+        System.out.println("[QuizService] Saving " + answers.size() + " answers...");
+        try {
+            studentAnswerRepository.saveAll(answers);
+            System.out.println("[QuizService] Answers saved successfully");
+        } catch (Exception e) {
+            System.err.println("[QuizService] Error saving answers: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
+
+        // Update attempt - add to existing collection instead of replacing it
+        if (attempt.getAnswers() == null) {
+            attempt.setAnswers(new ArrayList<>());
+        }
+        attempt.getAnswers().addAll(answers);
+        attempt.setScore(correctCount);
+        attempt.setCompletedAt(LocalDateTime.now());
+
+        System.out.println("[QuizService] Saving quiz attempt...");
+        QuizAttempt savedAttempt = quizAttemptRepository.save(attempt);
+        System.out.println("[QuizService] Quiz attempt saved, converting to DTO...");
+
+        try {
+            QuizAttemptDTO dto = convertAttemptToDTO(savedAttempt);
+            System.out.println("[QuizService] Successfully converted to DTO");
+            return dto;
+        } catch (Exception e) {
+            System.err.println("[QuizService] Error converting to DTO: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
+    }
+
+    /**
+     * Get quiz results for a completed attempt
+     * 
+     * @param attemptId the attempt ID
+     * @return quiz results
+     */
+    public QuizAttemptDTO getQuizResults(Long attemptId) {
+        System.out.println("[QuizService] Fetching quiz results for attemptId=" + attemptId);
+        QuizAttempt attempt = quizAttemptRepository.findByIdWithDetails(attemptId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz attempt not found"));
+
+        System.out.println("[QuizService] Found attempt: startedAt=" + attempt.getStartedAt() 
+                + ", completedAt=" + attempt.getCompletedAt() 
+                + ", score=" + attempt.getScore());
+
+        if (attempt.getCompletedAt() == null) {
+            System.err.println("[QuizService] Quiz attempt is not completed yet!");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz attempt is not completed");
+        }
+
+        return convertAttemptToDTO(attempt);
+    }
+
+    /**
+     * Get all quiz attempts for a specific quiz (for instructors)
+     * 
+     * @param quizId the quiz ID
+     * @return list of quiz attempts
+     */
+    public List<QuizAttemptDTO> getQuizAttemptsForQuiz(Long quizId) {
+        List<QuizAttempt> attempts = quizAttemptRepository.findByQuizId(quizId);
+        return attempts.stream().map(this::convertAttemptToDTO).collect(Collectors.toList());
+    }
+
+    /**
+     * Get quiz attempts for a specific student and quiz
+     * 
+     * @param studentId the student ID
+     * @param quizId    the quiz ID
+     * @return list of quiz attempts for this student/quiz combination
+     */
+    public List<QuizAttemptDTO> getStudentQuizAttempts(Long studentId, Long quizId) {
+        List<QuizAttempt> attempts = quizAttemptRepository.findByStudentIdAndQuizIdOrderByStartedAtDesc(studentId,
+                quizId);
+        return attempts.stream().map(this::convertAttemptToDTO).collect(Collectors.toList());
+    }
+
+    /**
+     * Evaluate if a student's answer is correct
+     * 
+     * @param question          the question
+     * @param studentAnswerJson the student's answer as JSON string
+     * @return true if correct
+     */
+    private boolean evaluateAnswer(Question question, String studentAnswerJson) {
+        try {
+            System.out.println("[QuizService] Evaluating answer for question type: " + question.getQuestionType());
+            System.out.println("[QuizService] Question data: " + question.getQuestionData());
+            System.out.println("[QuizService] Student answer JSON: " + studentAnswerJson);
+
+            JSONObject questionData = new JSONObject(question.getQuestionData());
+
+            switch (question.getQuestionType()) {
+                case MULTCHOICE:
+                    if (questionData.has("correctAnswer")) {
+                        Object correctAnswer = questionData.get("correctAnswer");
+                        Object studentAnswer = new JSONObject(studentAnswerJson).get("answer");
+                        return correctAnswer.equals(studentAnswer);
+                    }
+                    break;
+
+                case SELECTMULTIPLE:
+                    if (questionData.has("correctAnswers")) {
+                        JSONArray correctAnswers = questionData.getJSONArray("correctAnswers");
+                        JSONArray studentAnswers = new JSONObject(studentAnswerJson).getJSONArray("answers");
+
+                        if (correctAnswers.length() != studentAnswers.length()) {
+                            return false;
+                        }
+
+                        // Convert to sets for comparison
+                        Set<Object> correctSet = new HashSet<>();
+                        Set<Object> studentSet = new HashSet<>();
+
+                        for (int i = 0; i < correctAnswers.length(); i++) {
+                            correctSet.add(correctAnswers.get(i));
+                        }
+
+                        for (int i = 0; i < studentAnswers.length(); i++) {
+                            studentSet.add(studentAnswers.get(i));
+                        }
+
+                        return correctSet.equals(studentSet);
+                    }
+                    break;
+
+                case TRUEFALSE:
+                    if (questionData.has("correctAnswer")) {
+                        String correctAnswer = questionData.getString("correctAnswer");
+                        String studentAnswer = new JSONObject(studentAnswerJson).getString("answer");
+                        return correctAnswer.equals(studentAnswer);
+                    }
+                    break;
+
+                case WRITEIN:
+                    // For write-in questions, we can't automatically grade them
+                    // They would need manual grading by instructors
+                    return false; // For now, mark as incorrect until manual grading is implemented
+            }
+        } catch (Exception e) {
+            // If there's an error parsing, consider it incorrect
+            System.err.println("[QuizService] Error evaluating answer: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+
+        return false;
+    }
+
+    /**
+     * Convert QuizAttempt to DTO with results
+     * 
+     * @param attempt the quiz attempt
+     * @return DTO
+     */
+    private QuizAttemptDTO convertAttemptToDTO(QuizAttempt attempt) {
+        QuizAttemptDTO dto = new QuizAttemptDTO();
+        dto.setId(attempt.getId());
+        dto.setQuizId(attempt.getQuiz().getId());
+        dto.setQuizName(attempt.getQuiz().getQuizName());
+        dto.setStudentId(attempt.getStudent().getId());
+        dto.setStudentName(attempt.getStudent().getRealName() != null ? attempt.getStudent().getRealName()
+                : attempt.getStudent().getUsername());
+        dto.setStartedAt(attempt.getStartedAt());
+        dto.setCompletedAt(attempt.getCompletedAt());
+        dto.setScore(attempt.getScore());
+        dto.setTotalQuestions(attempt.getTotalQuestions());
+
+        // Convert answers to question results
+        if (attempt.getAnswers() != null) {
+            List<QuestionResultDTO> questionResults = attempt.getAnswers().stream()
+                    .map(this::convertAnswerToQuestionResult)
+                    .collect(Collectors.toList());
+            dto.setQuestionResults(questionResults);
+        }
+
+        return dto;
+    }
+
+    /**
+     * Convert StudentAnswer to QuestionResultDTO
+     * 
+     * @param answer the student answer
+     * @return question result DTO
+     */
+    private QuestionResultDTO convertAnswerToQuestionResult(StudentAnswer answer) {
+        QuestionResultDTO dto = new QuestionResultDTO();
+        dto.setQuestionId(answer.getQuestion().getId());
+        dto.setQuestionText(answer.getQuestion().getQuestionText());
+        dto.setQuestionType(answer.getQuestion().getQuestionType().toString().toLowerCase());
+        dto.setStudentAnswer(answer.getStudentAnswer());
+        dto.setCorrect(answer.getIsCorrect());
+
+        // Extract correct answer from question data
+        try {
+            JSONObject questionData = new JSONObject(answer.getQuestion().getQuestionData());
+
+            switch (answer.getQuestion().getQuestionType()) {
+                case MULTCHOICE:
+                case TRUEFALSE:
+                    if (questionData.has("correctAnswer")) {
+                        dto.setCorrectAnswer(questionData.get("correctAnswer").toString());
+                    }
+                    break;
+
+                case SELECTMULTIPLE:
+                    if (questionData.has("correctAnswers")) {
+                        JSONArray correctAnswers = questionData.getJSONArray("correctAnswers");
+                        String[] answers = new String[correctAnswers.length()];
+                        for (int i = 0; i < correctAnswers.length(); i++) {
+                            answers[i] = correctAnswers.get(i).toString();
+                        }
+                        dto.setCorrectAnswer(String.join(", ", answers));
+                    }
+                    break;
+
+                case WRITEIN:
+                    dto.setCorrectAnswer("Manual grading required");
+                    break;
+            }
+
+            // Set options for multiple choice questions
+            if ((answer.getQuestion().getQuestionType() == QuestionType.MULTCHOICE ||
+                    answer.getQuestion().getQuestionType() == QuestionType.SELECTMULTIPLE) &&
+                    questionData.has("options")) {
+                JSONArray optionsArray = questionData.getJSONArray("options");
+                String[] options = new String[optionsArray.length()];
+                for (int i = 0; i < optionsArray.length(); i++) {
+                    options[i] = optionsArray.getString(i);
+                }
+                dto.setOptions(options);
+            }
+
+        } catch (Exception e) {
+            dto.setCorrectAnswer("Error loading correct answer");
+        }
+
+        return dto;
+    }
+
+    /**
+     * Delete a quiz and all associated data
+     * 
+     * @param quizId the quiz ID to delete
+     */
+    @Transactional
+    public void deleteQuiz(Long quizId) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
+
+        // Delete all quiz attempts and their answers (cascade should handle this, but being explicit)
+        List<QuizAttempt> attempts = quizAttemptRepository.findByQuizId(quizId);
+        for (QuizAttempt attempt : attempts) {
+            studentAnswerRepository.deleteAll(attempt.getAnswers());
+        }
+        quizAttemptRepository.deleteAll(attempts);
+
+        // Delete all questions
+        questionRepository.deleteAll(quiz.getQuestions());
+
+        // Delete the quiz itself
+        quizRepository.delete(quiz);
+
+        System.out.println("[QuizService] Deleted quiz " + quizId + " and all associated data");
     }
 }

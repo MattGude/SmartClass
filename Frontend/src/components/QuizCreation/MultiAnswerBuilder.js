@@ -1,56 +1,83 @@
 import React, { useState, useEffect } from "react";
 
-export default function MultiAnswerBuilder({onChange}) {
-  const [question, setQuestion] = useState("");
-  const [options, setOptions] = useState(["", ""]); // start with two options
-  const [correctAnswers, setCorrectAnswers] = useState([]); // store indices of correct answers
+export default function MultiAnswerBuilder({ data, onChange }) {
+  const [question, setQuestion] = useState(data?.question || "");
+  const [options, setOptions] = useState(data?.options || ["", ""]); // start with two options
+  const [correctAnswers, setCorrectAnswers] = useState(
+    data?.correctAnswers || []
+  ); // store indices of correct answers
+
+  // Update state when data prop changes
+  useEffect(() => {
+    if (data) {
+      setQuestion(data.question || "");
+      setOptions(data.options || ["", ""]);
+      setCorrectAnswers(data.correctAnswers || []);
+    }
+  }, [data]);
+
+  const handleQuestionChange = (e) => {
+    const newQuestion = e.target.value;
+    setQuestion(newQuestion);
+    if (onChange) {
+      onChange({ question: newQuestion, options, correctAnswers });
+    }
+  };
 
   const handleOptionChange = (index, value) => {
     const newOptions = [...options];
     newOptions[index] = value;
     setOptions(newOptions);
+    if (onChange) {
+      onChange({ question, options: newOptions, correctAnswers });
+    }
   };
 
   const toggleCorrectAnswer = (index) => {
+    let newCorrectAnswers;
     if (correctAnswers.includes(index)) {
-      setCorrectAnswers(correctAnswers.filter((i) => i !== index));
+      newCorrectAnswers = correctAnswers.filter((i) => i !== index);
     } else {
-      setCorrectAnswers([...correctAnswers, index]);
+      newCorrectAnswers = [...correctAnswers, index];
+    }
+    setCorrectAnswers(newCorrectAnswers);
+    if (onChange) {
+      onChange({ question, options, correctAnswers: newCorrectAnswers });
     }
   };
 
   const addOption = () => {
-    setOptions([...options, ""]);
+    const newOptions = [...options, ""];
+    setOptions(newOptions);
+    if (onChange) {
+      onChange({ question, options: newOptions, correctAnswers });
+    }
   };
 
-    // Push updates to parent whenever question changes
-    useEffect(() => {
-      if (onChange) {
-        onChange({ question, options, correctAnswers });
-      }
-    }, [question, options, correctAnswers]);
-
   return (
-    <form className="p-3 border rounded">
+    <div>
       <div className="mb-3">
-        <h3>Multiple Answer Question</h3>
+        <h5>Multiple Answer Question</h5>
         <label className="form-label">Question:</label>
         <input
           type="text"
           className="form-control"
           placeholder="Enter your question"
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={handleQuestionChange}
           required
         />
       </div>
 
-      <label className="form-label">Options (select one or more correct answers)</label>
+      <label className="form-label">
+        Options (select one or more correct answers)
+      </label>
       {options.map((option, index) => (
         <div className="input-group mb-2" key={index}>
           <div className="input-group-text">
             <input
               type="checkbox"
+              id={`correct-answer-${index}`}
               checked={correctAnswers.includes(index)}
               onChange={() => toggleCorrectAnswer(index)}
             />
@@ -66,13 +93,9 @@ export default function MultiAnswerBuilder({onChange}) {
         </div>
       ))}
 
-      <button
-        type="button"
-        className="btn btn-secondary mb-3"
-        onClick={addOption}
-      >
+      <button type="button" className="btn btn-secondary" onClick={addOption}>
         Add Option
       </button>
-    </form>
+    </div>
   );
 }

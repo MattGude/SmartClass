@@ -1,39 +1,75 @@
 import React, { useState, useEffect } from "react";
 
+export default function MultipleChoiceBuilder({ data, onChange }) {
+  const [componentId] = useState(() => `mc-${Date.now()}-${Math.random()}`);
+  const [question, setQuestion] = useState(data?.question || "");
+  const [options, setOptions] = useState(
+    data?.options?.length > 0 ? data.options : ["", ""]
+  ); // start with two options
+  const [correctAnswer, setCorrectAnswer] = useState(
+    data?.correctAnswer !== undefined && data?.correctAnswer !== null
+      ? parseInt(data.correctAnswer)
+      : null
+  );
 
-export default function MultipleChoiceBuilder({onChange}) {
-  const [question, setQuestion] = useState("");
-  const [options, setOptions] = useState(["", ""]); // start with two options
-  const [correctAnswer, setCorrectAnswer] = useState(null);
+  // Update state when data prop changes
+  useEffect(() => {
+    if (data) {
+      setQuestion(data.question || "");
+      setOptions(data.options?.length > 0 ? data.options : ["", ""]);
+      setCorrectAnswer(
+        data.correctAnswer !== undefined && data.correctAnswer !== null
+          ? parseInt(data.correctAnswer)
+          : null
+      );
+    }
+  }, [data]);
+
+  const handleQuestionChange = (e) => {
+    const newQuestion = e.target.value;
+    setQuestion(newQuestion);
+    if (onChange) {
+      onChange({ question: newQuestion, options, correctAnswer });
+    }
+  };
 
   // Update an option
   const handleOptionChange = (index, value) => {
     const newOptions = [...options];
     newOptions[index] = value;
     setOptions(newOptions);
+    if (onChange) {
+      onChange({ question, options: newOptions, correctAnswer });
+    }
+  };
+
+  const handleCorrectAnswerChange = (index) => {
+    setCorrectAnswer(index);
+    if (onChange) {
+      onChange({ question, options, correctAnswer: index });
+    }
   };
 
   // Add a new empty option
   const addOption = () => {
-    setOptions([...options, ""]);
+    const newOptions = [...options, ""];
+    setOptions(newOptions);
+    if (onChange) {
+      onChange({ question, options: newOptions, correctAnswer });
+    }
   };
 
-  // Called by parent on change to save the updates
-  useEffect(() => {
-    onChange({ question, options, correctAnswer });
-  }, [question, options, correctAnswer]);
-
   return (
-    <form className="p-3 border rounded">
+    <div>
       <div className="mb-3">
-        <h3>Muliple choice question</h3>
+        <h5>Multiple Choice Question</h5>
         <label className="form-label">Question:</label>
         <input
           type="text"
           className="form-control"
           placeholder="Enter your question"
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={handleQuestionChange}
           required
         />
       </div>
@@ -44,9 +80,9 @@ export default function MultipleChoiceBuilder({onChange}) {
           <div className="input-group-text">
             <input
               type="radio"
-              name="correctOption"
+              name={`correctOption-${componentId}`}
               checked={correctAnswer === index}
-              onChange={() => setCorrectAnswer(index)}
+              onChange={() => handleCorrectAnswerChange(index)}
             />
           </div>
           <input
@@ -60,13 +96,9 @@ export default function MultipleChoiceBuilder({onChange}) {
         </div>
       ))}
 
-      <button
-        type="button"
-        className="btn btn-secondary mb-3"
-        onClick={addOption}
-      >
+      <button type="button" className="btn btn-secondary" onClick={addOption}>
         Add Option
       </button>
-    </form>
+    </div>
   );
 }

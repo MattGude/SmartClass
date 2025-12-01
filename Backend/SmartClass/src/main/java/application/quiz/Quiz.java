@@ -31,13 +31,25 @@ public class Quiz {
     /**
      * The course this quiz belongs to
      */
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "course_id")
     private application.courses.Course course;
 
     @Column(updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
+
+    /**
+     * Whether this quiz is published and visible to students
+     */
+    @Column
+    private Boolean published = false;
+
+    /**
+     * When the quiz was published
+     */
+    @Column
+    private LocalDateTime publishedAt;
 
     /**
      * The list of questions in this quiz

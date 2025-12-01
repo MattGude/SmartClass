@@ -17,65 +17,120 @@ const StudentDashboard = () => {
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [conversations, setConversations] = useState([]);
   const navigate = useNavigate();
+  const [loadingUser, setLoadingUser] = useState(true);
 
   useEffect(() => {
     const initUser = async () => {
-      // Step 1: Check if user just returned from Globus redirect
       const urlParams = new URLSearchParams(window.location.search);
       const email = urlParams.get("email");
       const name = urlParams.get("name");
       const id = urlParams.get("id");
 
+      // Globus redirect case
       if (email && name && id) {
-        console.log("Detected Globus redirect. Saving user:", name);
         setItem("user", JSON.stringify({ email, username: name, id }));
         setItem("username", name);
         setItem("id", id);
+
         setUsername(name);
         setUserId(id);
 
-        // Remove query params from the URL
-        const cleanUrl = window.location.origin + window.location.pathname;
-        window.history.replaceState({}, document.title, cleanUrl);
-        return; // skip session check on first redirect load
+        // Remove redirect params
+        window.history.replaceState({}, document.title, window.location.pathname);
+
+        setLoadingUser(false);
+        return;
       }
 
-      // Step 2: Try restoring user session via /api/auth/me
+      // Normal session restore
       try {
-        console.log("Verifying existing session with /api/auth/me...");
         const res = await apiFetch("/api/auth/me");
         if (res.ok) {
           const user = await res.json();
-          console.log("Verified session user:", user);
           setUsername(user.username);
           setUserId(user.id);
+
+          // Save everything
           setItem("username", user.username);
           setItem("id", user.id);
-          setItem("email", user.email);
-          setItem("baseRole", user.baseRole);
-          setItem("realName", user.realName);
 
-          fetchEnrollments(user.id);
+          await fetchEnrollments(user.id);
+          setLoadingUser(false);
           return;
-        } else {
-          console.warn("⚠Session not verified (401). Trying fallback...");
         }
-      } catch (err) {
-        console.warn("Session verification failed:", err);
+      } catch (e) {
+        console.warn("Session restore failed");
       }
 
-      // Step 3: Fallback to localStorage if session not found
+      // LocalStorage fallback
       const savedUsername = getItem("username");
-      const savedClasses = getItem("classes");
       const savedUserId = getItem("id");
 
       if (savedUsername) setUsername(savedUsername);
-      if (savedClasses) setEnrolledClasses(JSON.parse(savedClasses));
       if (savedUserId) {
         setUserId(savedUserId);
-        fetchEnrollments(savedUserId);
+        await fetchEnrollments(savedUserId);
       }
+
+      setLoadingUser(false);
     };
+    // const initUser = async () => {
+    //   // Step 1: Check if user just returned from Globus redirect
+    //   const urlParams = new URLSearchParams(window.location.search);
+    //   const email = urlParams.get("email");
+    //   const name = urlParams.get("name");
+    //   const id = urlParams.get("id");
+
+    //   if (email && name && id) {
+    //     console.log("Detected Globus redirect. Saving user:", name);
+    //     setItem("user", JSON.stringify({ email, username: name, id }));
+    //     setItem("username", name);
+    //     setItem("id", id);
+    //     setUsername(name);
+    //     setUserId(id);
+
+    //     // Remove query params from the URL
+    //     const cleanUrl = window.location.origin + window.location.pathname;
+    //     window.history.replaceState({}, document.title, cleanUrl);
+    //     return; // skip session check on first redirect load
+    //   }
+
+    //   // Step 2: Try restoring user session via /api/auth/me
+    //   try {
+    //     console.log("Verifying existing session with /api/auth/me...");
+    //     const res = await apiFetch("/api/auth/me");
+    //     if (res.ok) {
+    //       const user = await res.json();
+    //       console.log("Verified session user:", user);
+    //       setUsername(user.username);
+    //       setUserId(user.id);
+    //       setItem("username", user.username);
+    //       setItem("id", user.id);
+    //       setItem("email", user.email);
+    //       setItem("baseRole", user.baseRole);
+    //       setItem("realName", user.realName);
+
+    //       fetchEnrollments(user.id);
+    //       return;
+    //     } else {
+    //       console.warn("⚠Session not verified (401). Trying fallback...");
+    //     }
+    //   } catch (err) {
+    //     console.warn("Session verification failed:", err);
+    //   }
+
+    //   // Step 3: Fallback to localStorage if session not found
+    //   const savedUsername = getItem("username");
+    //   const savedClasses = getItem("classes");
+    //   const savedUserId = getItem("id");
+
+    //   if (savedUsername) setUsername(savedUsername);
+    //   if (savedClasses) setEnrolledClasses(JSON.parse(savedClasses));
+    //   if (savedUserId) {
+    //     setUserId(savedUserId);
+    //     fetchEnrollments(savedUserId);
+    //   }
+    // };
 
     initUser();
   }, []);
@@ -149,6 +204,14 @@ const StudentDashboard = () => {
       window.location.reload();
     }
   };
+
+  if (loadingUser) {
+    return (
+      <div className="dashboard-container" style={{ paddingTop: "100px", textAlign: "center" }}>
+        <p>Loading your dashboard...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-container">

@@ -16,12 +16,6 @@ const Home = () => {
         <h1 className="hero-title">Welcome to SmartClass</h1>
       </div>
 
-      {/* Intro Video Section */}
-      <div className="video-container">
-        <h2 style={{ textAlign: "center" }}>What is SmartClass?</h2>
-        <img src={blackRectangle} width="400px" alt="Intro Video Placeholder" />
-      </div>
-
       {/* Professor Section */}
       <div className="block">
         <div className="column-text">

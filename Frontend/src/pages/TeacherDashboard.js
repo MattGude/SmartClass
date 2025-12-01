@@ -15,42 +15,6 @@ const TeacherDashboard = () => {
   const [username, setUsername] = useState(""); // State to hold the username
   const [loadingUser, setLoadingUser] = useState(true);
 
-  // useEffect(() => {
-  // const savedUsername = getItem("username");
-  // const userId = parseInt(getItem("id"));
-  
-  //   if (savedUsername) {
-  //     setUsername(savedUsername);
-  //   }
-  
-  //   if (userId) {
-  //     apiFetch(`/api/course/enrollments/${userId}`)
-  //       .then((res) => {
-  //         if (!res.ok) {
-  //           throw new Error("Failed to fetch enrolled classes");
-  //         }
-  //         return res.json();
-  //       })
-  //       .then((data) => {
-  //         const formattedClasses = data.map((item) => ({
-  //           name: item.courseName,
-  //           subject: item.subject,
-  //           description: item.description,
-  //           courseCode: item.courseCode,
-  //           courseId: item.courseId,
-  //           role: item.role,
-  //         }));
-  //         setClasses(formattedClasses);
-          
-  //         // Save the fetched classes to localStorage
-  //         console.log("Fetched classes:", formattedClasses);
-  //         setItem("classes", JSON.stringify(formattedClasses));
-  //       })
-  //       .catch((error) => {
-  //         console.error("Error fetching enrolled classes:", error);
-  //       });
-  //   }
-  // }, []);
   useEffect(() => {
     const init = async () => {
       const savedUsername = getItem("username");

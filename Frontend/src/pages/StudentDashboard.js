@@ -35,6 +35,8 @@ const StudentDashboard = () => {
         setUsername(name);
         setUserId(id);
 
+        await fetchEnrollments(id);
+
         // Remove redirect params
         window.history.replaceState({}, document.title, window.location.pathname);
 

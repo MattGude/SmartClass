@@ -5,6 +5,7 @@ import java.util.List;
 
 /**
  * DTO for quiz information response
+ * 
  * @author Ryan Lin
  */
 public class QuizDTO {
@@ -14,8 +15,11 @@ public class QuizDTO {
     private Long courseId;
     private String courseName;
     private LocalDateTime createdAt;
+    private boolean published;
+    private LocalDateTime publishedAt;
     private List<QuestionDTO> questions;
     private Integer questionsCount;
+
     public Integer getQuestionsCount() {
         return questionsCount;
     }
@@ -71,5 +75,21 @@ public class QuizDTO {
 
     public void setQuestions(List<QuestionDTO> questions) {
         this.questions = questions;
+    }
+
+    public boolean isPublished() {
+        return published;
+    }
+
+    public void setPublished(boolean published) {
+        this.published = published;
+    }
+
+    public LocalDateTime getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(LocalDateTime publishedAt) {
+        this.publishedAt = publishedAt;
     }
 }

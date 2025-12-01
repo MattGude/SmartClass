@@ -1,17 +1,28 @@
 package application.quiz.quizdtos;
 
 import jakarta.validation.constraints.NotNull;
-import java.util.List;
+import java.util.Map;
 
 /**
  * DTO for quiz submission request
  */
 public class QuizSubmissionRequest {
+    @NotNull(message = "Quiz attempt ID is required")
+    private Long quizAttemptId;
+
     @NotNull(message = "User ID is required")
     private Long userId;
 
     @NotNull(message = "Answers are required")
-    private List<String> answers;
+    private Map<Long, String> answers;
+
+    public Long getQuizAttemptId() {
+        return quizAttemptId;
+    }
+
+    public void setQuizAttemptId(Long quizAttemptId) {
+        this.quizAttemptId = quizAttemptId;
+    }
 
     public Long getUserId() {
         return userId;
@@ -21,11 +32,11 @@ public class QuizSubmissionRequest {
         this.userId = userId;
     }
 
-    public List<String> getAnswers() {
+    public Map<Long, String> getAnswers() {
         return answers;
     }
 
-    public void setAnswers(List<String> answers) {
+    public void setAnswers(Map<Long, String> answers) {
         this.answers = answers;
     }
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import ForumSection from "../components/ClassManagement/ForumSection";
@@ -16,6 +16,8 @@ import StudentsList from "./tabs/StudentsList";
 
 const TeacherCourseView = () => {
     const { courseId } = useParams();
+    const navigate = useNavigate();
+    const location = useLocation();
     const [activeTab, setActiveTab] = useState("announcements");
     const [classData, setClassData] = useState(null);
     const [subject, setSubject] = useState("");
@@ -26,6 +28,9 @@ const TeacherCourseView = () => {
     const [announcements, setAnnouncements] = useState([]);
     const [materials, setMaterials] = useState([]);
     const [quizzes, setQuizzes] = useState([]);
+    const [quizAttempts, setQuizAttempts] = useState([]);
+    const [selectedQuiz, setSelectedQuiz] = useState(null);
+    const [quizToDelete, setQuizToDelete] = useState(null);
     const [sections, setSections] = useState([]);
     const [selectedSection, setSelectedSection] = useState(null);
     const [newSectionName, setNewSectionName] = useState("");
@@ -36,27 +41,21 @@ const TeacherCourseView = () => {
     const [newDescription, setNewDescription] = useState("");
     const [editingSubject, setEditingSubject] = useState(false);
     const [newSubject, setNewSubject] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
 
-    // Delete quiz handler
-    const handleDeleteQuiz = async (quizId) => {
-      if (!window.confirm('Are you sure you want to delete this quiz? This action cannot be undone.')) {
-        return;
+    // Handle activeTab and success message from navigation state
+    useEffect(() => {
+      if (location.state?.activeTab) {
+        setActiveTab(location.state.activeTab);
       }
-      try {
-        const response = await apiFetch(`/api/quiz/${quizId}`, {
-          method: "DELETE",
-        });
-        if (response.ok || response.status === 204) {
-          setQuizzes((prev) => prev.filter(q => q.id !== quizId));
-          alert("Quiz deleted successfully!");
-        } else {
-          alert("Failed to delete quiz.");
-        }
-      } catch (error) {
-        console.error("Error deleting quiz:", error);
-        alert("Failed to delete quiz. Please try again.");
+      if (location.state?.successMessage) {
+        setSuccessMessage(location.state.successMessage);
+        setTimeout(() => setSuccessMessage(""), 5000);
+        // Clear the state to prevent message from showing again on refresh
+        window.history.replaceState({}, document.title);
       }
-    };
+    }, [location.state]);
 
     useEffect(() => {
       const fetchCurrentUser = async () => {
@@ -484,11 +483,120 @@ const handleEditAnnouncement = (announcement) => {
       const section = sections.find(s => s.id === sectionId);
       return section ? section.name : 'Uncategorized';
     };
-  
+
+    const handlePublishQuiz = async (quizId) => {
+      try {
+        const response = await apiFetch(`/api/quiz/${quizId}/publish`, {
+          method: "PUT"
+        });
+
+        if (response.ok) {
+          // Refresh quizzes to show updated status
+          const quizResponse = await apiFetch(`/api/quiz/course/${courseId}`);
+          if (quizResponse.ok) {
+            const updatedQuizzes = await quizResponse.json();
+            setQuizzes(updatedQuizzes);
+          }
+          setSuccessMessage("Quiz Published Successfully!");
+          setTimeout(() => setSuccessMessage(""), 5000);
+        } else {
+          setErrorMessage("Failed to publish quiz.");
+          setTimeout(() => setErrorMessage(""), 5000);
+        }
+      } catch (error) {
+        console.error("Error publishing quiz:", error);
+        alert("Failed to publish quiz. Please try again.");
+      }
+    };
+
+    const handleUnpublishQuiz = async (quizId) => {
+      try {
+        const response = await apiFetch(`/api/quiz/${quizId}/unpublish`, {
+          method: "PUT"
+        });
+
+        if (response.ok) {
+          // Refresh quizzes to show updated status
+          const quizResponse = await apiFetch(`/api/quiz/course/${courseId}`);
+          if (quizResponse.ok) {
+            const updatedQuizzes = await quizResponse.json();
+            setQuizzes(updatedQuizzes);
+          }
+          setSuccessMessage("Quiz Unpublished Successfully!");
+          setTimeout(() => setSuccessMessage(""), 5000);
+        } else {
+          setErrorMessage("Failed to unpublish quiz.");
+          setTimeout(() => setErrorMessage(""), 5000);
+        }
+      } catch (error) {
+        console.error("Error unpublishing quiz:", error);
+        alert("Failed to unpublish quiz. Please try again.");
+      }
+    };
+
+    const handleViewQuizResults = async (quizId) => {
+      try {
+        const response = await apiFetch(`/api/quiz/${quizId}/attempts`);
+        if (response.ok) {
+          const attempts = await response.json();
+          setQuizAttempts(attempts);
+          setSelectedQuiz(quizId);
+        } else {
+          alert("Failed to load quiz results.");
+        }
+      } catch (error) {
+        console.error("Error loading quiz results:", error);
+        alert("Failed to load quiz results. Please try again.");
+      }
+    };
+
+    const handleDeleteQuiz = async () => {
+      if (!quizToDelete) return;
+
+      try {
+        const response = await apiFetch(`/api/quiz/${quizToDelete.id}`, {
+          method: "DELETE"
+        });
+
+        if (response.ok) {
+          // Refresh quizzes list
+          const quizResponse = await apiFetch(`/api/quiz/course/${courseId}`);
+          if (quizResponse.ok) {
+            const updatedQuizzes = await quizResponse.json();
+            setQuizzes(updatedQuizzes);
+          }
+          setQuizToDelete(null);
+          setSuccessMessage("Quiz deleted successfully!");
+          setTimeout(() => setSuccessMessage(""), 5000);
+        } else {
+          setErrorMessage("Failed to delete quiz.");
+          setTimeout(() => setErrorMessage(""), 5000);
+        }
+      } catch (error) {
+        console.error("Error deleting quiz:", error);
+        setErrorMessage("Failed to delete quiz. Please try again.");
+        setTimeout(() => setErrorMessage(""), 5000);
+      }
+    };
+
     return (
 
       <div className="bg-light min-vh-100 pt-5">
         <div className="container py-5 mt-5">
+          {successMessage && (
+            <div className="alert alert-success alert-dismissible fade show" role="alert">
+              <i className="bi bi-check-circle-fill me-2"></i>
+              {successMessage}
+              <button type="button" className="btn-close" onClick={() => setSuccessMessage("")} aria-label="Close"></button>
+            </div>
+          )}
+          {errorMessage && (
+            <div className="alert alert-danger alert-dismissible fade show" role="alert">
+              <i className="bi bi-exclamation-triangle-fill me-2"></i>
+              {errorMessage}
+              <button type="button" className="btn-close" onClick={() => setErrorMessage("")} aria-label="Close"></button>
+            </div>
+          )}
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h2 className="fw-bold text-primary mb-0">
               {classData?.courseName || "Class Name"}
@@ -560,11 +668,49 @@ const handleEditAnnouncement = (announcement) => {
                                 ? `${quiz.numQuestions} question${quiz.numQuestions !== 1 ? 's' : ''}`
                                 : '0 questions'}
                         </p>
-                        <div className="d-flex gap-2">
+                        <div className="mb-2">
+                          <span className={`badge ${quiz.published ? 'bg-success' : 'bg-secondary'}`}>
+                            {quiz.published ? 'Published' : 'Draft'}
+                          </span>
+                          {quiz.publishedAt && (
+                            <small className="text-muted ms-2">
+                              Published: {new Date(quiz.publishedAt).toLocaleDateString()}
+                            </small>
+                          )}
+                        </div>
+                        <div className="d-flex gap-2 flex-wrap">
+                          {quiz.published ? (
+                            <button
+                              className="btn btn-outline-warning btn-sm"
+                              onClick={() => handleUnpublishQuiz(quiz.id)}
+                            >
+                              <i className="bi bi-eye-slash"></i> Unpublish
+                            </button>
+                          ) : (
+                            <button
+                              className="btn btn-outline-success btn-sm"
+                              onClick={() => handlePublishQuiz(quiz.id)}
+                            >
+                              <i className="bi bi-eye"></i> Publish
+                            </button>
+                          )}
                           <button
+                            className="btn btn-outline-primary btn-sm"
+                            onClick={() => handleViewQuizResults(quiz.id)}
+                          >
+                            <i className="bi bi-bar-chart"></i> View Results
+                          </button>
+                          <button 
+                            className="btn btn-outline-secondary btn-sm"
+                            onClick={() => navigate(`/quiz/edit/${quiz.id}?courseId=${courseId}`)}
+                          >
+                            <i className="bi bi-pencil"></i> Edit
+                          </button>
+                          <button 
                             className="btn btn-outline-danger btn-sm"
-                            onClick={() => handleDeleteQuiz(quiz.id)}
-                            title="Delete quiz"
+                            onClick={() => setQuizToDelete(quiz)}
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteQuizModal"
                           >
                             <i className="bi bi-trash"></i> Delete
                           </button>
@@ -573,6 +719,78 @@ const handleEditAnnouncement = (announcement) => {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {/* Quiz Results Section */}
+            {selectedQuiz && (
+              <div className="mt-4">
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <h5 className="fw-bold mb-0">Quiz Results</h5>
+                  <button
+                    className="btn btn-outline-secondary btn-sm"
+                    onClick={() => {
+                      setSelectedQuiz(null);
+                      setQuizAttempts([]);
+                    }}
+                  >
+                    <i className="bi bi-x"></i> Close
+                  </button>
+                </div>
+
+                {quizAttempts.length === 0 ? (
+                  <p className="text-muted">No students have taken this quiz yet.</p>
+                ) : (
+                  <div className="table-responsive">
+                    <table className="table table-striped">
+                      <thead>
+                        <tr>
+                          <th>Student Name</th>
+                          <th>Score</th>
+                          <th>Percentage</th>
+                          <th>Completed At</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {quizAttempts.map((attempt) => {
+                          const percentage = attempt.totalQuestions > 0 ?
+                            ((attempt.score / attempt.totalQuestions) * 100).toFixed(1) : 0;
+                          return (
+                            <tr key={attempt.id}>
+                              <td>{attempt.studentName}</td>
+                              <td>{attempt.score}/{attempt.totalQuestions}</td>
+                              <td>
+                                <span className={`badge ${
+                                  percentage >= 80 ? 'bg-success' :
+                                  percentage >= 60 ? 'bg-warning' : 'bg-danger'
+                                }`}>
+                                  {percentage}%
+                                </span>
+                              </td>
+                              <td>
+                                {attempt.completedAt ?
+                                  new Date(attempt.completedAt).toLocaleString() :
+                                  'Not completed'
+                                }
+                              </td>
+                              <td>
+                                {attempt.completedAt && (
+                                  <button
+                                    className="btn btn-outline-primary btn-sm"
+                                    onClick={() => window.open(`/quiz/results/${attempt.id}`, '_blank')}
+                                  >
+                                    <i className="bi bi-eye"></i> View Details
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1030,6 +1248,53 @@ const handleEditAnnouncement = (announcement) => {
             </div>
           </div>
         )}
+        </div>
+
+        {/* Delete Quiz Confirmation Modal */}
+        <div className="modal fade" id="deleteQuizModal" tabIndex="-1" aria-labelledby="deleteQuizModalLabel" aria-hidden="true">
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header bg-danger text-white">
+                <h5 className="modal-title" id="deleteQuizModalLabel">
+                  <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                  Confirm Delete Quiz
+                </h5>
+                <button type="button" className="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div className="modal-body">
+                <p className="mb-3">Are you sure you want to delete this quiz?</p>
+                {quizToDelete && (
+                  <div className="alert alert-warning">
+                    <strong>Quiz:</strong> {quizToDelete.quizName}
+                    <br />
+                    <strong>Questions:</strong> {quizToDelete.questionsCount || quizToDelete.questions?.length || 0}
+                    <br />
+                    {quizToDelete.published && (
+                      <span className="text-danger">
+                        <i className="bi bi-exclamation-circle"></i> This quiz is currently published to students!
+                      </span>
+                    )}
+                  </div>
+                )}
+                <p className="text-danger mb-0">
+                  <strong>Warning:</strong> This action cannot be undone. All quiz data and student attempts will be permanently deleted.
+                </p>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" data-bs-dismiss="modal" onClick={() => setQuizToDelete(null)}>
+                  Cancel
+                </button>
+                <button 
+                  type="button" 
+                  className="btn btn-danger" 
+                  data-bs-dismiss="modal"
+                  onClick={handleDeleteQuiz}
+                >
+                  <i className="bi bi-trash"></i> Delete Quiz
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );

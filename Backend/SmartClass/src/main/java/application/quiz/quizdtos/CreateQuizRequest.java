@@ -1,11 +1,13 @@
 package application.quiz.quizdtos;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
  * DTO for creating a new quiz
+ * 
  * @author Ryan Lin
  */
 public class CreateQuizRequest {
@@ -17,6 +19,7 @@ public class CreateQuizRequest {
     private Long courseId;
 
     @NotNull(message = "Questions are required")
+    @Valid
     private List<QuestionDTO> questions;
 
     // Getters and setters

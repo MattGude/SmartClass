@@ -1,233 +1,212 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { apiFetch } from "../utils/apiFetch";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import { BACKEND_URL } from "../config.js";
+import "../styles/QuizCreation.css";
 
-const QUESTION_TYPES = [
-  { value: "writein", label: "Write-in Answer" },
-  { value: "mc", label: "Multiple Choice (Single Answer)" },
-  { value: "multi", label: "Select Multiple Options" },
-  { value: "tf", label: "True/False" },
-];
+import MultipleChoiceBuilder from "../components/QuizCreation/MulipleChoiceBuilder.js";
+import MultiAnswerBuilder from "../components/QuizCreation/MultiAnswerBuilder.js";
+import TrueFalseBuilder from "../components/QuizCreation/TrueFalseBuilder.js";
+import WriteInBuilder from "../components/QuizCreation/WriteInBuilder.js";
 
-const emptyQuestion = {
-  type: "writein",
-  question: "",
-  options: ["", ""], // for MC/multi
-  answer: "", // for writein/tf/mc
-  answers: [], // for multi
-};
-
-const QuizCreation = () => {
+export default function DynamicBuilder() {
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const location = useLocation();
-  const params = new URLSearchParams(location.search);
-  const courseId = params.get("courseId");
-
+  const courseId = searchParams.get("courseId");
+  const [components, setComponents] = useState([]);
   const [quizName, setQuizName] = useState("");
-  const [questions, setQuestions] = useState([]);
-  const [current, setCurrent] = useState({ ...emptyQuestion });
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
 
-  const handleAddQuestion = () => {
-    if (!current.question.trim()) {
-      setError("Question text required");
-      return;
-    }
-    if ((current.type === "mc" || current.type === "multi") && current.options.some(opt => !opt.trim())) {
-      setError("All options must be filled");
-      return;
-    }
-    if (current.type === "mc" && !current.answer) {
-      setError("Select the correct answer");
-      return;
-    }
-    if (current.type === "multi" && (!current.answers || current.answers.length === 0)) {
-      setError("Select at least one correct answer");
-      return;
-    }
-    if (current.type === "tf" && !["true", "false"].includes(current.answer)) {
-      setError("Select True or False");
-      return;
-    }
-    setQuestions([...questions, current]);
-    setCurrent({ ...emptyQuestion });
-    setError("");
+  // Add a new question
+  const addComponent = (type) => {
+    const id = Date.now();
+    setComponents([...components, { id, type, data: {} }]);
   };
 
-  const handleOptionChange = (idx, value) => {
-    const opts = [...current.options];
-    opts[idx] = value;
-    setCurrent({ ...current, options: opts });
+  // Remove a question
+  const removeComponent = (id) => {
+    setComponents(components.filter((c) => c.id !== id));
   };
 
-  const handleAddOption = () => {
-    setCurrent({ ...current, options: [...current.options, ""] });
+  // Update question data
+  const updateQuestion = (id, newData) => {
+    setComponents((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, data: newData } : c))
+    );
   };
 
-  const handleRemoveOption = (idx) => {
-    const opts = current.options.filter((_, i) => i !== idx);
-    setCurrent({ ...current, options: opts });
-  };
+  // Submit quiz
+  const handleSubmit = async () => {
+    if (!courseId) {
+      setError(
+        "Error: No course selected. Please navigate to a course page to create quizzes."
+      );
+      return;
+    }
 
-  const handleSaveQuiz = async () => {
+    // Validate quiz name and questions
     if (!quizName.trim()) {
-      setError("Quiz name required");
+      setError("Error: Quiz name is required.");
       return;
     }
-    if (questions.length === 0) {
-      setError("Add at least one question");
+
+    if (components.length === 0) {
+      setError("Error: At least one question is required.");
       return;
     }
-    setSaving(true);
+
+    setError(""); // Clear any previous errors
+
+    console.log("Quiz data:", JSON.stringify(components, null, 2));
+
+    // Transform components to match backend format
+    const quizData = {
+      quizName: quizName.trim(),
+      courseId: parseInt(courseId),
+      questions: components.map((comp) => ({
+        type: comp.type,
+        question: comp.data.question || "",
+        options: comp.data.options || [],
+        correctAnswer: comp.data.correctAnswer !== undefined && comp.data.correctAnswer !== null ? comp.data.correctAnswer : null,
+        correctAnswers: comp.data.correctAnswers || [],
+      })),
+    };
+
+    console.log("Sending quiz data:", JSON.stringify(quizData, null, 2));
+
     try {
-      // Transform questions for backend compatibility
-      const transformedQuestions = questions.map(q => {
-        if (q.type === "mc") {
-          // Multiple Choice: options (array), correctAnswer (index)
-          const correctAnswer = q.options.findIndex(opt => opt === q.answer);
-          return {
-            type: q.type,
-            question: q.question,
-            options: q.options,
-            correctAnswer,
-          };
-        } else if (q.type === "multi") {
-          // Multi-select: options (array), correctAnswers (array of indices)
-          const correctAnswers = q.options
-            .map((opt, idx) => (q.answers.includes(opt) ? idx : -1))
-            .filter(idx => idx !== -1);
-          return {
-            type: q.type,
-            question: q.question,
-            options: q.options,
-            correctAnswers,
-          };
-        } else if (q.type === "tf") {
-          // True/False: correctAnswer (string), options always ["true", "false"]
-          return {
-            type: q.type,
-            question: q.question,
-            options: ["true", "false"],
-            correctAnswer: q.answer,
-          };
-        } else if (q.type === "writein") {
-          // Write-in: correctAnswer (string)
-          return {
-            type: q.type,
-            question: q.question,
-            correctAnswer: q.answer,
-          };
-        }
-        return q;
-      });
-      const res = await apiFetch(`/api/quiz/create`, {
+      const response = await fetch(BACKEND_URL + "/api/quiz/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          courseId,
-          quizName,
-          questions: transformedQuestions,
-        }),
+        body: JSON.stringify(quizData),
       });
-      if (res.ok) {
-        alert("Quiz created!");
-        navigate(-1);
+
+      if (response.ok) {
+        const result = await response.text();
+        console.log("Quiz created:", result);
+        // Redirect back to the course management page (quiz tab) with success message
+        navigate(`/manage/${courseId}`, { state: { activeTab: "quizzes", successMessage: "Quiz Created Successfully!" } });
       } else {
-        setError("Failed to save quiz");
+        const errorText = await response.text();
+        console.error("Failed to create quiz:", response.status, errorText);
+        setError(`Failed to create quiz: ${errorText || response.statusText}`);
       }
-    } catch (err) {
-      setError("Error saving quiz");
-    } finally {
-      setSaving(false);
+    } catch (error) {
+      console.error("Error creating quiz:", error);
+      setError("Error creating quiz. Please try again.");
     }
+  };
+
+  // Central map of question types
+  const questionTypes = {
+    writein: { label: "Write in answer", component: WriteInBuilder },
+    multchoice: { label: "Multiple Choice", component: MultipleChoiceBuilder },
+    selectmultiple: {
+      label: "Select Multiple Options",
+      component: MultiAnswerBuilder,
+    },
+    truefalse: { label: "True/False", component: TrueFalseBuilder },
   };
 
   return (
-    <div className="container mt-5">
-      <h2>Create Quiz</h2>
-      <div className="mb-3">
-        <label className="form-label">Quiz Name</label>
-        <input className="form-control" value={quizName} onChange={e => setQuizName(e.target.value)} />
-      </div>
-      <hr />
-      <h4>Add Question</h4>
-      <div className="mb-2">
-        <label>Type:</label>
-        <select className="form-select" value={current.type} onChange={e => setCurrent({ ...current, type: e.target.value, options: ["", ""], answer: "", answers: [] })}>
-          {QUESTION_TYPES.map(qt => <option key={qt.value} value={qt.value}>{qt.label}</option>)}
-        </select>
-      </div>
-      <div className="mb-2">
-        <label>Question:</label>
-        <input className="form-control" value={current.question} onChange={e => setCurrent({ ...current, question: e.target.value })} />
-      </div>
-      {(current.type === "mc" || current.type === "multi") && (
-        <div className="mb-2">
-          <label>Options:</label>
-          {current.options.map((opt, idx) => (
-            <div key={idx} className="d-flex mb-1 align-items-center">
-              <input className="form-control me-2" value={opt} onChange={e => handleOptionChange(idx, e.target.value)} />
-              {current.type === "mc" ? (
-                <input type="radio" name="mc-answer" checked={current.answer === opt} onChange={() => setCurrent({ ...current, answer: opt })} />
-              ) : (
-                <input type="checkbox" checked={current.answers.includes(opt)} onChange={e => {
-                  if (e.target.checked) setCurrent({ ...current, answers: [...current.answers, opt] });
-                  else setCurrent({ ...current, answers: current.answers.filter(a => a !== opt) });
-                }} />
-              )}
-              {current.options.length > 2 && (
-                <button className="btn btn-sm btn-danger ms-2" onClick={() => handleRemoveOption(idx)}>&times;</button>
-              )}
-            </div>
-          ))}
-          <button className="btn btn-sm btn-secondary mt-1" onClick={handleAddOption}>Add Option</button>
+    <div className="bg-light pt-5" style={{ minHeight: '100vh' }}>
+      <Navbar />
+      {error && (
+        <div className="alert alert-danger m-3" role="alert">
+          {error}
         </div>
       )}
-      {current.type === "tf" && (
-        <div className="mb-2">
-          <label>Answer:</label>
+      <div className="container py-5 mt-5" style={{ paddingBottom: '100px' }}>
+        <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
-            <label className="me-2"><input type="radio" name="tf-answer" checked={current.answer === "true"} onChange={() => setCurrent({ ...current, answer: "true" })} /> True</label>
-            <label><input type="radio" name="tf-answer" checked={current.answer === "false"} onChange={() => setCurrent({ ...current, answer: "false" })} /> False</label>
+            <h2 className="fw-bold text-primary">Quiz Creation</h2>
+            <p className="text-muted">Create a new quiz for your course</p>
           </div>
         </div>
-      )}
-      {current.type === "writein" && (
-        <div className="mb-2">
-          <label>Correct Answer:</label>
-          <input className="form-control" value={current.answer} onChange={e => setCurrent({ ...current, answer: e.target.value })} />
-        </div>
-      )}
-      {error && <div className="alert alert-danger">{error}</div>}
-      <button className="btn btn-primary me-2" onClick={handleAddQuestion}>Add Question</button>
-      <hr />
-      <h4>Questions</h4>
-      {questions.length === 0 ? (
-        <div className="text-muted">No questions added yet.</div>
-      ) : (
-        <div className="mb-2 text-muted">{questions.length} question{questions.length !== 1 ? 's' : ''} in this quiz</div>
-      )}
-      <ol>
-        {questions.map((q, i) => (
-          <li key={i} className="mb-2">
-            <strong>{q.question}</strong> <span className="badge bg-secondary ms-2">{QUESTION_TYPES.find(t => t.value === q.type)?.label}</span>
-            <div>
-              {q.type === "mc" && q.options.map((opt, idx) => (
-                <div key={idx}>{opt} {q.answer === opt && <b>(correct)</b>}</div>
-              ))}
-              {q.type === "multi" && q.options.map((opt, idx) => (
-                <div key={idx}>{opt} {q.answers.includes(opt) && <b>(correct)</b>}</div>
-              ))}
-              {q.type === "tf" && <div>Correct: {q.answer === "true" ? "True" : "False"}</div>}
-              {q.type === "writein" && <div>Correct: {q.answer}</div>}
+
+        <div className="bg-white rounded p-4 shadow-sm mb-4">
+          <div className="mb-4">
+            <label className="form-label fw-bold">Quiz Name:</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Enter quiz name"
+              value={quizName}
+              onChange={(e) => setQuizName(e.target.value)}
+              required
+            />
+          </div>
+
+          <h3 className="fw-bold mb-3">Quiz Questions</h3>
+
+          {/* Render dynamic components */}
+          <div className="quiz-questions-container mb-4">
+            {components.map((comp) => {
+              const QComp = questionTypes[comp.type]?.component;
+              return (
+                <div key={comp.id} className="card mb-3 quiz-question-card">
+                  <div className="card-body">
+                    <button
+                      type="button"
+                      className="btn-close position-absolute top-0 end-0 m-2"
+                      aria-label="Close"
+                      onClick={() => removeComponent(comp.id)}
+                    ></button>
+
+                    {/* Render the correct question builder dynamically */}
+                    {QComp && (
+                      <QComp
+                        data={comp.data}
+                        onChange={(newData) => updateQuestion(comp.id, newData)}
+                      />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Dropdown menu (auto-generated from questionTypes) */}
+          <div className="d-flex align-items-center justify-content-center mb-4">
+            <h5 className="me-3 mb-0">Add Question</h5>
+            <div className="dropdown">
+              <button
+                className="btn btn-secondary btn-lg dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                Select Type
+              </button>
+              <ul className="dropdown-menu">
+                {Object.entries(questionTypes).map(([key, { label }]) => (
+                  <li key={key}>
+                    <a
+                      className="dropdown-item"
+                      href="#"
+                      onClick={() => addComponent(key)}
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </li>
-        ))}
-      </ol>
-      <button className="btn btn-success" onClick={handleSaveQuiz} disabled={saving}>Save Quiz</button>
+          </div>
+
+          <div className="d-flex justify-content-center">
+            <button
+              className="btn btn-primary btn-lg"
+              onClick={handleSubmit}
+              disabled={
+                !courseId || !quizName.trim() || components.length === 0
+              }
+            >
+              Create Quiz
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default QuizCreation;
+}

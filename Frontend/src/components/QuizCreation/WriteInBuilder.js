@@ -1,31 +1,38 @@
 import React, { useState, useEffect } from "react";
 
 const WriteInBuilder = ({ data, onChange }) => {
-  // Initialize local state from data prop
-  const [question, setQuestion] = useState(data.question || "");
+  const [question, setQuestion] = useState(data?.question || "");
 
-  // Push updates to parent whenever question changes
+  // Update state when data prop changes
   useEffect(() => {
-    if (onChange) {
-      onChange({ question });
+    if (data) {
+      setQuestion(data.question || "");
     }
-  }, [question]);
+  }, [data]);
+
+  const handleChange = (e) => {
+    const newQuestion = e.target.value;
+    setQuestion(newQuestion);
+    if (onChange) {
+      onChange({ question: newQuestion });
+    }
+  };
 
   return (
-    <form className="p-3 border rounded">
+    <div>
       <div className="mb-3">
-        <h3>Write In Question</h3>
+        <h5>Write In Question</h5>
         <label className="form-label">Question:</label>
         <input
           type="text"
           className="form-control"
           placeholder="Enter your question"
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={handleChange}
           required
         />
       </div>
-    </form>
+    </div>
   );
 };
 

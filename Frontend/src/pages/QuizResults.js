@@ -1,0 +1,309 @@
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import { apiFetch } from "../utils/apiFetch";
+
+const QuizResults = () => {
+  const { attemptId } = useParams();
+  const navigate = useNavigate();
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [courseId, setCourseId] = useState(null);
+
+  useEffect(() => {
+    const fetchResults = async () => {
+      try {
+        const response = await apiFetch(`/api/quiz/attempt/${attemptId}/results`);
+        if (response.ok) {
+          const data = await response.json();
+          setResults(data);
+          // Extract courseId from the quiz data if available
+          if (data.quizId) {
+            // Fetch quiz details to get course ID
+            const quizResponse = await apiFetch(`/api/quiz/${data.quizId}`);
+            if (quizResponse.ok) {
+              const quizData = await quizResponse.json();
+              if (quizData.courseId) {
+                setCourseId(quizData.courseId);
+              }
+            }
+          }
+        } else {
+          const errorText = await response.text();
+          console.error("Failed to load quiz results:", response.status, errorText);
+          setError(`Failed to load quiz results: ${errorText || response.statusText}`);
+        }
+      } catch (err) {
+        console.error("Error fetching results:", err);
+        setError("Error loading quiz results. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchResults();
+  }, [attemptId]);
+
+  const getScoreColor = (score, total) => {
+    const percentage = (score / total) * 100;
+    if (percentage >= 80) return "success";
+    if (percentage >= 60) return "warning";
+    return "danger";
+  };
+
+  const renderQuestionResult = (questionResult) => {
+    return (
+      <div key={questionResult.questionId} className="card mb-3">
+        <div className="card-body">
+          <div className="d-flex justify-content-between align-items-start mb-2">
+            <h6 className="card-title mb-0">{questionResult.questionText}</h6>
+            <span className={`badge bg-${questionResult.correct ? 'success' : 'danger'}`}>
+              {questionResult.correct ? 'Correct' : 'Incorrect'}
+            </span>
+          </div>
+
+          <div className="row mt-3">
+            <div className="col-md-6">
+              <h6>Your Answer:</h6>
+              <div className="p-2 bg-light rounded">
+                {renderAnswer(questionResult.studentAnswer, questionResult.questionType, questionResult.options)}
+              </div>
+            </div>
+            <div className="col-md-6">
+              <h6>Correct Answer:</h6>
+              <div className="p-2 bg-success bg-opacity-10 border border-success rounded">
+                {renderCorrectAnswer(questionResult)}
+              </div>
+            </div>
+          </div>
+
+          {questionResult.options && questionResult.options.length > 0 && (
+            <div className="mt-3">
+              <h6>All Options:</h6>
+              <ul className="list-group">
+                {questionResult.options.map((option, index) => (
+                  <li key={index} className="list-group-item">
+                    {option}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderAnswer = (answer, questionType, options) => {
+    if (!answer) return <em>No answer provided</em>;
+
+    try {
+      const parsed = JSON.parse(answer);
+      
+      if (questionType === 'MULTCHOICE' && parsed.answer !== undefined && options && options.length > 0) {
+        // For multiple choice, convert index to option text
+        const answerIndex = typeof parsed.answer === 'number' ? parsed.answer : parseInt(parsed.answer);
+        return options[answerIndex] || `Option ${answerIndex}`;
+      }
+      
+      if (questionType === 'SELECTMULTIPLE' && parsed.answers && Array.isArray(parsed.answers)) {
+        // For multi-select, convert indices to option texts
+        return (
+          <ul className="mb-0">
+            {parsed.answers.map((ansIndex, idx) => {
+              const index = typeof ansIndex === 'number' ? ansIndex : parseInt(ansIndex);
+              const optionText = (options && options[index]) || `Option ${index}`;
+              return <li key={idx}>{optionText}</li>;
+            })}
+          </ul>
+        );
+      }
+
+      // For true/false and write-in
+      if (parsed.answer !== undefined) {
+        return parsed.answer;
+      }
+
+      // Fallback
+      return answer;
+    } catch {
+      // If parsing fails, return as-is
+      return answer;
+    }
+  };
+
+  const renderCorrectAnswer = (questionResult) => {
+    const { correctAnswer, questionType, options } = questionResult;
+    
+    if (!correctAnswer) return "Manual grading required";
+
+    try {
+      if (questionType === 'MULTCHOICE' && options && options.length > 0) {
+        // correctAnswer is the index, convert to option text
+        const index = typeof correctAnswer === 'number' ? correctAnswer : parseInt(correctAnswer);
+        return options[index] || `Option ${index}`;
+      }
+      
+      if (questionType === 'SELECTMULTIPLE' && options && options.length > 0) {
+        // correctAnswer could be array of indices
+        const parsed = Array.isArray(correctAnswer) ? correctAnswer : JSON.parse(correctAnswer);
+        return (
+          <ul className="mb-0">
+            {parsed.map((idx, i) => {
+              const index = typeof idx === 'number' ? idx : parseInt(idx);
+              const optionText = options[index] || `Option ${index}`;
+              return <li key={i}>{optionText}</li>;
+            })}
+          </ul>
+        );
+      }
+
+      // For true/false and write-in, return as-is
+      return correctAnswer;
+    } catch {
+      return correctAnswer;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div>
+        <Navbar />
+        <div className="container py-5 mt-5 text-center">
+          <div className="spinner-border" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+          <p className="mt-2">Loading quiz results...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div>
+        <Navbar />
+        <div className="container py-5 mt-5">
+          <div className="alert alert-danger">
+            <h5>Error</h5>
+            <p>{error}</p>
+            <button className="btn btn-primary" onClick={() => navigate(-1)}>
+              Go Back
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!results) {
+    return (
+      <div>
+        <Navbar />
+        <div className="container py-5 mt-5">
+          <div className="alert alert-warning">
+            <p>Results not found.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const scorePercentage = results.totalQuestions > 0 ? ((results.score / results.totalQuestions) * 100).toFixed(1) : 0;
+
+  return (
+    <div>
+      <Navbar />
+      <div className="container py-5 mt-5">
+        <div className="row justify-content-center">
+          <div className="col-lg-10">
+            {/* Results Summary */}
+            <div className="card mb-4">
+              <div className="card-header">
+                <h4 className="mb-0">Quiz Results: {results.quizName}</h4>
+              </div>
+              <div className="card-body text-center">
+                <div className="row">
+                  <div className="col-md-4">
+                    <div className={`display-4 text-${getScoreColor(results.score, results.totalQuestions)} fw-bold`}>
+                      {results.score}/{results.totalQuestions}
+                    </div>
+                    <p className="text-muted">Questions Correct</p>
+                  </div>
+                  <div className="col-md-4">
+                    <div className={`display-4 text-${getScoreColor(results.score, results.totalQuestions)} fw-bold`}>
+                      {scorePercentage}%
+                    </div>
+                    <p className="text-muted">Score</p>
+                  </div>
+                  <div className="col-md-4">
+                    <div className="display-4 text-primary fw-bold">
+                      {results.questionResults?.length || 0}
+                    </div>
+                    <p className="text-muted">Total Questions</p>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <div className="progress" style={{ height: '20px' }}>
+                    <div
+                      className={`progress-bar bg-${getScoreColor(results.score, results.totalQuestions)}`}
+                      style={{ width: `${scorePercentage}%` }}
+                    >
+                      {scorePercentage}%
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <p className="text-muted">
+                    Completed on {results.completedAt ? new Date(results.completedAt).toLocaleString() : 'Unknown'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Detailed Results */}
+            <div className="card">
+              <div className="card-header">
+                <h5 className="mb-0">Question Details</h5>
+              </div>
+              <div className="card-body">
+                {results.questionResults && results.questionResults.length > 0 ? (
+                  results.questionResults.map(renderQuestionResult)
+                ) : (
+                  <p className="text-muted">No question details available.</p>
+                )}
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="text-center mt-4">
+              <button
+                className="btn btn-primary me-2"
+                onClick={() => {
+                  if (courseId) {
+                    navigate(`/class/${courseId}`, { state: { activeTab: "quizzes" } });
+                  } else {
+                    navigate(-1);
+                  }
+                }}
+              >
+                <i className="bi bi-arrow-left"></i> Back to Course
+              </button>
+              <button
+                className="btn btn-outline-primary"
+                onClick={() => window.print()}
+              >
+                <i className="bi bi-printer"></i> Print Results
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default QuizResults;

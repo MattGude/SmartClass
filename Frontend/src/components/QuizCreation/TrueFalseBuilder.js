@@ -1,27 +1,46 @@
 import React, { useState, useEffect } from "react";
 
-export default function TrueFalseBuilder( { onChange }) {
-  const [question, setQuestion] = useState("");
-  const [correctAnswer, setCorrectAnswer] = useState(null); // "true" or "false"
+export default function TrueFalseBuilder({ data, onChange }) {
+  const [componentId] = useState(() => `tf-${Date.now()}-${Math.random()}`);
+  const [question, setQuestion] = useState(data?.question || "");
+  const [correctAnswer, setCorrectAnswer] = useState(
+    data?.correctAnswer || null
+  ); // "true" or "false"
 
-    // Push updates to parent whenever question changes
-    useEffect(() => {
-      if (onChange) {
-        onChange({ question, correctAnswer });
-      }
-    }, [question, correctAnswer]);
+  // Update state when data prop changes
+  useEffect(() => {
+    if (data) {
+      setQuestion(data.question || "");
+      setCorrectAnswer(data.correctAnswer || null);
+    }
+  }, [data]);
+
+  const handleQuestionChange = (e) => {
+    const newQuestion = e.target.value;
+    setQuestion(newQuestion);
+    if (onChange) {
+      onChange({ question: newQuestion, correctAnswer });
+    }
+  };
+
+  const handleAnswerChange = (answer) => {
+    setCorrectAnswer(answer);
+    if (onChange) {
+      onChange({ question, correctAnswer: answer });
+    }
+  };
 
   return (
-    <form className="p-3 border rounded">
+    <div>
       <div className="mb-3">
-        <h3>True/False Question</h3>
+        <h5>True/False Question</h5>
         <label className="form-label">Question:</label>
         <input
           type="text"
           className="form-control"
           placeholder="Enter your true/false question"
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={handleQuestionChange}
           required
         />
       </div>
@@ -31,14 +50,17 @@ export default function TrueFalseBuilder( { onChange }) {
         <input
           className="form-check-input"
           type="radio"
-          name="tfAnswer"
-          id="trueOption"
+          name={`tfAnswer-${componentId}`}
+          id={`trueOption-${componentId}`}
           value="true"
           checked={correctAnswer === "true"}
-          onChange={() => setCorrectAnswer("true")}
+          onChange={() => handleAnswerChange("true")}
           required
         />
-        <label className="form-check-label" htmlFor="trueOption">
+        <label
+          className="form-check-label"
+          htmlFor={`trueOption-${componentId}`}
+        >
           True
         </label>
       </div>
@@ -47,16 +69,19 @@ export default function TrueFalseBuilder( { onChange }) {
         <input
           className="form-check-input"
           type="radio"
-          name="tfAnswer"
-          id="falseOption"
+          name={`tfAnswer-${componentId}`}
+          id={`falseOption-${componentId}`}
           value="false"
           checked={correctAnswer === "false"}
-          onChange={() => setCorrectAnswer("false")}
+          onChange={() => handleAnswerChange("false")}
         />
-        <label className="form-check-label" htmlFor="falseOption">
+        <label
+          className="form-check-label"
+          htmlFor={`falseOption-${componentId}`}
+        >
           False
         </label>
       </div>
-    </form>
+    </div>
   );
 }

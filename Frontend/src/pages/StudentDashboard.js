@@ -29,6 +29,7 @@ const StudentDashboard = () => {
       loginUser(email,"GLOBUS_SSO");
       if(urlParams){
         navigate("/student-dashboard");
+        window.location.reload();
       }
 
       // Globus redirect case

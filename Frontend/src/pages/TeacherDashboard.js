@@ -18,7 +18,8 @@ const TeacherDashboard = () => {
   useEffect(() => {
     const init = async () => {
       const savedUsername = getItem("username");
-      const savedId = getItem("id");      
+      const savedId = getItem("id");  
+          
 
       if (!savedId) {
         // Ensure Globus redirect finished

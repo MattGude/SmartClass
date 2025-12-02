@@ -26,8 +26,15 @@ const TeacherDashboard = () => {
           const res = await apiFetch("/api/auth/me");
           if (res.ok) {
             const user = await res.json();
-            setItem("username", user.username);
-            setItem("id", user.id);
+                setItem("user", JSON.stringify(userPayload));
+    setItem("id", user.id);
+    setItem("username", user.username);
+    setItem("email", user.email);
+    setItem("baseRole", user.baseRole);
+    setItem("realName", user.realName);
+    setItem("createdAt", user.createdAt);
+    setItem("roles", JSON.stringify(user.roles));
+
           }
         } catch (_) {}
       }

@@ -161,7 +161,7 @@ const StudentCourseView = () => {
         </div>
 
         <ul className="nav nav-tabs mb-3">
-          {["announcements", "questions", "quizzes", "students", "materials", "settings"].map((tab) => (
+          {["announcements", "questions", "forums", "students", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">
               <button
                 className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -199,7 +199,7 @@ const StudentCourseView = () => {
           </div>
         )}
 
-        {activeTab === "questions" && (
+        {activeTab === "forums" && (
           <ForumSection
             user={currentUser}
             classId={courseId}

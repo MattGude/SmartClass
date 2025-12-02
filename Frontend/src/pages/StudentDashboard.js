@@ -28,9 +28,14 @@ const StudentDashboard = () => {
 
       // Globus redirect case
       if (email && name && id) {
-        setItem("user", JSON.stringify({ email, username: name, id }));
-        setItem("username", name);
-        setItem("id", id);
+            setItem("user", JSON.stringify(userPayload));
+    setItem("id", user.id);
+    setItem("username", user.username);
+    setItem("email", user.email);
+    setItem("baseRole", user.baseRole);
+    setItem("realName", user.realName);
+    setItem("createdAt", user.createdAt);
+    setItem("roles", JSON.stringify(user.roles));
 
         setUsername(name);
         setUserId(id);

@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/apiFetch";
 import { getSessionUser } from "../utils/getSessionUser";
 import { getItem, setItem } from "../utils/localStorage";
+import { loginUser } from "../utils/handleLogin";
 
 const StudentDashboard = () => {
   const [classCode, setClassCode] = useState("");
@@ -25,17 +26,18 @@ const StudentDashboard = () => {
       const email = urlParams.get("email");
       const name = urlParams.get("name");
       const id = urlParams.get("id");
+      loginUser(email,"GLOBUS_SSO");
 
       // Globus redirect case
       if (email && name && id) {
             setItem("user", JSON.stringify(userPayload));
-    setItem("id", user.id);
-    setItem("username", user.username);
-    setItem("email", user.email);
-    setItem("baseRole", user.baseRole);
-    setItem("realName", user.realName);
-    setItem("createdAt", user.createdAt);
-    setItem("roles", JSON.stringify(user.roles));
+            setItem("id", user.id);
+            setItem("username", user.username);
+            setItem("email", user.email);
+            setItem("baseRole", user.baseRole);
+            setItem("realName", user.realName);
+            setItem("createdAt", user.createdAt);
+            setItem("roles", JSON.stringify(user.roles));
 
         setUsername(name);
         setUserId(id);

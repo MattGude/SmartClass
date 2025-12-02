@@ -57,7 +57,7 @@ const StudentDashboard = () => {
         if (res.ok) {
           const user = await res.json();
                 loginUser(user.email,"GLOBUS_SSO");
-
+                navigate("/student-dashboard");
 
           // Save everything
           setItem("username", user.username);

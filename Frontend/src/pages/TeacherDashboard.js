@@ -18,7 +18,7 @@ const TeacherDashboard = () => {
   useEffect(() => {
     const init = async () => {
       const savedUsername = getItem("username");
-      const savedId = getItem("id");
+      const savedId = getItem("id");      
 
       if (!savedId) {
         // Ensure Globus redirect finished
@@ -26,15 +26,7 @@ const TeacherDashboard = () => {
           const res = await apiFetch("/api/auth/me");
           if (res.ok) {
             const user = await res.json();
-                setItem("user", JSON.stringify(userPayload));
-    setItem("id", user.id);
-    setItem("username", user.username);
-    setItem("email", user.email);
-    setItem("baseRole", user.baseRole);
-    setItem("realName", user.realName);
-    setItem("createdAt", user.createdAt);
-    setItem("roles", JSON.stringify(user.roles));
-
+                      loginUser(user.email,"GLOBUS_SSO");
           }
         } catch (_) {}
       }

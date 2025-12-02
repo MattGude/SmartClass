@@ -56,8 +56,8 @@ const StudentDashboard = () => {
         const res = await apiFetch("/api/auth/me");
         if (res.ok) {
           const user = await res.json();
-          setUsername(user.username);
-          setUserId(user.id);
+                loginUser(user.email,"GLOBUS_SSO");
+
 
           // Save everything
           setItem("username", user.username);

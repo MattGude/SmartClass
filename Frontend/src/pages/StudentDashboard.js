@@ -27,6 +27,9 @@ const StudentDashboard = () => {
       const name = urlParams.get("name");
       const id = urlParams.get("id");
       loginUser(email,"GLOBUS_SSO");
+      if(urlParams){
+        navigate("/student-dashboard");
+      }
 
       // Globus redirect case
       if (email && name && id) {

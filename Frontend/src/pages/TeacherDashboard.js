@@ -27,7 +27,6 @@ const TeacherDashboard = () => {
           if (res.ok) {
             const user = await res.json();
                       loginUser(user.email,"GLOBUS_SSO");
-                      navigate("/teacher-dashboard");
           }
         } catch (_) {}
       }

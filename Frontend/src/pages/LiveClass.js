@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FaPaperclip } from "react-icons/fa";
+import { FaPaperclip, FaArrowLeft } from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import { BACKEND_WS } from "../config.js";
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { apiFetch } from "../utils/apiFetch";
 import { getItem } from "../utils/localStorage";
 
 const LiveClass = () => {
+  const navigate = useNavigate();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const socket = useRef(null);
@@ -224,6 +225,9 @@ const LiveClass = () => {
       <div className="container mt-5" style={{ marginBottom: 100 }}>
         <h2 className="mb-4">Chatroom</h2>
         <div className="d-flex mb-3" style={{ gap: 6 }}>
+          <button className="btn btn-outline-secondary" style={{ padding: "0.375rem 0.75rem" }} onClick={() => navigate(`/class/${courseId}`)} title="Back to Course">
+            <FaArrowLeft />
+          </button>
           {baseRole === "PROFESSOR" && !recording && (
             <button className="btn btn-danger btn-sm" onClick={handleRecord}>Record Lecture</button>
           )}

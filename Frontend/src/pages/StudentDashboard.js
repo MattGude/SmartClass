@@ -26,22 +26,28 @@ const StudentDashboard = () => {
       const email = urlParams.get("email");
       const name = urlParams.get("name");
       const id = urlParams.get("id");
-      loginUser(email,"GLOBUS_SSO");
-      if(urlParams){
-        navigate("/student-dashboard");
-        window.location.reload();
-      }
+      loginUser(email, "GLOBUS_SSO");
 
       // Globus redirect case
       if (email && name && id) {
-            setItem("user", JSON.stringify(userPayload));
-            setItem("id", user.id);
-            setItem("username", user.username);
-            setItem("email", user.email);
-            setItem("baseRole", user.baseRole);
-            setItem("realName", user.realName);
-            setItem("createdAt", user.createdAt);
-            setItem("roles", JSON.stringify(user.roles));
+        // Construct userPayload from URL params
+        const userPayload = {
+          id,
+          username: name,
+          email,
+          baseRole: "STUDENT",
+          realName: name,
+          createdAt: new Date().toISOString(),
+          roles: ["STUDENT"]
+        };
+        setItem("user", JSON.stringify(userPayload));
+        setItem("id", userPayload.id);
+        setItem("username", userPayload.username);
+        setItem("email", userPayload.email);
+        setItem("baseRole", userPayload.baseRole);
+        setItem("realName", userPayload.realName);
+        setItem("createdAt", userPayload.createdAt);
+        setItem("roles", JSON.stringify(userPayload.roles));
 
         setUsername(name);
         setUserId(id);

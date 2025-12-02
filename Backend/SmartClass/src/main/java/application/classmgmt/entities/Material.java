@@ -1,5 +1,6 @@
 package application.classmgmt.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -19,10 +20,12 @@ public class Material {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "section_id")
+    @JsonIgnore
     private Section section;
 
     @Lob
     @Column(length = 1000000)
+    @JsonIgnore
     private byte[] data;
 
     // Getters

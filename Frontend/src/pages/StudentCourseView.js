@@ -52,7 +52,7 @@ const StudentCourseView = () => {
 
     const fetchMaterials = async () => {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/class/materials/${courseId}`);
+        const res = await apiFetch(`/api/class/materials/${courseId}`);
         if (res.ok) {
           const data = await res.json();
           setMaterials(data);
@@ -62,7 +62,7 @@ const StudentCourseView = () => {
 
     const fetchAnnouncements = async () => {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/class/announcements/${courseId}`);
+        const res = await apiFetch(`/api/class/announcements/${courseId}`);
         if (res.ok) {
           const data = await res.json();
           setAnnouncements(data);
@@ -285,10 +285,10 @@ const StudentCourseView = () => {
                             <span style={{ fontSize: '1.5rem' }} className="me-2">
                               {getFileIcon(material.fileType)}
                             </span>
-                            <h6 className="card-title mb-0" title={material.filename}>
-                              {material.filename.length > 20
-                                ? material.filename.substring(0, 20) + '...'
-                                : material.filename}
+                            <h6 className="card-title mb-0" title={material.fileName}>
+                              {material.fileName.length > 20
+                                ? material.fileName.substring(0, 20) + '...'
+                                : material.fileName}
                             </h6>
                           </div>
                           <p className="card-text small text-muted">

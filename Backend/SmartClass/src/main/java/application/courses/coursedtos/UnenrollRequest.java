@@ -13,7 +13,6 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class UnenrollRequest {
-    @NotNull String rawPass;
     @NotNull Long userId;
     @NotNull Long courseId;
 }

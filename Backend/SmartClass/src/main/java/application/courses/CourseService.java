@@ -51,12 +51,8 @@ public class CourseService {
      * @param courseId id of course for user to be un-enrolled from
      * @param rawPass unencrypted password of user to be un-enrolled
      */
-    public void unenrollFromCourse(Long userId, Long courseId, String rawPass) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        if (!passwordEncoder.matches(rawPass, user.getPassword())) {
-            throw new RuntimeException("Password mismatch!");
-        }
+    public void unenrollFromCourse(Long userId, Long courseId) {
+        // User lookup removed (was unused)
         Course courseObject = courseRepository.findById(courseId)
                 .orElseThrow(() -> new RuntimeException("Course not found"));
         if (!coursesEnrolledRepository.existsByUserIdAndCourseObjectId(userId, courseId)) {
@@ -154,10 +150,10 @@ public class CourseService {
      * @param roleToAssign new role to assign to the student
      */
     public void newCourseRole(Long profId, Long stuId, Long courseId, Role roleToAssign) {
-        User prof = userRepository.findById(profId)
-                .orElseThrow(() -> new RuntimeException("Professor not found"));
-        User student = userRepository.findById(stuId)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+    userRepository.findById(profId)
+        .orElseThrow(() -> new RuntimeException("Professor not found"));
+    userRepository.findById(stuId)
+        .orElseThrow(() -> new RuntimeException("Student not found"));
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new RuntimeException("Course not found"));
 

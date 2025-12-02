@@ -106,12 +106,6 @@ const StudentCourseView = () => {
   }, [courseId]);
 
  const handleUnenroll = async (courseId) => {
-  const rawPass = prompt("Enter your account password to confirm unenrollment:");
-  
-  if (!rawPass) {
-    return alert("Password is required to unenroll.");
-  }
-
   try {
     const response = await apiFetch(`/api/course/unenroll`, {
       method: "POST",
@@ -120,8 +114,7 @@ const StudentCourseView = () => {
       },
       body: JSON.stringify({
         userId: userId,  // Use the userId passed explicitly
-        courseId: courseId,  // Use the courseId passed explicitly
-        rawPass,
+        courseId: courseId  // Use the courseId passed explicitly
       }),
     });
 
@@ -131,7 +124,7 @@ const StudentCourseView = () => {
         navigate("/student-dashboard"); // Navigate to the student dashboard after unenrolling
       }, 500); // Give the reload some time before navigating
     } else {
-      alert("Failed to unenroll. Please check the password and try again.");
+      alert("Failed to unenroll. Please try again later.");
     }
   } catch (error) {
     console.error("Error unenrolling from course:", error);

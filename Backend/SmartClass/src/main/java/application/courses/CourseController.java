@@ -108,16 +108,15 @@ public class CourseController {
      */
     @PostMapping("/unenroll")
     public ResponseEntity<String> unenrollFromCourse(@Valid @RequestBody UnenrollRequest uer) {
-        courseService.unenrollFromCourse(
-                uer.getUserId(),
-                uer.getCourseId(),
-                uer.getRawPass()
-        );
-        String username = userRepository.findById(uer.getUserId())
-                .map(User::getUsername)
-                .orElse("Unknown user");
-        return ResponseEntity.ok("User " + username + " unenrolled from course: " +
-                uer.getCourseId());
+    courseService.unenrollFromCourse(
+        uer.getUserId(),
+        uer.getCourseId()
+    );
+    String username = userRepository.findById(uer.getUserId())
+        .map(User::getUsername)
+        .orElse("Unknown user");
+    return ResponseEntity.ok("User " + username + " unenrolled from course: " +
+        uer.getCourseId());
     }
 
     /**

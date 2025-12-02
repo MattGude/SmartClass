@@ -161,7 +161,7 @@ const StudentCourseView = () => {
         </div>
 
         <ul className="nav nav-tabs mb-3">
-          {["announcements", "questions", "forums", "students", "materials", "settings"].map((tab) => (
+          {["announcements", "forums", "students", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">
               <button
                 className={`nav-link ${activeTab === tab ? "active" : ""}`}

@@ -1,5 +1,6 @@
 package application.classmgmt.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,4 +21,11 @@ public class ForumPost {
     private Long userId;
     private Long parentId;
     private String imageUrl;
+
+    @Lob
+    @Column(length = 10000000)
+    @JsonIgnore
+    private byte[] imageData;
+
+    private String imageType;
 }

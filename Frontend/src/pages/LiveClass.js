@@ -50,8 +50,14 @@ const LiveClass = () => {
   const [userId, setUserId] = useState();
   const { conversationId, courseId } = useParams(); // <- read the room id and course/class id from URL!
   const [loadingHistory, setLoadingHistory] = useState(true);
-  const [recording, setRecording] = useState(false);
-  const [recordedMessages, setRecordedMessages] = useState([]);
+  const [recording, setRecording] = useState(() => {
+    const saved = localStorage.getItem(`liveclass_recording_${conversationId}`);
+    return saved === "true";
+  });
+  const [recordedMessages, setRecordedMessages] = useState(() => {
+    const saved = localStorage.getItem(`liveclass_recordedMessages_${conversationId}`);
+    return saved ? JSON.parse(saved) : [];
+  });
   const [showLectureNameModal, setShowLectureNameModal] = useState(false);
   const [lectureName, setLectureName] = useState("");
   const [showPastLectures, setShowPastLectures] = useState(false);
@@ -122,10 +128,24 @@ const LiveClass = () => {
         messageData = event.data;
       }
       
+      // If message is a clear chat command, clear for all participants
+      if (messageData && typeof messageData === "object" && messageData.type === "CLEAR_CHAT") {
+        setMessages([]);
+        setRecordedMessages([]);
+        localStorage.removeItem(`liveclass_recordedMessages_${conversationId}`);
+        localStorage.removeItem(`liveclass_recording_${conversationId}`);
+        return;
+      }
       setMessages((prev) => {
         const newMessages = [...prev, messageData];
         // If recording, save the message
-        if (recording) setRecordedMessages((rec) => [...rec, messageData]);
+        if (recording) {
+          setRecordedMessages((rec) => {
+            const updated = [...rec, messageData];
+            localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify(updated));
+            return updated;
+          });
+        }
         return newMessages;
       });
     };
@@ -169,9 +189,11 @@ const LiveClass = () => {
       conversationId: conversationId,
       message: `Starting ${lectureName}. From here all of the chats will be saved until the teacher clicks stop lecture.`
     };
-    socket.current.send(JSON.stringify(startMessage));
-    setRecording(true);
-    setRecordedMessages([]);
+  socket.current.send(JSON.stringify(startMessage));
+  setRecording(true);
+  setRecordedMessages([]);
+  localStorage.setItem(`liveclass_recording_${conversationId}`, "true");
+  localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify([]));
   };
   const handleSaveLecture = () => {
     if (lectureName.trim()) {
@@ -182,11 +204,10 @@ const LiveClass = () => {
 
   const handleStopRecord = async () => {
     setRecording(false);
-    
+    localStorage.setItem(`liveclass_recording_${conversationId}`, "false");
     // Filter recorded messages to only include strings (text messages)
     // Skip file objects since backend expects List<String>
     const textMessages = recordedMessages.filter(msg => typeof msg === 'string');
-    
     // Save lecture to backend
     const response = await apiFetch(`/api/lectures/save`, {
       method: "POST",
@@ -198,15 +219,14 @@ const LiveClass = () => {
         messages: textMessages
       })
     });
-    
     if (!response.ok) {
       console.error("Failed to save lecture:", response.status, response.statusText);
       const errorData = await response.json().catch(() => ({}));
       console.error("Error details:", errorData);
     }
-    
     setLectureName("");
     setRecordedMessages([]);
+    localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify([]));
     // Optionally refresh past lectures
     fetchPastLectures();
   };
@@ -234,6 +254,7 @@ const LiveClass = () => {
           {baseRole === "PROFESSOR" && recording && (
             <button className="btn btn-warning btn-sm" onClick={handleStopRecord}>Stop Recording</button>
           )}
+          {/* Clear Chat button removed */}
           <button className="btn btn-secondary btn-sm" onClick={() => { setShowPastLectures((v) => !v); if (!showPastLectures) fetchPastLectures(); }}>
             Past Lectures
           </button>

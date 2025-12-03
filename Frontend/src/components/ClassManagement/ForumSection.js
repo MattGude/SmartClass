@@ -9,6 +9,7 @@ const ForumSection = ({ classId }) => {
   const [forumPosts, setForumPosts] = useState([]);
   const [replyText, setReplyText] = useState({});
   const [replyAnonymous, setReplyAnonymous] = useState({});
+  const [replyImageFile, setReplyImageFile] = useState({});
   const [showReplyBox, setShowReplyBox] = useState({});
   const [expandedThreads, setExpandedThreads] = useState({});
   const [editingPostId, setEditingPostId] = useState(null);
@@ -86,28 +87,28 @@ const ForumSection = ({ classId }) => {
 
     if (!replyText[parentId]?.trim()) return;
 
-    const newReply = {
-      classId: classId,
-      postedBy: replyAnonymous[parentId] ? "Anonymous Student" : username,
-      realName: replyAnonymous[parentId] ? "Anonymous Student" : realName,
-      content: replyText[parentId],
-      timestamp: new Date().toISOString(),
-      userId: userId,
-      parentId: parentId,
-    };
+    const formData = new FormData();
+    formData.append("classId", classId);
+    formData.append("postedBy", replyAnonymous[parentId] ? "Anonymous Student" : username);
+    formData.append("realName", replyAnonymous[parentId] ? "Anonymous Student" : realName);
+    formData.append("content", replyText[parentId]);
+    formData.append("timestamp", new Date().toISOString());
+    formData.append("userId", userId);
+    formData.append("parentId", parentId);
+    if (replyImageFile[parentId]) {
+      formData.append("image", replyImageFile[parentId]);
+    }
 
     try {
       const response = await apiFetch(`/api/class/forum/post`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newReply),
+        body: formData,
       });
 
       if (response.ok) {
         await fetchForumPosts();
         setReplyText((prev) => ({ ...prev, [parentId]: "" }));
+        setReplyImageFile((prev) => ({ ...prev, [parentId]: null }));
         setShowReplyBox((prev) => ({ ...prev, [parentId]: false }));
         setExpandedThreads((prevExpanded) => ({
           ...prevExpanded,
@@ -306,9 +307,28 @@ const ForumSection = ({ classId }) => {
                   Post as Anonymous
                 </label>
               </div>
-              <button type="submit" className="btn btn-primary btn-sm">
-                Submit Reply
-              </button>
+              <div className="d-flex gap-2">
+                <button type="submit" className="btn btn-primary btn-sm">
+                  Submit Reply
+                </button>
+                <label className="btn btn-secondary btn-sm mb-0">
+                  Upload Image
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      setReplyImageFile({
+                        ...replyImageFile,
+                        [postId]: e.target.files[0],
+                      });
+                    }}
+                  />
+                </label>
+                {replyImageFile[postId] && (
+                  <span className="align-self-center text-success small">Image selected</span>
+                )}
+              </div>
             </form>
           )}
           {expandedThreads[postId] !== false &&

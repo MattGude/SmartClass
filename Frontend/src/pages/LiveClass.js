@@ -245,7 +245,18 @@ const LiveClass = () => {
       <div className="container mt-5" style={{ marginBottom: 100 }}>
         <h2 className="mb-4">Chatroom</h2>
         <div className="d-flex mb-3" style={{ gap: 6 }}>
-          <button className="btn btn-outline-secondary" style={{ padding: "0.375rem 0.75rem" }} onClick={() => navigate(`/class/${courseId}`)} title="Back to Course">
+          <button
+            className="btn btn-outline-secondary"
+            style={{ padding: "0.375rem 0.75rem" }}
+            onClick={() => {
+              if (baseRole === "PROFESSOR") {
+                navigate(`/manage/${courseId}`);
+              } else {
+                navigate(`/class/${courseId}`);
+              }
+            }}
+            title="Back to Course"
+          >
             <FaArrowLeft />
           </button>
           {baseRole === "PROFESSOR" && !recording && (

@@ -84,6 +84,8 @@ const TeacherDashboard = () => {
       courseName: classDetails.name,
       courseCode: courseCode,
       creatorId: creatorId,
+      subject: classDetails.subject,
+      description: classDetails.description,
     };
 
   

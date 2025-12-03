@@ -198,6 +198,8 @@ public class CourseService {
         Course course = new Course();
         course.setCourseName(cdt.getCourseName());
         course.setCourseCode(cdt.getCourseCode());
+        course.setSubject(cdt.getSubject());
+        course.setDescription(cdt.getDescription());
         course.setNumPeople(1);
         Course newSavedCourse = courseRepository.save(course);
 

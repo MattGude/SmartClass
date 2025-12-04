@@ -14,6 +14,7 @@ const ForumSection = ({ classId }) => {
   const [expandedThreads, setExpandedThreads] = useState({});
   const [editingPostId, setEditingPostId] = useState(null);
   const [editText, setEditText] = useState("");
+  const [expandedImage, setExpandedImage] = useState(null);
 
   const username = localStorage.getItem("username") || "Unknown Student";
   const realName = localStorage.getItem("realName") || "Unknown Student";
@@ -203,7 +204,17 @@ const ForumSection = ({ classId }) => {
                       <img
                         src={`${BACKEND_URL}${post.imageUrl}`}
                         alt="Forum Post"
-                        style={{ maxWidth: "300px", maxHeight: "180px", borderRadius: "8px", marginTop: "12px" }}
+                        onClick={() => setExpandedImage(`${BACKEND_URL}${post.imageUrl}`)}
+                        style={{
+                          maxWidth: "300px",
+                          maxHeight: "180px",
+                          borderRadius: "8px",
+                          marginTop: "12px",
+                          cursor: "pointer",
+                          transition: "transform 0.2s"
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
+                        onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1.0)")}
                       />
                     </div>
                   )}
@@ -393,6 +404,37 @@ const ForumSection = ({ classId }) => {
           renderPosts(forumPosts)
         )}
       </div>
+
+      {expandedImage && (
+        <div
+          className="expanded-image-overlay"
+          onClick={() => setExpandedImage(null)}
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.8)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 9999,
+            cursor: "zoom-out"
+          }}
+        >
+          <img
+            src={expandedImage}
+            alt="Expanded"
+            style={{
+              maxWidth: "95%",
+              maxHeight: "95%",
+              borderRadius: "12px",
+              boxShadow: "0 0 20px rgba(0,0,0,0.5)"
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };

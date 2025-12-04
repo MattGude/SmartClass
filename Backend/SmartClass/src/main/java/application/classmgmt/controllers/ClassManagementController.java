@@ -10,6 +10,7 @@ import application.classmgmt.services.ClassService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -37,12 +38,14 @@ public class ClassManagementController {
     @Autowired
     private ForumPostRepository forumPostRepository;
 
+    @PreAuthorize("@authz.canAccessCourse(#request.classId)")
     @PostMapping("/forum/post")
     public ResponseEntity<ForumPost> createForumPost(@RequestBody NewForumPostRequest request) {
         ForumPost createdPost = classService.createForumPost(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdPost);
     }
 
+    @PreAuthorize("@authz.canAccessCourse(classId)")
     @GetMapping("/forum/{classId}")
     public ResponseEntity<List<ForumPost>> getForumPosts(@PathVariable Long classId) {
         List<ForumPost> posts = classService.getForumPostsByClassId(classId);
@@ -97,11 +100,13 @@ public class ClassManagementController {
         return service.getMaterials();
     }
 
+    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @GetMapping("/materials/{courseId}")
     public List<Material> getMaterialsByCourse(@PathVariable Long courseId) {
         return service.getMaterialsByCourseId(courseId);
     }
 
+    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @PostMapping("/upload")
     public ResponseEntity<?> uploadMaterial(
             @RequestParam("file") MultipartFile file,
@@ -186,6 +191,7 @@ public class ClassManagementController {
     }
 
     // Section Management Endpoints
+    @PreAuthorize("@authz.canAccessCourse(#courseId")
     @GetMapping("/sections/{courseId}")
     public ResponseEntity<List<Section>> getSectionsByCourse(@PathVariable Long courseId) {
         try {
@@ -196,6 +202,7 @@ public class ClassManagementController {
         }
     }
 
+    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @PostMapping("/sections")
     public ResponseEntity<?> createSection(
             @RequestParam("name") String name,

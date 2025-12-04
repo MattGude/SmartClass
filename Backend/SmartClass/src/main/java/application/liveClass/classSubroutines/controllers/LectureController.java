@@ -3,6 +3,7 @@ package application.liveClass.classSubroutines.controllers;
 import application.liveClass.classSubroutines.dtos.LectureDTO;
 import application.liveClass.entities.Lecture;
 import application.liveClass.services.LectureService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class LectureController {
      * @param lectureDTO - the lecture data to save
      * @return - the saved lecture
      */
+    @PreAuthorize("@authz.canAccessCourse(#request.classId)")
     @PostMapping("/save")
     public Lecture saveLecture(@RequestBody LectureDTO lectureDTO) {
         System.out.println("Saving lecture: " + lectureDTO.getName() + " for class: " + lectureDTO.getClassId() + " and conversation: " + lectureDTO.getConversationId());
@@ -49,6 +51,7 @@ public class LectureController {
      * @param classId - the class ID
      * @return - list of lectures
      */
+    @PreAuthorize("@authz.canAccessCourse(#classId)")
     @GetMapping("/class/{classId}")
     public List<Lecture> getLecturesByClass(@PathVariable Long classId) {
         System.out.println("Getting lectures for class: " + classId);
@@ -61,6 +64,7 @@ public class LectureController {
      * @param classId - the class ID
      * @return - list of lectures
      */
+    @PreAuthorize("@authz.canAccessCourse(#classId)")
     @GetMapping("/conversation/{conversationId}/class/{classId}")
     public List<Lecture> getLecturesByConversationAndClass(@PathVariable Long conversationId, @PathVariable Long classId) {
         System.out.println("Getting lectures for conversation: " + conversationId + " and class: " + classId);

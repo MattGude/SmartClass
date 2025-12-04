@@ -116,6 +116,7 @@ const ForumSection = ({ classId }) => {
           [parentId]: true,
         }));
       } else {
+        console.log(response.text)
         console.error("Failed to post reply");
       }
     } catch (error) {
@@ -218,6 +219,16 @@ const ForumSection = ({ classId }) => {
                       />
                     </div>
                   )}
+
+                  {/* {post.imageUrl && (
+                    <div className="mb-2 d-flex justify-content-center">
+                      <img
+                        src={`${BACKEND_URL}${post.imageUrl}`}
+                        alt="Forum Post"
+                        style={{ maxWidth: "300px", maxHeight: "180px", borderRadius: "8px", marginTop: "12px" }}
+                      />
+                    </div>
+                  )} */}
                 </div>
               </>
             )}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { apiFetch } from "../../utils/apiFetch";
 import { BACKEND_URL } from "../../config";
+import imageCompression from "browser-image-compression"
 
 const ForumSection = ({ classId }) => {
   const [questionText, setQuestionText] = useState("");
@@ -21,6 +22,22 @@ const ForumSection = ({ classId }) => {
   const userId = localStorage.getItem("id");
 
   // console.log(realName);
+
+  async function compressImage(file) {
+    const options = {
+      maxSizeMB: 0.5,
+      maxWidthOrHeight: 1920,
+      useWebWorker: true,
+    };
+
+    try {
+      const compressed = await imageCompression(file, options);
+      return compressed;
+    } catch (err) {
+      console.error("Image compression failed:", err);
+      return file;
+    }
+  }
 
   const fetchForumPosts = async () => {
     try {
@@ -219,16 +236,6 @@ const ForumSection = ({ classId }) => {
                       />
                     </div>
                   )}
-
-                  {/* {post.imageUrl && (
-                    <div className="mb-2 d-flex justify-content-center">
-                      <img
-                        src={`${BACKEND_URL}${post.imageUrl}`}
-                        alt="Forum Post"
-                        style={{ maxWidth: "300px", maxHeight: "180px", borderRadius: "8px", marginTop: "12px" }}
-                      />
-                    </div>
-                  )} */}
                 </div>
               </>
             )}
@@ -339,11 +346,15 @@ const ForumSection = ({ classId }) => {
                     type="file"
                     accept="image/*"
                     style={{ display: "none" }}
-                    onChange={(e) => {
-                      setReplyImageFile({
-                        ...replyImageFile,
-                        [postId]: e.target.files[0],
-                      });
+                    onChange={async (e) => {
+                      const file = e.target.files[0];
+                      if (file) {
+                        const compressed = await compressImage(file);
+                        setReplyImageFile({
+                          ...replyImageFile,
+                          [postId]: compressed,
+                        });
+                      }
                     }}
                   />
                 </label>
@@ -397,8 +408,12 @@ const ForumSection = ({ classId }) => {
               type="file"
               accept="image/*"
               style={{ display: "none" }}
-              onChange={(e) => {
-                setImageFile(e.target.files[0]);
+              onChange={async (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                  const compressed = await compressImage(file);
+                  setImageFile(compressed);
+                }
               }}
             />
           </label>

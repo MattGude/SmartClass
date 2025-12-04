@@ -37,7 +37,6 @@ const StudentsList = ({ students }) => {
             >
               <div>
                 <div>{student.username}</div>
-                <small className="text-muted">{student.email}</small>
               </div>
               <span className="badge bg-primary">{student.courseRole}</span>
             </div>

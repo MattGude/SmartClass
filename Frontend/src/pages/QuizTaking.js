@@ -63,6 +63,7 @@ const QuizTaking = () => {
   const convertToPng = async (file) => {
     return new Promise((resolve, reject) => {
       const img = new Image();
+
       img.onload = () => {
         const canvas = document.createElement("canvas");
         canvas.width = img.width;
@@ -78,18 +79,20 @@ const QuizTaking = () => {
               return;
             }
 
-            const pngFile = new File([blob], file.name.replace(/\.(jpe?g)$/i, ".png"), {
-              type: "image/png"
-            });
+            const pngFile = new File(
+              [blob],
+              file.name.replace(/\.(jpe?g)$/i, ".png"),
+              { type: "image/png" }
+            );
+
             resolve(pngFile);
           },
           "image/png",
-          1.0 // high quality PNG
+          0.92 // PNG doesn't use quality, but Chrome needs this param
         );
       };
 
       img.onerror = reject;
-
       img.src = URL.createObjectURL(file);
     });
   };
@@ -99,39 +102,40 @@ const QuizTaking = () => {
 
     try {
       const isImage = file.type.startsWith("image/");
-      let finalFile = file;
+      let processedFile = file;
 
       if (isImage) {
-        // Only compress if needed
-        if (file.size > 1 * 1024 * 1024) {
+        // Step 1: Compress the image if it's large
+        if (file.size > 800 * 1024) {   // compress if > 800KB
           const options = {
-            maxSizeMB: 1,
-            maxWidthOrHeight: 1600,
+            maxSizeMB: 0.8,             // aim for < 800KB
+            maxWidthOrHeight: 1600,     // reasonable resize
             useWebWorker: true
           };
-          finalFile = await imageCompression(file, options);
+
+          processedFile = await imageCompression(processedFile, options);
         }
 
-        // Convert JPG → PNG (because backend displays PNG correctly)
+        // Step 2: If JPEG, convert to PNG after compression
         if (
-          finalFile.type === "image/jpeg" ||
-          finalFile.type === "image/jpg"
+          processedFile.type === "image/jpeg" ||
+          processedFile.type === "image/jpg"
         ) {
-          finalFile = await convertToPng(finalFile);
+          processedFile = await convertToPng(processedFile);
         }
       }
 
+      // Save final result into uploadedFiles
       setUploadedFiles(prev => ({
         ...prev,
-        [questionId]: finalFile
+        [questionId]: processedFile
       }));
 
     } catch (err) {
-      console.error("Image conversion/compression failed:", err);
+      console.error("Image processing failed:", err);
       setError("Could not process image. Try again.");
     }
   };
-
 
   const handleNext = () => {
     if (currentQuestionIndex < quiz.questions.length - 1) {

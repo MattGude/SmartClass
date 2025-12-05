@@ -387,4 +387,28 @@ public class QuizController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    /**
+     * Download quiz participation report as Excel file
+     * 
+     * @param quizId the quiz ID
+     * @return Excel file with participation data
+     */
+    @GetMapping("/{quizId}/participation/download")
+    public ResponseEntity<byte[]> downloadQuizParticipation(@PathVariable Long quizId) {
+        try {
+            byte[] excelData = quizService.generateQuizParticipationReport(quizId);
+            
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+            headers.setContentDispositionFormData("attachment", "quiz_" + quizId + "_participation.xlsx");
+            
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(excelData);
+        } catch (Exception e) {
+            System.err.println("[QuizController] Error generating participation report: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
 }

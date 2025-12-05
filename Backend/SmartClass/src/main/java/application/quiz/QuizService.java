@@ -19,6 +19,8 @@ import application.user.User;
 import application.user.usersubroutines.UserRepository;
 import jakarta.transaction.Transactional;
 
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.HttpStatus;
@@ -26,8 +28,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -1185,5 +1190,67 @@ public class QuizService {
      */
     public StudentAnswer getStudentAnswer(Long answerId) {
         return studentAnswerRepository.findById(answerId).orElse(null);
+    }
+
+    /**
+     * Generate Excel report of quiz participation sorted by ISU Net ID
+     * 
+     * @param quizId the quiz ID
+     * @return byte array of the Excel file
+     * @throws IOException if Excel generation fails
+     */
+    public byte[] generateQuizParticipationReport(Long quizId) throws IOException {
+        // Get all attempts for this quiz
+        List<QuizAttempt> attempts = quizAttemptRepository.findByQuizId(quizId);
+
+        // Filter completed attempts and sort by username (ISU Net ID) alphabetically
+        List<QuizAttempt> completedAttempts = attempts.stream()
+                .filter(attempt -> attempt.getCompletedAt() != null)
+                .sorted(Comparator.comparing(attempt -> attempt.getStudent().getUsername().toLowerCase()))
+                .collect(Collectors.toList());
+
+        // Create Excel workbook
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Quiz Participation");
+
+        // Create header style
+        CellStyle headerStyle = workbook.createCellStyle();
+        Font headerFont = workbook.createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+        headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Create header row
+        Row headerRow = sheet.createRow(0);
+        String[] headers = {"ISU Net ID", "Full Name", "Email"};
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+            cell.setCellStyle(headerStyle);
+        }
+
+        // Fill data rows
+        int rowNum = 1;
+        for (QuizAttempt attempt : completedAttempts) {
+            Row row = sheet.createRow(rowNum++);
+            User student = attempt.getStudent();
+            
+            row.createCell(0).setCellValue(student.getUsername());
+            row.createCell(1).setCellValue(student.getRealName() != null ? student.getRealName() : "N/A");
+            row.createCell(2).setCellValue(student.getEmail());
+        }
+
+        // Auto-size columns
+        for (int i = 0; i < headers.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        // Write to byte array
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        workbook.write(outputStream);
+        workbook.close();
+
+        return outputStream.toByteArray();
     }
 }

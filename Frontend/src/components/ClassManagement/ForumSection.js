@@ -3,7 +3,7 @@ import { apiFetch } from "../../utils/apiFetch";
 import { BACKEND_URL } from "../../config";
 import imageCompression from "browser-image-compression"
 
-const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
+const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) => {
   const [questionText, setQuestionText] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [attachmentFile, setAttachmentFile] = useState(null);
@@ -27,12 +27,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
   
   // Forum titles and descriptions
   const forumConfig = {
-    qa: {
-      title: "Lecture Questions",
-      description: "Instructor posts questions for the class",
-      placeholder: "Post a question for your students...",
-      allowStudentPosts: false
-    },
     discussion: {
       title: "Student Discussion",
       description: "Discuss course topics with your classmates",
@@ -41,7 +35,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
     }
   };
 
-  const config = forumConfig[forumType] || forumConfig.qa;
+  const config = forumConfig[forumType] || forumConfig.discussion;
   const canPost = isProfessor || config.allowStudentPosts;
 
   // console.log(realName);
@@ -512,7 +506,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
 
           <div className="d-flex gap-2">
             <button type="submit" className="btn btn-primary">
-              Post {forumType === "qa" ? "Question" : "Discussion"}
+              Post Discussion
             </button>
             <label className="btn btn-secondary mb-0">
               Upload Image

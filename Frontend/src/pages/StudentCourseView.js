@@ -197,13 +197,10 @@ const StudentCourseView = () => {
         <div className="container py-5 mt-5">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
-          <div style={{ flexShrink: 0 }}>
-            <Link to={`/class/${classData.courseId}/live-chat/${classData.conversationId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
-          </div>
         </div>
 
         <ul className="nav nav-tabs mb-3">
-          {["announcements", "q&a", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
+          {["announcements", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">
               <button
                 className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -239,15 +236,6 @@ const StudentCourseView = () => {
               ))
             )}
           </div>
-        )}
-
-        {activeTab === "q&a" && (
-          <ForumSection
-            user={currentUser}
-            classId={courseId}
-            isActive={activeTab === "q&a"}
-            forumType="qa"
-          />
         )}
 
         {activeTab === "discussion" && (

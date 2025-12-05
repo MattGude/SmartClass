@@ -645,7 +645,7 @@ const handleEditAnnouncement = (announcement) => {
         </div>
   
           <ul className="nav nav-tabs mb-3">
-            {["announcements", "q&a", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
+            {["announcements", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
               <li key={tab} className="nav-item">
                 <button
                   className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -662,15 +662,6 @@ const handleEditAnnouncement = (announcement) => {
             <h5 className="fw-bold mb-3">Enrolled Students</h5>
             <StudentsList students={classData?.enrolledUsers || []} />
           </div>
-        )}
-
-        {activeTab === "q&a" && (
-          <ForumSection
-            user={currentUser}
-            classId={courseId}
-            isActive={activeTab === "q&a"}
-            forumType="qa"
-          />
         )}
 
         {activeTab === "discussion" && (

@@ -531,14 +531,8 @@ const QuizResults = () => {
               >
                 <i className="bi bi-arrow-left"></i> Back to Course
               </button>
-              <button
-                className="btn btn-outline-primary"
-                onClick={() => window.print()}
-              >
-                <i className="bi bi-printer"></i> Print Results
-              </button>
             </div>
-            
+
             {expandedImage && (
               <div
                 className="expanded-image-overlay"

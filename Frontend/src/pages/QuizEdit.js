@@ -19,9 +19,14 @@ export default function QuizEdit() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   // Fetch existing quiz data
   useEffect(() => {
+    // Scroll to top when component mounts
+    window.scrollTo(0, 0);
+    
     const fetchQuiz = async () => {
       try {
         const response = await fetch(`${BACKEND_URL}/api/quiz/${quizId}`);
@@ -35,9 +40,17 @@ export default function QuizEdit() {
           if (quizData.questions && Array.isArray(quizData.questions)) {
             const transformedQuestions = quizData.questions.map((q, index) => {
               console.log("Processing question:", q);
+              
+              // Map backend type to frontend type
+              let frontendType = q.type;
+              if (q.type === 'mc') frontendType = 'multchoice';
+              else if (q.type === 'multi') frontendType = 'selectmultiple';
+              else if (q.type === 'tf') frontendType = 'truefalse';
+              else if (q.type === 'writein') frontendType = 'writein';
+              
               return {
                 id: Date.now() + index, // Generate unique IDs
-                type: q.type,
+                type: frontendType,
                 data: {
                   question: q.question,
                   options: q.options || [],
@@ -130,6 +143,7 @@ export default function QuizEdit() {
 
     console.log("Sending quiz update:", JSON.stringify(quizData, null, 2));
 
+    setSaving(true);
     try {
       const response = await fetch(`${BACKEND_URL}/api/quiz/${quizId}`, {
         method: "PUT",
@@ -138,11 +152,15 @@ export default function QuizEdit() {
       });
 
       if (response.ok) {
-        const result = await response.text();
-        console.log("Quiz updated:", result);
-        // Redirect back to the course management page (quiz tab) with success message
-        navigate(`/manage/${courseId}`, { state: { activeTab: "quizzes", successMessage: "Quiz Updated Successfully!" } });
+        console.log("Quiz updated successfully");
+        setSaving(false);
+        setSaved(true);
+        // Show "Saved!" for 1 second before navigating
+        setTimeout(() => {
+          navigate(`/manage/${courseId}`, { state: { activeTab: "quizzes", successMessage: "Quiz Updated Successfully!" } });
+        }, 2000);
       } else {
+        setSaving(false);
         const errorText = await response.text();
         console.error("Failed to update quiz:", response.status, errorText);
         try {
@@ -159,6 +177,7 @@ export default function QuizEdit() {
         }
       }
     } catch (error) {
+      setSaving(false);
       console.error("Error updating quiz:", error);
       setError("Error updating quiz. Please try again.");
     }
@@ -292,13 +311,15 @@ export default function QuizEdit() {
               Cancel
             </button>
             <button
-              className="btn btn-primary btn-lg"
+              className={`btn btn-lg ${
+                saved ? "btn-success" : "btn-primary"
+              }`}
               onClick={handleSubmit}
               disabled={
-                !courseId || !quizName.trim() || components.length === 0
+                !courseId || !quizName.trim() || components.length === 0 || saving || saved
               }
             >
-              Update Quiz
+              {saving ? "Saving..." : saved ? "Saved!" : "Update Quiz"}
             </button>
           </div>
         </div>

@@ -231,6 +231,16 @@ public class QuizService {
             // Update quiz name
             quiz.setQuizName(request.getQuizName().trim());
 
+            // Delete student answers for existing questions first
+            for (Question question : quiz.getQuestions()) {
+                // Find all student answers for this question
+                studentAnswerRepository.deleteAll(
+                    studentAnswerRepository.findAll().stream()
+                        .filter(ans -> ans.getQuestion().getId() == question.getId())
+                        .collect(Collectors.toList())
+                );
+            }
+
             // Delete existing questions
             questionRepository.deleteAll(quiz.getQuestions());
             quiz.getQuestions().clear();
@@ -445,9 +455,9 @@ public class QuizService {
             }
             dto.setOptions(options);
 
-            if ("multchoice".equals(dto.getType())) {
+            if ("mc".equals(dto.getType())) {
                 dto.setCorrectAnswer(String.valueOf(data.getInt("correctAnswer")));
-            } else {
+            } else if ("multi".equals(dto.getType())) {
                 JSONArray answersArray = data.getJSONArray("correctAnswers");
                 int[] answers = new int[answersArray.length()];
                 for (int i = 0; i < answersArray.length(); i++) {
@@ -560,6 +570,7 @@ public class QuizService {
             attempt.setQuiz(quiz);
             attempt.setStudent(student);
             attempt.setTotalQuestions(quiz.getQuestions().size());
+            attempt.setStartedAt(java.time.LocalDateTime.now());
         }
 
         return quizAttemptRepository.save(attempt);
@@ -787,11 +798,16 @@ public class QuizService {
         dto.setTotalQuestions(attempt.getTotalQuestions());
 
         // Convert answers to question results
+        System.out.println("[QuizService] Converting attempt to DTO - answers: " + 
+            (attempt.getAnswers() != null ? attempt.getAnswers().size() : "null"));
         if (attempt.getAnswers() != null) {
             List<QuestionResultDTO> questionResults = attempt.getAnswers().stream()
                     .map(this::convertAnswerToQuestionResult)
                     .collect(Collectors.toList());
             dto.setQuestionResults(questionResults);
+            System.out.println("[QuizService] Set " + questionResults.size() + " question results in DTO");
+        } else {
+            System.err.println("[QuizService] WARNING: attempt.getAnswers() is null!");
         }
 
         return dto;
@@ -826,11 +842,8 @@ public class QuizService {
                 case SELECTMULTIPLE:
                     if (questionData.has("correctAnswers")) {
                         JSONArray correctAnswers = questionData.getJSONArray("correctAnswers");
-                        String[] answers = new String[correctAnswers.length()];
-                        for (int i = 0; i < correctAnswers.length(); i++) {
-                            answers[i] = correctAnswers.get(i).toString();
-                        }
-                        dto.setCorrectAnswer(String.join(", ", answers));
+                        // Send as JSON array string so frontend can parse and map to option text
+                        dto.setCorrectAnswer(correctAnswers.toString());
                     }
                     break;
 
@@ -856,6 +869,54 @@ public class QuizService {
         }
 
         return dto;
+    }
+
+    /**
+     * Manually grade a question for a student's quiz attempt
+     * 
+     * @param attemptId      the quiz attempt ID
+     * @param questionId     the question ID
+     * @param pointsAwarded  the points to award (0 or 1)
+     * @return updated quiz attempt DTO
+     */
+    @Transactional
+    public QuizAttemptDTO manuallyGradeQuestion(Long attemptId, Long questionId, Integer pointsAwarded) {
+        System.out.println("[QuizService] Manual grading: attemptId=" + attemptId 
+                + ", questionId=" + questionId + ", points=" + pointsAwarded);
+
+        // Find the quiz attempt
+        QuizAttempt attempt = quizAttemptRepository.findByIdWithDetails(attemptId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz attempt not found"));
+
+        // Find the student answer for this question
+        StudentAnswer studentAnswer = attempt.getAnswers().stream()
+                .filter(ans -> ans.getQuestion().getId() == questionId)
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, 
+                        "Answer not found for question " + questionId));
+
+        // Update the isCorrect field based on points awarded
+        boolean wasCorrect = studentAnswer.getIsCorrect();
+        boolean isCorrectNow = pointsAwarded == 1;
+        studentAnswer.setIsCorrect(isCorrectNow);
+        studentAnswerRepository.save(studentAnswer);
+
+        // Recalculate the total score for this attempt
+        int newScore = 0;
+        for (StudentAnswer ans : attempt.getAnswers()) {
+            if (ans.getIsCorrect() != null && ans.getIsCorrect()) {
+                newScore++;
+            }
+        }
+        
+        attempt.setScore(newScore);
+        quizAttemptRepository.save(attempt);
+
+        System.out.println("[QuizService] Updated score from " + (wasCorrect ? "correct" : "incorrect") 
+                + " to " + (isCorrectNow ? "correct" : "incorrect") 
+                + ", new total score: " + newScore + "/" + attempt.getTotalQuestions());
+
+        return convertAttemptToDTO(attempt);
     }
 
     /**

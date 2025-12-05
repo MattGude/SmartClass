@@ -811,7 +811,7 @@ const handleEditAnnouncement = (announcement) => {
                                 {attempt.completedAt && (
                                   <button
                                     className="btn btn-outline-primary btn-sm"
-                                    onClick={() => window.open(`/quiz/results/${attempt.id}`, '_blank')}
+                                    onClick={() => navigate(`/quiz/results/${attempt.id}`)}
                                   >
                                     <i className="bi bi-eye"></i> View Details
                                   </button>

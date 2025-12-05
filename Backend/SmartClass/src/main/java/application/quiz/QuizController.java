@@ -7,6 +7,7 @@ import application.quiz.quizdtos.QuestionDTO;
 import application.quiz.quizdtos.QuizSubmissionRequest;
 import application.quiz.quizdtos.QuizAttemptDTO;
 import application.quiz.quizdtos.QuizTakingDTO;
+import application.quiz.quizdtos.ManualGradeRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -245,6 +246,37 @@ public class QuizController {
             @PathVariable Long quizId) {
         List<QuizAttemptDTO> attempts = quizService.getStudentQuizAttempts(studentId, quizId);
         return ResponseEntity.ok(attempts);
+    }
+
+    /**
+     * Manually grade a question in a quiz attempt
+     * 
+     * @param request the manual grading request
+     * @return updated quiz attempt with new scores
+     */
+    @PutMapping("/attempt/grade")
+    public ResponseEntity<QuizAttemptDTO> manuallyGradeQuestion(@Valid @RequestBody ManualGradeRequest request) {
+        try {
+            System.out.println("[QuizController] Manual grading request: attemptId=" + request.getAttemptId()
+                    + ", questionId=" + request.getQuestionId() 
+                    + ", points=" + request.getPointsAwarded());
+            QuizAttemptDTO result = quizService.manuallyGradeQuestion(
+                    request.getAttemptId(), 
+                    request.getQuestionId(), 
+                    request.getPointsAwarded());
+            return ResponseEntity.ok(result);
+        } catch (org.springframework.web.server.ResponseStatusException rse) {
+            String reason = rse.getReason() != null ? rse.getReason() : rse.getClass().getSimpleName();
+            System.err.println("[QuizController] Manual grading failed: " + reason);
+            return ResponseEntity.status(rse.getStatusCode()).body(null);
+        } catch (Exception e) {
+            String message = e.getMessage() != null && !e.getMessage().isEmpty()
+                    ? e.getMessage()
+                    : e.getClass().getSimpleName();
+            System.err.println("[QuizController] Unexpected error during manual grading: " + message);
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(null);
+        }
     }
 
     /**

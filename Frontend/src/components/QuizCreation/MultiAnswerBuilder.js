@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 
 export default function MultiAnswerBuilder({ data, onChange }) {
+  const [componentId] = useState(() => `multi-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
   const [question, setQuestion] = useState(data?.question || "");
   const [options, setOptions] = useState(data?.options || ["", ""]); // start with two options
   const [correctAnswers, setCorrectAnswers] = useState(
@@ -77,7 +78,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
           <div className="input-group-text">
             <input
               type="checkbox"
-              id={`correct-answer-${index}`}
+              id={`${componentId}-correct-answer-${index}`}
               checked={correctAnswers.includes(index)}
               onChange={() => toggleCorrectAnswer(index)}
             />

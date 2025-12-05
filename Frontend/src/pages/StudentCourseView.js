@@ -102,8 +102,10 @@ const StudentCourseView = () => {
               const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
               if (attemptRes.ok) {
                 const attempts = await attemptRes.json();
-                if (attempts.length > 0) {
-                  attemptsMap[quiz.id] = attempts[0]; // Get most recent attempt
+                // Only use completed attempts
+                const completedAttempt = attempts.find(a => a.completedAt);
+                if (completedAttempt) {
+                  attemptsMap[quiz.id] = completedAttempt;
                 }
               }
             } catch (err) {

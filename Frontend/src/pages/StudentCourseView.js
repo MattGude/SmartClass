@@ -136,17 +136,9 @@ const StudentCourseView = () => {
   // auto-refresh quizzes
   useEffect(() => {
     if (activeTab === "quizzes") {
-      console.log("[QUIZ AUTO-REFRESH] Active — starting interval");
-
       const interval = setInterval(() => {
-        console.log("[QUIZ AUTO-REFRESH] Refreshing quizzes...");
         fetchQuizzes();
       }, 5000);
-
-      return () => {
-        console.log("[QUIZ AUTO-REFRESH] Stopped — clearing interval");
-        clearInterval(interval);
-      };
     }
   }, [activeTab, courseId, userId]);
 

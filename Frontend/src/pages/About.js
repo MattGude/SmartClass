@@ -8,6 +8,7 @@ const About = () => {
     <div>
       <Navbar />
 
+      {/* fix */}
       {/* About Us Section */}
       <div className="container about-container">
         <h1>About SmartClass</h1>

@@ -6,7 +6,6 @@ import { BACKEND_WS } from "../config.js";
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiFetch } from "../utils/apiFetch";
 import { getItem } from "../utils/localStorage";
-import {parse} from "@babel/core";
 
 const LiveClass = () => {
   const navigate = useNavigate();

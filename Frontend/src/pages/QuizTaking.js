@@ -59,12 +59,78 @@ const QuizTaking = () => {
     }));
   };
 
-  const handleFileChange = (questionId, file) => {
-    setUploadedFiles(prev => ({
-      ...prev,
-      [questionId]: file
-    }));
+  const convertToPng = async (file) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error("PNG conversion failed"));
+              return;
+            }
+
+            const pngFile = new File([blob], file.name.replace(/\.(jpe?g)$/i, ".png"), {
+              type: "image/png"
+            });
+            resolve(pngFile);
+          },
+          "image/png",
+          1.0 // high quality PNG
+        );
+      };
+
+      img.onerror = reject;
+
+      img.src = URL.createObjectURL(file);
+    });
   };
+
+  const handleFileChange = async (questionId, file) => {
+    if (!file) return;
+
+    try {
+      const isImage = file.type.startsWith("image/");
+      let finalFile = file;
+
+      if (isImage) {
+        // Only compress if needed
+        if (file.size > 1 * 1024 * 1024) {
+          const options = {
+            maxSizeMB: 1,
+            maxWidthOrHeight: 1600,
+            useWebWorker: true
+          };
+          finalFile = await imageCompression(file, options);
+        }
+
+        // Convert JPG → PNG (because backend displays PNG correctly)
+        if (
+          finalFile.type === "image/jpeg" ||
+          finalFile.type === "image/jpg"
+        ) {
+          finalFile = await convertToPng(finalFile);
+        }
+      }
+
+      setUploadedFiles(prev => ({
+        ...prev,
+        [questionId]: finalFile
+      }));
+
+    } catch (err) {
+      console.error("Image conversion/compression failed:", err);
+      setError("Could not process image. Try again.");
+    }
+  };
+
 
   const handleNext = () => {
     if (currentQuestionIndex < quiz.questions.length - 1) {

@@ -99,7 +99,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
     const formData = new FormData();
     formData.append("classId", classId);
     formData.append("postedBy", isAnonymous ? "Anonymous Student" : username);
-    formData.append("realName", isAnonymous ? "Anonymous Student" : realName);
+    formData.append("realName", realName); // Always send real name
     formData.append("content", questionText);
     formData.append("timestamp", new Date().toISOString());
     formData.append("userId", userId);
@@ -141,7 +141,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
     const formData = new FormData();
     formData.append("classId", classId);
     formData.append("postedBy", replyAnonymous[parentId] ? "Anonymous Student" : username);
-    formData.append("realName", replyAnonymous[parentId] ? "Anonymous Student" : realName);
+    formData.append("realName", realName); // Always send real name
     formData.append("content", replyText[parentId]);
     formData.append("timestamp", new Date().toISOString());
     formData.append("userId", userId);
@@ -324,7 +324,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
           </div>
           <p className="text-secondary mt-2">
             {post.parentId ? "Replied by: " : "Asked by: "}
-            {post.postedBy === "Anonymous Student"
+            {post.postedBy === "Anonymous Student" && !isProfessor
               ? "Anonymous Student"
               : post.realName}
           </p>

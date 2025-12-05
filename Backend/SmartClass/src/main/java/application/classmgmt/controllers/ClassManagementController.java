@@ -43,8 +43,15 @@ public class ClassManagementController {
     private UserRepository userRepository;
 
     @GetMapping("/forum/{classId}")
-    public ResponseEntity<List<ForumPost>> getForumPosts(@PathVariable Long classId) {
-        List<ForumPost> posts = classService.getForumPostsByClassId(classId);
+    public ResponseEntity<List<ForumPost>> getForumPosts(
+            @PathVariable Long classId,
+            @RequestParam(value = "forumType", required = false) String forumType) {
+        List<ForumPost> posts;
+        if (forumType != null && !forumType.isEmpty()) {
+            posts = forumPostRepository.findByClassIdAndForumTypeOrderByTimestampDesc(classId, forumType);
+        } else {
+            posts = classService.getForumPostsByClassId(classId);
+        }
         return ResponseEntity.ok(posts);
     }
 

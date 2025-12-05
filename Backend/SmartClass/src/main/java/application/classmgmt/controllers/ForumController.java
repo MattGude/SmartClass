@@ -25,6 +25,7 @@ public class ForumController {
             @RequestParam("timestamp") String timestamp,
             @RequestParam("userId") Long userId,
             @RequestParam(value = "parentId", required = false) Long parentId,
+            @RequestParam(value = "forumType", defaultValue = "qa") String forumType,
             @RequestParam(value = "image", required = false) MultipartFile image,
             @RequestParam(value = "file", required = false) MultipartFile file
     ) {
@@ -37,6 +38,7 @@ public class ForumController {
             post.setTimestamp(timestamp);
             post.setUserId(userId);
             post.setParentId(parentId);
+            post.setForumType(forumType);
 
             // Store image in database if provided
             if (image != null && !image.isEmpty()) {

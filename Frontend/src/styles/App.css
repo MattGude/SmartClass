@@ -1,14 +1,19 @@
-html, body {
-    height: 100%;
-    margin: 0;
-  }
-  
-  .page-wrapper {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .content-wrap {
-    flex: 1;
-  }
+html {
+  overflow-y: auto;
+}
+
+body,
+#root {
+  margin: 0;
+  padding: 0;
+}
+
+.page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.content-wrap {
+  flex: 1;
+}

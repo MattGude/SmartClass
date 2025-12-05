@@ -20,6 +20,7 @@ public class ForumPost {
     private String timestamp;
     private Long userId;
     private Long parentId;
+    private String forumType;
     private String imageUrl;
 
     @Lob

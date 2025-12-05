@@ -25,7 +25,8 @@ public class ForumController {
             @RequestParam("timestamp") String timestamp,
             @RequestParam("userId") Long userId,
             @RequestParam(value = "parentId", required = false) Long parentId,
-            @RequestParam(value = "image", required = false) MultipartFile image
+            @RequestParam(value = "image", required = false) MultipartFile image,
+            @RequestParam(value = "file", required = false) MultipartFile file
     ) {
         try {
             ForumPost post = new ForumPost();
@@ -41,6 +42,14 @@ public class ForumController {
             if (image != null && !image.isEmpty()) {
                 post.setImageData(image.getBytes());
                 post.setImageType(image.getContentType());
+            }
+
+            // Store general file in database if provided
+            if (file != null && !file.isEmpty()) {
+                post.setFileData(file.getBytes());
+                post.setFileName(file.getOriginalFilename());
+                post.setFileType(file.getContentType());
+                post.setFileSize(file.getSize());
             }
 
             ForumPost saved = forumPostRepository.save(post);
@@ -71,6 +80,25 @@ public class ForumController {
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType(post.getImageType()))
                     .body(post.getImageData());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/file/{postId}")
+    public ResponseEntity<byte[]> downloadForumFile(@PathVariable Long postId) {
+        try {
+            ForumPost post = forumPostRepository.findById(postId)
+                    .orElseThrow(() -> new RuntimeException("Post not found"));
+
+            if (post.getFileData() == null || post.getFileData().length == 0) {
+                return ResponseEntity.notFound().build();
+            }
+
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "attachment; filename=\"" + post.getFileName() + "\"")
+                    .contentType(MediaType.parseMediaType(post.getFileType()))
+                    .body(post.getFileData());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }

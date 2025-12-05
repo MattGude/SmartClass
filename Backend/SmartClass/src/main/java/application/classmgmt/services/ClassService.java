@@ -38,7 +38,7 @@ public class ClassService {
         return forumPostRepository.findAll();
     }
 
-    public ForumPost createForumPost(NewForumPostRequest request) {
+    public ForumPost createForumPost(NewForumPostRequest request, MultipartFile image, MultipartFile file) throws IOException {
         ForumPost post = new ForumPost();
         post.setClassId(request.getClassId());
         post.setPostedBy(request.getPostedBy());
@@ -47,7 +47,31 @@ public class ClassService {
         post.setTimestamp(request.getTimestamp());
         post.setUserId(request.getUserId());
         post.setParentId(request.getParentId());
-        return forumPostRepository.save(post);
+        
+        // Handle image upload
+        if (image != null && !image.isEmpty()) {
+            post.setImageData(image.getBytes());
+            post.setImageType(image.getContentType());
+            post.setImageUrl("/api/class/forum/image/" + post.getId());
+        }
+        
+        // Handle general file upload
+        if (file != null && !file.isEmpty()) {
+            post.setFileData(file.getBytes());
+            post.setFileName(file.getOriginalFilename());
+            post.setFileType(file.getContentType());
+            post.setFileSize(file.getSize());
+        }
+        
+        ForumPost savedPost = forumPostRepository.save(post);
+        
+        // Update image URL with actual ID
+        if (image != null && !image.isEmpty()) {
+            savedPost.setImageUrl("/api/class/forum/image/" + savedPost.getId());
+            forumPostRepository.save(savedPost);
+        }
+        
+        return savedPost;
     }
 
     public List<ForumPost> getForumPostsByClassId(Long classId) {

@@ -1,11 +1,13 @@
 package application.classmgmt.controllers;
 
-import application.classmgmt.dtos.NewForumPostRequest;
 import application.classmgmt.entities.Material;
 import application.classmgmt.entities.ForumPost;
 import application.classmgmt.entities.Section;
 import application.classmgmt.repositories.ForumPostRepository;
 import application.classmgmt.services.ClassService;
+import application.user.User;
+import application.user.Role;
+import application.user.usersubroutines.UserRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -37,11 +39,8 @@ public class ClassManagementController {
     @Autowired
     private ForumPostRepository forumPostRepository;
 
-    @PostMapping("/forum/post")
-    public ResponseEntity<ForumPost> createForumPost(@RequestBody NewForumPostRequest request) {
-        ForumPost createdPost = classService.createForumPost(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdPost);
-    }
+    @Autowired
+    private UserRepository userRepository;
 
     @GetMapping("/forum/{classId}")
     public ResponseEntity<List<ForumPost>> getForumPosts(@PathVariable Long classId) {
@@ -76,7 +75,13 @@ public class ClassManagementController {
             ForumPost post = optionalPost.get();
             Long userId = Long.valueOf(body.get("userId")); // Get user ID from request
 
-            if (!post.getUserId().equals(userId)) {
+            // Check if user owns the post OR is a professor
+            Optional<User> userOptional = userRepository.findById(userId);
+            boolean isProfessor = userOptional.isPresent() && 
+                                  userOptional.get().getBaseRole() == Role.PROFESSOR;
+            boolean isOwner = post.getUserId().equals(userId);
+
+            if (!isOwner && !isProfessor) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Not authorized to delete this post.");
             }
 

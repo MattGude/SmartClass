@@ -47,4 +47,24 @@ public class StudentAnswer {
      */
     @Column
     private Boolean isCorrect;
+
+    /**
+     * File name for uploaded documents (write-in questions)
+     */
+    @Column
+    private String fileName;
+
+    /**
+     * File data for uploaded documents
+     */
+    @Lob
+    @Column(length = 10000000)
+    @JsonIgnore
+    private byte[] fileData;
+
+    /**
+     * File type/MIME type
+     */
+    @Column
+    private String fileType;
 }

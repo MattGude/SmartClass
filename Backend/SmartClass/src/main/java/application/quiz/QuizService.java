@@ -24,6 +24,7 @@ import org.json.JSONObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -666,6 +667,106 @@ public class QuizService {
     }
 
     /**
+     * Submit answers for a quiz attempt with file uploads
+     * 
+     * @param quizAttemptId the quiz attempt ID
+     * @param userId the user ID
+     * @param answers the answers map
+     * @param files the uploaded files map (questionId -> file)
+     * @return the completed quiz attempt with results
+     */
+    @Transactional
+    public QuizAttemptDTO submitQuizAnswersWithFiles(Long quizAttemptId, Long userId, 
+            Map<String, String> answers, Map<Long, MultipartFile> files) {
+        System.out.println("[QuizService] Starting quiz submission with files for attemptId=" + quizAttemptId);
+
+        QuizAttempt attempt = quizAttemptRepository.findById(quizAttemptId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz attempt not found"));
+
+        if (attempt.getCompletedAt() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz attempt is already completed");
+        }
+
+        // Process each answer
+        int correctCount = 0;
+        List<StudentAnswer> answersList = new ArrayList<>();
+
+        System.out.println("[QuizService] Processing " + answers.size() + " answers");
+
+        for (Map.Entry<String, String> entry : answers.entrySet()) {
+            Long questionId = Long.parseLong(entry.getKey());
+            String studentAnswerJson = entry.getValue();
+
+            System.out.println("[QuizService] Processing questionId=" + questionId + ", answer=" + studentAnswerJson);
+
+            Question question = questionRepository.findById(questionId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found"));
+
+            boolean isCorrect = evaluateAnswer(question, studentAnswerJson);
+            System.out.println("[QuizService] Answer evaluated as: " + (isCorrect ? "CORRECT" : "INCORRECT"));
+
+            StudentAnswer answer = new StudentAnswer();
+            answer.setQuizAttempt(attempt);
+            answer.setQuestion(question);
+            answer.setStudentAnswer(studentAnswerJson);
+            answer.setIsCorrect(isCorrect);
+
+            // Handle file upload if present
+            if (files != null && files.containsKey(questionId)) {
+                MultipartFile file = files.get(questionId);
+                try {
+                    answer.setFileName(file.getOriginalFilename());
+                    answer.setFileType(file.getContentType());
+                    answer.setFileData(file.getBytes());
+                    System.out.println("[QuizService] File attached to answer: " + file.getOriginalFilename());
+                } catch (Exception e) {
+                    System.err.println("[QuizService] Error processing file: " + e.getMessage());
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error processing uploaded file");
+                }
+            }
+
+            answersList.add(answer);
+
+            if (isCorrect) {
+                correctCount++;
+            }
+        }
+
+        // Save answers
+        System.out.println("[QuizService] Saving " + answersList.size() + " answers...");
+        try {
+            studentAnswerRepository.saveAll(answersList);
+            System.out.println("[QuizService] Answers saved successfully");
+        } catch (Exception e) {
+            System.err.println("[QuizService] Error saving answers: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
+
+        // Update attempt
+        if (attempt.getAnswers() == null) {
+            attempt.setAnswers(new ArrayList<>());
+        }
+        attempt.getAnswers().addAll(answersList);
+        attempt.setScore(correctCount);
+        attempt.setCompletedAt(LocalDateTime.now());
+
+        System.out.println("[QuizService] Saving quiz attempt...");
+        QuizAttempt savedAttempt = quizAttemptRepository.save(attempt);
+        System.out.println("[QuizService] Quiz attempt saved, converting to DTO...");
+
+        try {
+            QuizAttemptDTO dto = convertAttemptToDTO(savedAttempt);
+            System.out.println("[QuizService] Successfully converted to DTO");
+            return dto;
+        } catch (Exception e) {
+            System.err.println("[QuizService] Error converting to DTO: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
+    }
+
+    /**
      * Submit answers for a quiz attempt
      * 
      * @param request the submission request
@@ -990,6 +1091,15 @@ public class QuizService {
             dto.setCorrectAnswer("Error loading correct answer");
         }
 
+        // Add file information if present
+        dto.setAnswerId(answer.getId());
+        if (answer.getFileName() != null && answer.getFileData() != null) {
+            dto.setHasFile(true);
+            dto.setFileName(answer.getFileName());
+        } else {
+            dto.setHasFile(false);
+        }
+
         return dto;
     }
 
@@ -1065,5 +1175,15 @@ public class QuizService {
         quizRepository.delete(quiz);
 
         System.out.println("[QuizService] Deleted quiz " + quizId + " and all associated data");
+    }
+
+    /**
+     * Get a student answer by ID
+     * 
+     * @param answerId the answer ID
+     * @return the student answer
+     */
+    public StudentAnswer getStudentAnswer(Long answerId) {
+        return studentAnswerRepository.findById(answerId).orElse(null);
     }
 }

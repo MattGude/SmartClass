@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import { apiFetch } from "../utils/apiFetch";
 import { getSessionUser } from "../utils/getSessionUser";
 import { getUserFromLocalStorage } from "../utils/getUserFromLocalStorage";
+import { BACKEND_URL } from "../config";
 
 const QuizResults = () => {
   const { attemptId } = useParams();
@@ -174,7 +175,7 @@ const QuizResults = () => {
             <div className="col-md-6">
               <h6>{isProfessor ? 'Student Answer:' : 'Your Answer:'}</h6>
               <div className="p-2 bg-light rounded">
-                {renderAnswer(questionResult.studentAnswer, questionResult.questionType, questionResult.options)}
+                {renderAnswer(questionResult.studentAnswer, questionResult.questionType, questionResult.options, questionResult)}
               </div>
             </div>
             <div className="col-md-6">
@@ -217,7 +218,83 @@ const QuizResults = () => {
     );
   };
 
-  const renderAnswer = (answer, questionType, options) => {
+  const renderAnswer = (answer, questionType, options, questionResult) => {
+    // Check if a file was uploaded for write-in questions
+    const normalizedType = questionType ? questionType.toLowerCase() : '';
+    
+    // Handle write-in questions with files
+    if (normalizedType === 'writein' && questionResult?.hasFile) {
+      const fileName = questionResult.fileName || '';
+      const fileExtension = fileName.toLowerCase().split('.').pop();
+      const isImage = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(fileExtension);
+      const downloadUrl = `${BACKEND_URL}/api/quiz/answer/${questionResult.answerId}/download`;
+
+      // Parse text answer if it exists
+      let textAnswer = null;
+      if (answer) {
+        try {
+          const parsed = JSON.parse(answer);
+          if (parsed.answer && parsed.answer.trim()) {
+            textAnswer = parsed.answer;
+          }
+        } catch {
+          if (answer.trim()) {
+            textAnswer = answer;
+          }
+        }
+      }
+
+      return (
+        <div>
+          {textAnswer && (
+            <div className="mb-3">
+              <strong>Written Answer:</strong>
+              <div className="p-2 bg-white border rounded mt-1">
+                {textAnswer}
+              </div>
+            </div>
+          )}
+          
+          {isImage ? (
+            <div>
+              <div className="mb-2">
+                <strong>Uploaded Image:</strong> {fileName}
+              </div>
+              <img 
+                src={downloadUrl} 
+                alt={fileName}
+                style={{ maxWidth: '100%', maxHeight: '400px', border: '1px solid #dee2e6', borderRadius: '4px' }}
+                className="img-fluid"
+              />
+              <div className="mt-2">
+                <a
+                  href={downloadUrl}
+                  className="btn btn-sm btn-outline-primary"
+                  download={fileName}
+                >
+                  <i className="bi bi-download"></i> Download
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <div className="mb-2">
+                <i className="bi bi-file-earmark-check text-success"></i>{' '}
+                <strong>File uploaded:</strong> {fileName}
+              </div>
+              <a
+                href={downloadUrl}
+                className="btn btn-sm btn-primary"
+                download={fileName}
+              >
+                <i className="bi bi-download"></i> Download File
+              </a>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     if (!answer) return <em>No answer provided</em>;
 
     try {

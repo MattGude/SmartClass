@@ -499,7 +499,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
                 onChange={(e) => setIsAnonymous(e.target.checked)}
               />
               <label className="form-check-label" htmlFor="anonymousCheck-mainPost">
-                Post as Anonymous
+                Post as Anonymous (not anonymous to instructor)
               </label>
             </div>
           )}

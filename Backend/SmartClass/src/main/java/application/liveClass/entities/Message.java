@@ -1,6 +1,9 @@
 package application.liveClass.entities;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
@@ -9,6 +12,8 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(name = "messages")
+@Getter
+@Setter
 public class Message {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,40 +29,21 @@ public class Message {
     private String message;
 
     @Column(name = "sent_at")
-    private LocalDateTime sentAt = LocalDateTime.now();
+    private LocalDateTime sentAt;
 
     @Column(name = "user_name")
-    private String user_name;
+    private String username;
 
-    // SETTERS
-    public void setConversationId(Long conversationId) {
+    public Message() {
+        this.sentAt = LocalDateTime.now();
+    }
+
+    public Message(Long conversationId, Long senderId, String username, String message) {
         this.conversationId = conversationId;
-    }
-    public void setSenderId(Long senderId){
         this.senderId = senderId;
-    }
-    public void setMessage(String message){
+        this.username = username;
         this.message = message;
+        this.sentAt = LocalDateTime.now();
     }
-    public void setUserName(String name) {
-        user_name = name;
-    }
-    // GETTERS
-//    public Long getConversationId() {
-//        return conversationId;
-//    }
-//    public Long getSenderId() {
-//        return senderId;
-//    }
-//    public LocalDateTime getSentAt() {
-//        return sentAt;
-//    }
-    public String getUsername() {
-        return user_name;
-    }
-    public String getMessage() {
-        return message;
-    }
-
 }
 

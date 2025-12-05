@@ -6,6 +6,7 @@ import { BACKEND_WS } from "../config.js";
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiFetch } from "../utils/apiFetch";
 import { getItem } from "../utils/localStorage";
+import {parse} from "@babel/core";
 
 const LiveClass = () => {
   const navigate = useNavigate();
@@ -17,6 +18,132 @@ const LiveClass = () => {
   const fileInputRef = useRef(null);
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
+  const [userId, setUserId] = useState();
+  const { conversationId, courseId } = useParams(); // <- read the room id and course/class id from URL!
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [recording, setRecording] = useState(false);
+  const [recordingStartTime, setRecordingStartTime] = useState(null);
+  const [showLectureNameModal, setShowLectureNameModal] = useState(false);
+  const [lectureName, setLectureName] = useState("");
+  const [showPastLectures, setShowPastLectures] = useState(false);
+  const [pastLectures, setPastLectures] = useState([]);
+  const [selectedLecture, setSelectedLecture] = useState(null);
+  const baseRole = getItem("baseRole");
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    // Fetch Previous messages from database and display them in the chat window
+    const fetchPreviousMessages = async () => {
+      try {
+        const response = await apiFetch(`/api/messages/conversation/${conversationId}`);
+        const data = await response.json();
+        console.log("Fetched previous messages:", data);
+
+        // Pre-load previous messages
+        setMessages(data.map(msg => {
+          // If the message has a file, keep as object for display
+          if (msg.file) {
+            return {
+              name: msg.username || msg.name,
+              file: msg.file
+            };
+          }
+          // Otherwise, keep as string with sender
+          return JSON.stringify({ name: msg.username, message: msg.message });
+        }));
+        setLoadingHistory(false);
+      } catch (error) {
+        console.error("Failed to load previous messages", error);
+        setLoadingHistory(false);
+      }
+    };
+
+    fetchPreviousMessages();
+    // Connect to web socket
+    socket.current = new WebSocket(BACKEND_WS + "/live-class");
+    // Get the username for messages
+    const savedUsername = getItem("username");
+
+    // Check if user's data is saved. They shouldn't be allowed to access this page without it, but let's play it safe
+    if (savedUsername) {
+      setUsername(savedUsername);
+    } else {
+      setUsername("Anonymous");
+    }
+
+    // Get userId from local storage for dto
+    const savedUserId = getItem("id");
+    setUserId(savedUserId);
+    // console.log("Retrieved username from localStorage:", savedUserId); // Add this line to check
+
+    // Recieve a message from socket
+    socket.current.onopen = () => {
+      console.log("WS connected");
+      socket.current.send(JSON.stringify({
+        type: "JOIN",
+        conversationId: parseInt(conversationId),
+        userId: parseInt(savedUserId)
+      }));
+    };
+    socket.current.onmessage = (event) => {
+      let messageData = event.data;
+      try {
+        messageData = JSON.parse(event.data);
+      } catch {
+        messageData = event.data;
+      }
+      // Try to parse as JSON to check for files
+
+      // If message is a clear chat command, clear for all participants
+      if (messageData && typeof messageData === "object") {
+        if (messageData.type === "CLEAR_CHAT") {
+          setMessages([]);
+          return;
+        }
+        if (messageData.type === "START_RECORDING") {
+          setRecording(true);
+          setRecordingStartTime(new Date());
+          return;
+        }
+        if (messageData.type === "STOP_RECORDING") {
+          setRecording(false);
+          setRecordingStartTime(null);
+          return;
+        }
+        if (messageData.type === "RECORDING_STATUS") {
+          const isRecording = messageData.isRecording === true;
+          setRecording(messageData.isRecording);
+          if (isRecording && messageData.lectureName) {
+            setLectureName(messageData.lectureName);
+            setRecordingStartTime(new Date());
+          }
+          return;
+        }
+      }
+      setMessages((prev) => [...prev, messageData]);
+    };
+
+    // Close connection
+    socket.current.onclose = () => {
+      console.log("WS closed");
+    };
+    socket.current.onerror = (error) => {
+      console.error("WS error:", error);
+    };
+
+    return () => {
+      if (socket.current) {
+        socket.current.close();
+      }
+    };
+  }, [conversationId]);
+
   // Handle file upload (local only)
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -47,132 +174,24 @@ const LiveClass = () => {
     // Reset input
     e.target.value = "";
   };
-  const [userId, setUserId] = useState();
-  const { conversationId, courseId } = useParams(); // <- read the room id and course/class id from URL!
-  const [loadingHistory, setLoadingHistory] = useState(true);
-  const [recording, setRecording] = useState(() => {
-    const saved = localStorage.getItem(`liveclass_recording_${conversationId}`);
-    return saved === "true";
-  });
-  const [recordedMessages, setRecordedMessages] = useState(() => {
-    const saved = localStorage.getItem(`liveclass_recordedMessages_${conversationId}`);
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [showLectureNameModal, setShowLectureNameModal] = useState(false);
-  const [lectureName, setLectureName] = useState("");
-  const [showPastLectures, setShowPastLectures] = useState(false);
-  const [showStartLectureModal, setShowStartLectureModal] = useState(false);
-  const [pastLectures, setPastLectures] = useState([]);
-  const [selectedLecture, setSelectedLecture] = useState(null);
-  const baseRole = getItem("baseRole");
 
-  // Auto-scroll to bottom when messages change
-  useEffect(() => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
-    }
-  }, [messages]);
-
-  useEffect(() => {
-    // Fetch Previous messages from database and display them in the chat window
-    const fetchPreviousMessages = async () => {
-      try {
-        const response = await apiFetch(`/api/messages/conversation/${conversationId}`);
-        const data = await response.json();
-        console.log("Fetched previous messages:", data);
-  
-        // Pre-load previous messages
-        setMessages(data.map(msg => {
-          // If the message has a file, keep as object for display
-          if (msg.file) {
-            return {
-              name: msg.username || msg.name,
-              file: msg.file
-            };
-          }
-          // Otherwise, keep as string with sender
-          return JSON.stringify({ name: msg.username, message: msg.message });
-        }));
-        setLoadingHistory(false);
-      } catch (error) {
-        console.error("Failed to load previous messages", error);
-      }
-    };
-  
-    fetchPreviousMessages();
-    // Connect to web socket
-    socket.current = new WebSocket(BACKEND_WS + "/live-class");
-    // Get the username for messages
-    const savedUsername = getItem("username");
-
-    // Check if user's data is saved. They shouldn't be allowed to access this page without it, but let's play it safe
-    if (savedUsername) {
-      setUsername(savedUsername);
-    } else {
-      setUsername("Anonymous");
-    }
-
-    // Get userId from local storage for dto
-    const savedUserId = getItem("id");
-    setUserId(savedUserId);
-    // console.log("Retrieved username from localStorage:", savedUserId); // Add this line to check
-  
-    // Recieve a message from socket
-    socket.current.onmessage = (event) => {
-      let messageData = event.data;
-      // Try to parse as JSON to check for files
-      try {
-        messageData = JSON.parse(event.data);
-      } catch {
-        // If it's not JSON, keep it as a string
-        messageData = event.data;
-      }
-      
-      // If message is a clear chat command, clear for all participants
-      if (messageData && typeof messageData === "object" && messageData.type === "CLEAR_CHAT") {
-        setMessages([]);
-        setRecordedMessages([]);
-        localStorage.removeItem(`liveclass_recordedMessages_${conversationId}`);
-        localStorage.removeItem(`liveclass_recording_${conversationId}`);
-        return;
-      }
-      setMessages((prev) => {
-        const newMessages = [...prev, messageData];
-        // If recording, save the message
-        if (recording) {
-          setRecordedMessages((rec) => {
-            const updated = [...rec, messageData];
-            localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify(updated));
-            return updated;
-          });
-        }
-        return newMessages;
-      });
-    };
-
-    // Close connection
-    socket.current.onclose = () => {
-      console.log("WebSocket closed");
-    };
-
-    return () => {
-      socket.current.close();
-    };
-  }, [conversationId, recording]);
   // Sending message to socket
   const sendMessage = () => {
     if (input.trim() !== "") {
       const messagejson = {
-        name: username,
+        name: anonymous ? "Anonymous" : username,
         senderId: userId,
-        conversationId: conversationId,
+        conversationId: parseInt(conversationId),
         message: input
       };
-      if (anonymous) {
-        messagejson.name = "Anonymous";
+
+      if (socket.current && socket.current.readyState === WebSocket.OPEN) {
+        socket.current.send(JSON.stringify(messagejson));
+        setInput("");
       }
-      socket.current.send(JSON.stringify(messagejson));
-      setInput("");
+      else {
+        alert("WS not connected. Refresh page!");
+      }
     }
   };
 
@@ -182,60 +201,83 @@ const LiveClass = () => {
 
   // Recording logic
   const handleStartRecord = () => {
-    // Send starting message to chat with lecture name
+    if (!lectureName.trim()) {
+      alert("Please enter lecture name!");
+      return;
+    }
     const startMessage = {
+      type: "START_RECORDING",
+      conversationId: parseInt(conversationId),
+      lectureName: lectureName,
       name: "System",
       senderId: userId,
-      conversationId: conversationId,
-      message: `Starting ${lectureName}. From here all of the chats will be saved until the teacher clicks stop lecture.`
+      message: 'Starting lecture:  "${lectureName}", All messages will be recorded'
     };
-  socket.current.send(JSON.stringify(startMessage));
-  setRecording(true);
-  setRecordedMessages([]);
-  localStorage.setItem(`liveclass_recording_${conversationId}`, "true");
-  localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify([]));
-  };
-  const handleSaveLecture = () => {
-    if (lectureName.trim()) {
-      handleStartRecord();
+    if (socket.current && socket.current.readyState === WebSocket.OPEN) {
+      socket.current.send(JSON.stringify(startMessage));
       setShowLectureNameModal(false);
+    } else {
+      alert("WS is not connected. Refresh the page!");
     }
   };
 
   const handleStopRecord = async () => {
-    setRecording(false);
-    localStorage.setItem(`liveclass_recording_${conversationId}`, "false");
-    // Filter recorded messages to only include strings (text messages)
-    // Skip file objects since backend expects List<String>
-    const textMessages = recordedMessages.filter(msg => typeof msg === 'string');
-    // Save lecture to backend
-    const response = await apiFetch(`/api/lectures/save`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        conversationId: parseInt(conversationId),
-        classId: parseInt(courseId),
-        name: lectureName,
-        messages: textMessages
-      })
-    });
-    if (!response.ok) {
-      console.error("Failed to save lecture:", response.status, response.statusText);
-      const errorData = await response.json().catch(() => ({}));
-      console.error("Error details:", errorData);
+    if (!lectureName.trim() || !recordingStartTime) {
+      alert("Recording data missing");
+      return;
+    }
+    const endTime = new Date();
+    const stopMessage = {
+      type: "STOP_RECORDING",
+      conversationId: parseInt(conversationId),
+      name: "System",
+      senderId: userId,
+      message: `Lecture "${lectureName}" has been saved!`
+    };
+    if (socket.current && socket.current.readyState === WebSocket.OPEN) {
+      socket.current.send(JSON.stringify(stopMessage));
+    }
+    try {
+      const response = await apiFetch('/api/lectures/save', {
+        method: "POST",
+        headers : { "Content-Type" : "application/json"},
+        body: JSON.stringify({
+          conversationId: parseInt(conversationId),
+          classId: parseInt(courseId),
+          name: lectureName,
+          startTime: recordingStartTime.toISOString(),
+          endTime: endTime.toISOString(),
+          messages: []
+        })
+      });
+      if (!response.ok) {
+        console.error("Failed to save lecture:", response.status, response.statusText);
+        const errorData = await response.json().catch(() => ({}));
+        console.error("Error Details:", errorData);
+        alert("Failed to save lecture. Check console.");
+      }
+      else {
+        alert("Lecture saved!");
+        fetchPastLectures();
+      }
+    } catch (error) {
+      console.error("Error saving lecture:", error);
+      alert("Error saving lecture:" + error.message);
     }
     setLectureName("");
-    setRecordedMessages([]);
-    localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify([]));
-    // Optionally refresh past lectures
-    fetchPastLectures();
+    setRecordingStartTime(null);
   };
   const fetchPastLectures = async () => {
-    const res = await apiFetch(`/api/lectures/conversation/${conversationId}/class/${courseId}`);
-    if (res.ok) {
-      const data = await res.json();
-      setPastLectures(data);
+    try {
+      const res = await apiFetch(`/api/lectures/conversation/${conversationId}/class/${courseId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setPastLectures(data);
+      }
+    } catch (error) {
+      console.error("Error fetching past lectures:", error);
     }
+
   };
 
   return (
@@ -455,7 +497,7 @@ const LiveClass = () => {
                   />
                 </div>
                 <div className="modal-footer">
-                  <button className="btn btn-primary" onClick={handleSaveLecture} disabled={!lectureName.trim()}>Save</button>
+                  <button className="btn btn-primary" onClick={handleStartRecord} disabled={!lectureName.trim()}>Start Recording</button>
                   <button className="btn btn-secondary" onClick={() => setShowLectureNameModal(false)}>Cancel</button>
                 </div>
               </div>

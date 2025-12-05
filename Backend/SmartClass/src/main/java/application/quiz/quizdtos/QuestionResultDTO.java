@@ -13,6 +13,7 @@ public class QuestionResultDTO {
     private String studentAnswer;
     private String correctAnswer;
     private String[] options; // For multiple choice questions
+    private String[] optionExplanations; // Explanations for each option
     private boolean isCorrect;
 
     // Getters and setters
@@ -62,6 +63,14 @@ public class QuestionResultDTO {
 
     public void setOptions(String[] options) {
         this.options = options;
+    }
+
+    public String[] getOptionExplanations() {
+        return optionExplanations;
+    }
+
+    public void setOptionExplanations(String[] optionExplanations) {
+        this.optionExplanations = optionExplanations;
     }
 
     public boolean isCorrect() {

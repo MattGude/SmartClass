@@ -40,6 +40,7 @@ export default function QuizEdit() {
           if (quizData.questions && Array.isArray(quizData.questions)) {
             const transformedQuestions = quizData.questions.map((q, index) => {
               console.log("Processing question:", q);
+              console.log("Question optionExplanations:", q.optionExplanations);
               
               // Map backend type to frontend type
               let frontendType = q.type;
@@ -54,6 +55,7 @@ export default function QuizEdit() {
                 data: {
                   question: q.question,
                   options: q.options || [],
+                  optionExplanations: q.optionExplanations || [],
                   correctAnswer: q.correctAnswer,
                   correctAnswers: q.correctAnswers || [],
                 },
@@ -131,6 +133,7 @@ export default function QuizEdit() {
           type: comp.type,
           question: comp.data.question || "",
           options: comp.data.options || [],
+          optionExplanations: comp.data.optionExplanations || [],
           correctAnswer:
             comp.data.correctAnswer !== undefined &&
             comp.data.correctAnswer !== null
@@ -142,6 +145,10 @@ export default function QuizEdit() {
     };
 
     console.log("Sending quiz update:", JSON.stringify(quizData, null, 2));
+    console.log("Components with explanations:", components.map(c => ({
+      type: c.type,
+      optionExplanations: c.data.optionExplanations
+    })));
 
     setSaving(true);
     try {

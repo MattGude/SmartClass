@@ -13,6 +13,7 @@ const TakeQuiz = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     const fetchQuiz = async () => {
       setLoading(true);
       try {
@@ -60,12 +61,12 @@ const TakeQuiz = () => {
       setAnswers({ ...answers, [qIdx]: value }); // For MC and TF, value is index (for MC) or string (for TF)
   };
 
-  const handleMultiChange = (qIdx, opt) => {
+  const handleMultiChange = (qIdx, idx) => {
     const prev = answers[qIdx] || [];
-    if (prev.includes(opt)) {
-      setAnswers({ ...answers, [qIdx]: prev.filter(o => o !== opt) });
+    if (prev.includes(idx)) {
+      setAnswers({ ...answers, [qIdx]: prev.filter(i => i !== idx) });
     } else {
-      setAnswers({ ...answers, [qIdx]: [...prev, opt] });
+      setAnswers({ ...answers, [qIdx]: [...prev, idx] });
     }
   };
 
@@ -83,15 +84,12 @@ const TakeQuiz = () => {
         return;
       }
       // For MC, answers should be indices; for multi, arrays of indices; for tf/writein, values
-      // For multi, convert selected options to indices
       const formattedAnswers = quiz.questions.map((q, idx) => {
         if (q.type === "mc") {
           return answers[idx]; // index
         } else if (q.type === "multi") {
-          // answers[idx] is array of selected option values, convert to indices and stringify
-          const indices = Array.isArray(answers[idx])
-            ? answers[idx].map(val => q.options.findIndex(opt => opt === val)).filter(i => i !== -1)
-            : [];
+          // answers[idx] is already array of indices, just stringify
+          const indices = Array.isArray(answers[idx]) ? answers[idx] : [];
           return JSON.stringify(indices);
         } else {
           return answers[idx];
@@ -211,20 +209,20 @@ const TakeQuiz = () => {
               )}
               {q.type === "mc" && q.options.map((opt, idx) => (
                 <div key={idx} className="form-check">
-                  <input type="radio" className="form-check-input" name={`mc-${i}`} value={idx} checked={answers[i] === idx} onChange={() => handleChange(i, idx)} />
-                  <label className="form-check-label">{opt}</label>
+                  <input type="radio" className="form-check-input" id={`mc-q${i}-opt${idx}`} name={`mc-q${i}`} value={idx} checked={answers[i] === idx} onChange={() => handleChange(i, idx)} />
+                  <label className="form-check-label" htmlFor={`mc-q${i}-opt${idx}`}>{opt}</label>
                 </div>
               ))}
               {q.type === "multi" && q.options.map((opt, idx) => (
                 <div key={idx} className="form-check">
-                  <input type="checkbox" className="form-check-input" checked={answers[i]?.includes(opt)} onChange={() => handleMultiChange(i, opt)} />
-                  <label className="form-check-label">{opt}</label>
+                  <input type="checkbox" className="form-check-input" id={`multi-q${i}-opt${idx}`} checked={answers[i]?.includes(idx)} onChange={() => handleMultiChange(i, idx)} />
+                  <label className="form-check-label" htmlFor={`multi-q${i}-opt${idx}`}>{opt}</label>
                 </div>
               ))}
               {q.type === "tf" && (
                 <div>
-                  <label className="me-2"><input type="radio" name={`tf-${i}`} checked={answers[i] === "true"} onChange={() => handleChange(i, "true")} /> True</label>
-                  <label><input type="radio" name={`tf-${i}`} checked={answers[i] === "false"} onChange={() => handleChange(i, "false")} /> False</label>
+                  <label className="me-2"><input type="radio" id={`tf-q${i}-true`} name={`tf-q${i}`} checked={answers[i] === "true"} onChange={() => handleChange(i, "true")} /> True</label>
+                  <label><input type="radio" id={`tf-q${i}-false`} name={`tf-q${i}`} checked={answers[i] === "false"} onChange={() => handleChange(i, "false")} /> False</label>
                 </div>
               )}
             </li>

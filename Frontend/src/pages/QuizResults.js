@@ -45,6 +45,12 @@ const QuizResults = () => {
           const data = await response.json();
           console.log("Quiz results data:", data);
           console.log("Question results:", data.questionResults);
+          // Log option explanations for debugging
+          if (data.questionResults) {
+            data.questionResults.forEach((qr, idx) => {
+              console.log(`Question ${idx} optionExplanations:`, qr.optionExplanations);
+            });
+          }
           setResults(data);
           // Extract courseId from the quiz data if available
           if (data.quizId) {
@@ -183,11 +189,26 @@ const QuizResults = () => {
             <div className="mt-3">
               <h6>All Options:</h6>
               <ul className="list-group">
-                {questionResult.options.map((option, index) => (
-                  <li key={index} className="list-group-item">
-                    {option}
-                  </li>
-                ))}
+                {questionResult.options.map((option, index) => {
+                  const hasExplanation = questionResult.optionExplanations && 
+                                        questionResult.optionExplanations[index] && 
+                                        questionResult.optionExplanations[index].trim() !== "";
+                  
+                  return (
+                    <li key={index} className="list-group-item">
+                      <div className="d-flex align-items-start gap-3">
+                        <div style={{ minWidth: '200px', maxWidth: '40%' }}>
+                          <strong>{option}</strong>
+                        </div>
+                        {hasExplanation && (
+                          <div className="flex-grow-1 ps-3 border-start border-2 border-secondary" style={{ fontSize: "0.9em", color: "#666" }}>
+                            <em>{questionResult.optionExplanations[index]}</em>
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

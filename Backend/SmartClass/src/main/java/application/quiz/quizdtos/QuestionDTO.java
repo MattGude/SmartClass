@@ -17,6 +17,9 @@ public class QuestionDTO {
 
     // For multiple choice and multi answer questions
     private String[] options;
+    
+    // Explanations for each option
+    private String[] optionExplanations;
 
     // For single answer (multiple choice, true/false)
     private String correctAnswer;
@@ -47,6 +50,14 @@ public class QuestionDTO {
 
     public void setOptions(String[] options) {
         this.options = options;
+    }
+
+    public String[] getOptionExplanations() {
+        return optionExplanations;
+    }
+
+    public void setOptionExplanations(String[] optionExplanations) {
+        this.optionExplanations = optionExplanations;
     }
 
     public Object getCorrectAnswer() {

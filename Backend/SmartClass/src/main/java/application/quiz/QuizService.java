@@ -162,6 +162,18 @@ public class QuizService {
 
                 String jsonData = "writein".equals(qDto.getType()) ? "{}" : data.toString();
                 question.setQuestionData(jsonData);
+                
+                // Save option explanations if provided
+                System.out.println("Checking optionExplanations for createQuiz: " + 
+                    (qDto.getOptionExplanations() != null ? java.util.Arrays.toString(qDto.getOptionExplanations()) : "null"));
+                if (qDto.getOptionExplanations() != null && qDto.getOptionExplanations().length > 0) {
+                    JSONArray explanations = new JSONArray(qDto.getOptionExplanations());
+                    question.setOptionExplanations(explanations.toString());
+                    System.out.println("Saved optionExplanations: " + explanations.toString());
+                } else {
+                    System.out.println("No optionExplanations to save");
+                }
+                
                 questionRepository.save(question);
             }
 
@@ -212,6 +224,14 @@ public class QuizService {
     @Transactional
     public Quiz updateQuiz(Long quizId, CreateQuizRequest request) {
         System.out.println("Updating quiz " + quizId + " with request: " + request);
+        System.out.println("Number of questions: " + (request.getQuestions() != null ? request.getQuestions().size() : 0));
+        if (request.getQuestions() != null) {
+            for (int i = 0; i < request.getQuestions().size(); i++) {
+                QuestionDTO qDto = request.getQuestions().get(i);
+                System.out.println("Question " + i + " optionExplanations: " + 
+                    (qDto.getOptionExplanations() != null ? java.util.Arrays.toString(qDto.getOptionExplanations()) : "null"));
+            }
+        }
         try {
             // Validate input
             if (request.getQuizName() == null || request.getQuizName().trim().isEmpty()) {
@@ -310,6 +330,18 @@ public class QuizService {
 
                 String jsonData = "writein".equals(qDto.getType()) ? "{}" : data.toString();
                 question.setQuestionData(jsonData);
+                
+                // Save option explanations if provided
+                System.out.println("Checking optionExplanations for updateQuiz: " + 
+                    (qDto.getOptionExplanations() != null ? java.util.Arrays.toString(qDto.getOptionExplanations()) : "null"));
+                if (qDto.getOptionExplanations() != null && qDto.getOptionExplanations().length > 0) {
+                    JSONArray explanations = new JSONArray(qDto.getOptionExplanations());
+                    question.setOptionExplanations(explanations.toString());
+                    System.out.println("Saved optionExplanations: " + explanations.toString());
+                } else {
+                    System.out.println("No optionExplanations to save");
+                }
+                
                 questionRepository.save(question);
             }
 
@@ -421,6 +453,7 @@ public class QuizService {
         QuestionDTO dto = new QuestionDTO();
         // Map backend type to frontend type
         String backendType = question.getQuestionType().name().toLowerCase();
+        System.out.println("Converting question ID: " + question.getId() + ", optionExplanations from DB: " + question.getOptionExplanations());
         String frontendType;
         switch (backendType) {
             case "multchoice":
@@ -454,6 +487,20 @@ public class QuizService {
                 options = new String[0];
             }
             dto.setOptions(options);
+
+            // Parse option explanations if available
+            if (question.getOptionExplanations() != null && !question.getOptionExplanations().isEmpty()) {
+                try {
+                    JSONArray explanationsArray = new JSONArray(question.getOptionExplanations());
+                    String[] explanations = new String[explanationsArray.length()];
+                    for (int i = 0; i < explanationsArray.length(); i++) {
+                        explanations[i] = explanationsArray.getString(i);
+                    }
+                    dto.setOptionExplanations(explanations);
+                } catch (Exception e) {
+                    // If parsing fails, just skip explanations
+                }
+            }
 
             if ("mc".equals(dto.getType())) {
                 dto.setCorrectAnswer(String.valueOf(data.getInt("correctAnswer")));
@@ -862,6 +909,26 @@ public class QuizService {
                     options[i] = optionsArray.getString(i);
                 }
                 dto.setOptions(options);
+            }
+
+            // Set option explanations if available
+            if (answer.getQuestion().getOptionExplanations() != null && 
+                !answer.getQuestion().getOptionExplanations().isEmpty()) {
+                System.out.println("Found optionExplanations: " + answer.getQuestion().getOptionExplanations());
+                try {
+                    JSONArray explanationsArray = new JSONArray(answer.getQuestion().getOptionExplanations());
+                    String[] explanations = new String[explanationsArray.length()];
+                    for (int i = 0; i < explanationsArray.length(); i++) {
+                        explanations[i] = explanationsArray.getString(i);
+                    }
+                    dto.setOptionExplanations(explanations);
+                    System.out.println("Set " + explanations.length + " explanations in DTO");
+                } catch (Exception e) {
+                    System.err.println("Error parsing optionExplanations: " + e.getMessage());
+                    // If parsing fails, just skip explanations
+                }
+            } else {
+                System.out.println("No optionExplanations found for question ID: " + answer.getQuestion().getId());
             }
 
         } catch (Exception e) {

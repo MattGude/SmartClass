@@ -4,6 +4,9 @@ export default function MultiAnswerBuilder({ data, onChange }) {
   const [componentId] = useState(() => `multi-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
   const [question, setQuestion] = useState(data?.question || "");
   const [options, setOptions] = useState(data?.options || ["", ""]); // start with two options
+  const [optionExplanations, setOptionExplanations] = useState(
+    data?.optionExplanations || ["", ""]
+  );
   const [correctAnswers, setCorrectAnswers] = useState(
     data?.correctAnswers || []
   ); // store indices of correct answers
@@ -13,6 +16,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     if (data) {
       setQuestion(data.question || "");
       setOptions(data.options || ["", ""]);
+      setOptionExplanations(data.optionExplanations || ["", ""]);
       setCorrectAnswers(data.correctAnswers || []);
     }
   }, [data]);
@@ -21,7 +25,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     const newQuestion = e.target.value;
     setQuestion(newQuestion);
     if (onChange) {
-      onChange({ question: newQuestion, options, correctAnswers });
+      onChange({ question: newQuestion, options, optionExplanations, correctAnswers });
     }
   };
 
@@ -30,7 +34,16 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     newOptions[index] = value;
     setOptions(newOptions);
     if (onChange) {
-      onChange({ question, options: newOptions, correctAnswers });
+      onChange({ question, options: newOptions, optionExplanations, correctAnswers });
+    }
+  };
+
+  const handleExplanationChange = (index, value) => {
+    const newExplanations = [...optionExplanations];
+    newExplanations[index] = value;
+    setOptionExplanations(newExplanations);
+    if (onChange) {
+      onChange({ question, options, optionExplanations: newExplanations, correctAnswers });
     }
   };
 
@@ -43,15 +56,17 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     }
     setCorrectAnswers(newCorrectAnswers);
     if (onChange) {
-      onChange({ question, options, correctAnswers: newCorrectAnswers });
+      onChange({ question, options, optionExplanations, correctAnswers: newCorrectAnswers });
     }
   };
 
   const addOption = () => {
     const newOptions = [...options, ""];
+    const newExplanations = [...optionExplanations, ""];
     setOptions(newOptions);
+    setOptionExplanations(newExplanations);
     if (onChange) {
-      onChange({ question, options: newOptions, correctAnswers });
+      onChange({ question, options: newOptions, optionExplanations: newExplanations, correctAnswers });
     }
   };
 
@@ -74,22 +89,32 @@ export default function MultiAnswerBuilder({ data, onChange }) {
         Options (select one or more correct answers)
       </label>
       {options.map((option, index) => (
-        <div className="input-group mb-2" key={index}>
-          <div className="input-group-text">
+        <div className="mb-3" key={index}>
+          <div className="input-group mb-1">
+            <div className="input-group-text">
+              <input
+                type="checkbox"
+                id={`${componentId}-correct-answer-${index}`}
+                checked={correctAnswers.includes(index)}
+                onChange={() => toggleCorrectAnswer(index)}
+              />
+            </div>
             <input
-              type="checkbox"
-              id={`${componentId}-correct-answer-${index}`}
-              checked={correctAnswers.includes(index)}
-              onChange={() => toggleCorrectAnswer(index)}
+              type="text"
+              className="form-control"
+              placeholder={`Option ${index + 1}`}
+              value={option}
+              onChange={(e) => handleOptionChange(index, e.target.value)}
+              required
             />
           </div>
-          <input
-            type="text"
+          <textarea
             className="form-control"
-            placeholder={`Option ${index + 1}`}
-            value={option}
-            onChange={(e) => handleOptionChange(index, e.target.value)}
-            required
+            placeholder={`Explanation for option ${index + 1} (optional - shown to students)`}
+            value={optionExplanations[index] || ""}
+            onChange={(e) => handleExplanationChange(index, e.target.value)}
+            rows="2"
+            style={{ fontSize: "0.9em" }}
           />
         </div>
       ))}

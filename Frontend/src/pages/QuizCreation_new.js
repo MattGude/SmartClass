@@ -67,6 +67,7 @@ export default function DynamicBuilder() {
         type: comp.type,
         question: comp.data.question || "",
         options: comp.data.options || [],
+        optionExplanations: comp.data.optionExplanations || [],
         correctAnswer: comp.data.correctAnswer || null,
         correctAnswers: comp.data.correctAnswers || [],
       })),

@@ -76,7 +76,7 @@ const LiveClass = () => {
         setUsername(savedUsername);
         setUserId(savedUserId);
         ws.send(JSON.stringify({
-          type: "JSON",
+          type: "JOIN",
           conversationId: parseInt(conversationId),
           userId: parseInt(savedUserId)
         }));

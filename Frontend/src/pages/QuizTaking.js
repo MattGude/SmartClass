@@ -152,15 +152,27 @@ const QuizTaking = () => {
   const handleSubmit = async () => {
     // Check if all questions are answered (text or file for write-in)
     const unansweredQuestions = quiz.questions.filter(q => {
-      const hasText = answers[q.id] && answers[q.id].trim();
+      const answer = answers[q.id];
       const hasFile = uploadedFiles[q.id];
+
+      let hasText = false;
+
+      // WRITEIN and all text-based answers
+      if (typeof answer === "string") {
+        hasText = answer.trim().length > 0;
+      }
+
+      // SELECTMULTIPLE (answer is an array)
+      if (Array.isArray(answer)) {
+        hasText = answer.length > 0;
+      }
 
       if (q.questionType === "WRITEIN") {
         // WRITE-IN requires text; file optional
         return !hasText;
       }
 
-      // others require either text or file
+      // Other types require some answer OR file
       return !hasText && !hasFile;
     });
     if (unansweredQuestions.length > 0) {

@@ -4,9 +4,12 @@ package application.courses;
 import application.courses.coursedtos.CourseDataTransfer;
 import application.courses.coursedtos.CourseInformationDTO;
 import application.courses.coursedtos.UserSummaryDTO;
+import application.quiz.QuizAttemptRepository;
+import application.quiz.StudentAnswerRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import application.user.Role;
 import application.user.User;
 import application.user.usersubroutines.UserRepository;
@@ -35,14 +38,20 @@ public class CourseService {
     private final CourseRepository courseRepository;
     private final CoursesEnrolledRepository coursesEnrolledRepository;
     private final PasswordEncoder passwordEncoder;
+    private final QuizAttemptRepository quizAttemptRepository;
+    private final StudentAnswerRepository studentAnswerRepository;
 
     public CourseService(UserRepository userRepository, CourseRepository courseRepository,
                          CoursesEnrolledRepository coursesEnrolledRepository,
-                         PasswordEncoder passwordEncoder) {
+                         PasswordEncoder passwordEncoder,
+                         QuizAttemptRepository quizAttemptRepository,
+                         StudentAnswerRepository studentAnswerRepository) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
         this.coursesEnrolledRepository = coursesEnrolledRepository;
         this.passwordEncoder = passwordEncoder;
+        this.quizAttemptRepository = quizAttemptRepository;
+        this.studentAnswerRepository = studentAnswerRepository;
     }
 
     /**
@@ -241,6 +250,7 @@ public class CourseService {
      * @param userId ID of the user attempting to delete
      * @param rawPass unencrypted password for authentication
      */
+    @Transactional
     public void deleteCourse(Long courseId, Long userId, String rawPass) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -259,6 +269,17 @@ public class CourseService {
         if (enrollment.getRole() != Role.PROFESSOR) {
             throw new RuntimeException("Only professors can delete courses");
         }
+
+        // Delete quiz-related data first to avoid foreign key constraints
+        // For each quiz in the course, delete its attempts and student answers
+        course.getQuizzes().forEach(quiz -> {
+            // Delete all student answers for this quiz's attempts
+            quizAttemptRepository.findByQuizId(quiz.getId()).forEach(attempt -> {
+                studentAnswerRepository.deleteByQuizAttemptId(attempt.getId());
+            });
+            // Delete all quiz attempts for this quiz
+            quizAttemptRepository.deleteByQuizId(quiz.getId());
+        });
 
         // Delete all enrollments for this course
         coursesEnrolledRepository.deleteAll(course.getCoursesEnrolled());

@@ -612,8 +612,9 @@ const handleEditAnnouncement = (announcement) => {
     };
 
     return (
-
-      <div className="bg-light min-vh-100 pt-5">
+      <>
+        <Navbar />
+        <div className="bg-light min-vh-100 pt-5">
         <div className="container py-5 mt-5">
           {successMessage && (
             <div className="alert alert-success alert-dismissible fade show" role="alert">
@@ -770,15 +771,24 @@ const handleEditAnnouncement = (announcement) => {
               <div className="mt-4">
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <h5 className="fw-bold mb-0">Quiz Results</h5>
-                  <button
-                    className="btn btn-outline-secondary btn-sm"
-                    onClick={() => {
-                      setSelectedQuiz(null);
-                      setQuizAttempts([]);
-                    }}
-                  >
-                    <i className="bi bi-x"></i> Close
-                  </button>
+                  <div className="d-flex gap-2">
+                    <a
+                      href={`${BACKEND_URL}/api/quiz/${selectedQuiz}/participation/download`}
+                      className="btn btn-success btn-sm"
+                      download
+                    >
+                      <i className="bi bi-download"></i> Download Participation
+                    </a>
+                    <button
+                      className="btn btn-outline-secondary btn-sm"
+                      onClick={() => {
+                        setSelectedQuiz(null);
+                        setQuizAttempts([]);
+                      }}
+                    >
+                      <i className="bi bi-x"></i> Close
+                    </button>
+                  </div>
                 </div>
 
                 {quizAttempts.length === 0 ? (
@@ -821,7 +831,7 @@ const handleEditAnnouncement = (announcement) => {
                                 {attempt.completedAt && (
                                   <button
                                     className="btn btn-outline-primary btn-sm"
-                                    onClick={() => window.open(`/quiz/results/${attempt.id}`, '_blank')}
+                                    onClick={() => navigate(`/quiz/results/${attempt.id}`)}
                                   >
                                     <i className="bi bi-eye"></i> View Details
                                   </button>
@@ -1340,6 +1350,7 @@ const handleEditAnnouncement = (announcement) => {
           </div>
         </div>
       </div>
+      </>
     );
   };
   

@@ -7,11 +7,17 @@ import application.quiz.quizdtos.QuestionDTO;
 import application.quiz.quizdtos.QuizSubmissionRequest;
 import application.quiz.quizdtos.QuizAttemptDTO;
 import application.quiz.quizdtos.QuizTakingDTO;
+import application.quiz.quizdtos.ManualGradeRequest;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * REST Controller for quiz operations
@@ -190,13 +196,13 @@ public class QuizController {
     }
 
     /**
-     * Submit answers for a quiz attempt
+     * Submit answers for a quiz attempt (JSON only)
      * 
      * @param request the submission request
      * @return the completed quiz attempt with results
      */
     @PostMapping("/submit")
-    public ResponseEntity<QuizAttemptDTO> submitQuizAnswers(@Valid @RequestBody QuizSubmissionRequest request) {
+    public ResponseEntity<QuizAttemptDTO> submitQuizAnswers(@RequestBody QuizSubmissionRequest request) {
         try {
             System.out.println("[QuizController] Received quiz submission: attemptId=" + request.getQuizAttemptId()
                     + ", answers=" + (request.getAnswers() != null ? request.getAnswers().size() : 0));
@@ -205,7 +211,59 @@ public class QuizController {
         } catch (Exception e) {
             System.err.println("[QuizController] Error submitting quiz: " + e.getMessage());
             e.printStackTrace();
-            throw e;
+            throw new RuntimeException("Error submitting quiz: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Submit answers for a quiz attempt with file uploads (multipart)
+     * 
+     * @param quizAttemptId the quiz attempt ID
+     * @param userId the user ID
+     * @param answers the answers JSON string
+     * @param httpRequest the HTTP request to extract files
+     * @return the completed quiz attempt with results
+     */
+    @PostMapping("/submit-with-files")
+    public ResponseEntity<QuizAttemptDTO> submitQuizAnswersWithFiles(
+            @RequestParam Long quizAttemptId,
+            @RequestParam Long userId,
+            @RequestParam String answers,
+            jakarta.servlet.http.HttpServletRequest httpRequest) {
+        try {
+            System.out.println("[QuizController] Received multipart quiz submission with files");
+            
+            // Parse answers JSON
+            ObjectMapper mapper = new ObjectMapper();
+            @SuppressWarnings("unchecked")
+            Map<String, String> answersMap = mapper.readValue(answers, Map.class);
+            
+            // Extract files from the multipart request
+            Map<Long, MultipartFile> questionFiles = new java.util.HashMap<>();
+            
+            if (httpRequest instanceof org.springframework.web.multipart.MultipartHttpServletRequest) {
+                org.springframework.web.multipart.MultipartHttpServletRequest multipartRequest = 
+                    (org.springframework.web.multipart.MultipartHttpServletRequest) httpRequest;
+                
+                for (String paramName : multipartRequest.getFileMap().keySet()) {
+                    if (paramName.startsWith("file_")) {
+                        String questionIdStr = paramName.substring(5);
+                        Long questionId = Long.parseLong(questionIdStr);
+                        MultipartFile file = multipartRequest.getFile(paramName);
+                        if (file != null && !file.isEmpty()) {
+                            questionFiles.put(questionId, file);
+                            System.out.println("[QuizController] Found file for question " + questionId + ": " + file.getOriginalFilename());
+                        }
+                    }
+                }
+            }
+            
+            QuizAttemptDTO result = quizService.submitQuizAnswersWithFiles(quizAttemptId, userId, answersMap, questionFiles);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            System.err.println("[QuizController] Error submitting quiz with files: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Error submitting quiz: " + e.getMessage(), e);
         }
     }
 
@@ -248,6 +306,37 @@ public class QuizController {
     }
 
     /**
+     * Manually grade a question in a quiz attempt
+     * 
+     * @param request the manual grading request
+     * @return updated quiz attempt with new scores
+     */
+    @PutMapping("/attempt/grade")
+    public ResponseEntity<QuizAttemptDTO> manuallyGradeQuestion(@Valid @RequestBody ManualGradeRequest request) {
+        try {
+            System.out.println("[QuizController] Manual grading request: attemptId=" + request.getAttemptId()
+                    + ", questionId=" + request.getQuestionId() 
+                    + ", points=" + request.getPointsAwarded());
+            QuizAttemptDTO result = quizService.manuallyGradeQuestion(
+                    request.getAttemptId(), 
+                    request.getQuestionId(), 
+                    request.getPointsAwarded());
+            return ResponseEntity.ok(result);
+        } catch (org.springframework.web.server.ResponseStatusException rse) {
+            String reason = rse.getReason() != null ? rse.getReason() : rse.getClass().getSimpleName();
+            System.err.println("[QuizController] Manual grading failed: " + reason);
+            return ResponseEntity.status(rse.getStatusCode()).body(null);
+        } catch (Exception e) {
+            String message = e.getMessage() != null && !e.getMessage().isEmpty()
+                    ? e.getMessage()
+                    : e.getClass().getSimpleName();
+            System.err.println("[QuizController] Unexpected error during manual grading: " + message);
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(null);
+        }
+    }
+
+    /**
      * Delete a quiz
      * 
      * @param quizId the quiz ID to delete
@@ -269,6 +358,57 @@ public class QuizController {
                     : e.getClass().getSimpleName();
             System.err.println("[QuizController] Unexpected error deleting quiz: " + message);
             return ResponseEntity.status(500).body("Unexpected error: " + message);
+        }
+    }
+
+    /**
+     * Download a student's uploaded answer file
+     * 
+     * @param answerId the student answer ID
+     * @return the file data
+     */
+    @GetMapping("/answer/{answerId}/download")
+    public ResponseEntity<byte[]> downloadAnswerFile(@PathVariable Long answerId) {
+        try {
+            StudentAnswer answer = quizService.getStudentAnswer(answerId);
+            if (answer == null || answer.getFileData() == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType(answer.getFileType()));
+            headers.setContentDispositionFormData("attachment", answer.getFileName());
+            
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(answer.getFileData());
+        } catch (Exception e) {
+            System.err.println("[QuizController] Error downloading answer file: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
+     * Download quiz participation report as Excel file
+     * 
+     * @param quizId the quiz ID
+     * @return Excel file with participation data
+     */
+    @GetMapping("/{quizId}/participation/download")
+    public ResponseEntity<byte[]> downloadQuizParticipation(@PathVariable Long quizId) {
+        try {
+            byte[] excelData = quizService.generateQuizParticipationReport(quizId);
+            
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+            headers.setContentDispositionFormData("attachment", "quiz_" + quizId + "_participation.xlsx");
+            
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(excelData);
+        } catch (Exception e) {
+            System.err.println("[QuizController] Error generating participation report: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
         }
     }
 }

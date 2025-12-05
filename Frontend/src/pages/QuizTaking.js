@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { apiFetch } from "../utils/apiFetch";
+import { BACKEND_URL } from "../config";
 import "../styles/QuizCreation.css";
 
 const QuizTaking = () => {
@@ -10,6 +11,7 @@ const QuizTaking = () => {
   const [quiz, setQuiz] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [uploadedFiles, setUploadedFiles] = useState({});
   const [quizAttempt, setQuizAttempt] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -57,6 +59,13 @@ const QuizTaking = () => {
     }));
   };
 
+  const handleFileChange = (questionId, file) => {
+    setUploadedFiles(prev => ({
+      ...prev,
+      [questionId]: file
+    }));
+  };
+
   const handleNext = () => {
     if (currentQuestionIndex < quiz.questions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
@@ -70,8 +79,12 @@ const QuizTaking = () => {
   };
 
   const handleSubmit = async () => {
-    // Check if all questions are answered
-    const unansweredQuestions = quiz.questions.filter(q => !answers[q.id]);
+    // Check if all questions are answered (text or file for write-in)
+    const unansweredQuestions = quiz.questions.filter(q => {
+      const hasTextAnswer = answers[q.id] && answers[q.id].trim();
+      const hasFileAnswer = uploadedFiles[q.id];
+      return !hasTextAnswer && !hasFileAnswer;
+    });
     if (unansweredQuestions.length > 0) {
       setError(`Please answer all questions before submitting. ${unansweredQuestions.length} questions remaining.`);
       return;
@@ -116,19 +129,62 @@ const QuizTaking = () => {
         }
       }
 
-      const submissionData = {
-        quizAttemptId: quizAttempt.id,
-        userId: parseInt(userId),
-        answers: formattedAnswers
-      };
+      // Check if there are any file uploads
+      const hasFiles = Object.keys(uploadedFiles).length > 0;
 
-      console.log("Submitting quiz data:", JSON.stringify(submissionData, null, 2));
+      let response;
+      if (hasFiles) {
+        // Use FormData for file uploads
+        const formData = new FormData();
+        formData.append("quizAttemptId", quizAttempt.id);
+        formData.append("userId", parseInt(userId));
+        formData.append("answers", JSON.stringify(formattedAnswers));
 
-      const response = await apiFetch("/api/quiz/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(submissionData)
-      });
+        // Add files
+        Object.entries(uploadedFiles).forEach(([questionId, file]) => {
+          if (file) {
+            formData.append(`file_${questionId}`, file);
+          }
+        });
+
+        console.log("Submitting quiz with files");
+
+        // Get CSRF token
+        const getCookie = (name) => {
+          const value = `; ${document.cookie}`;
+          const parts = value.split(`; ${name}=`);
+          if (parts.length === 2) return parts.pop().split(';').shift();
+          return null;
+        };
+        const csrfToken = getCookie("XSRF-TOKEN");
+
+        const headers = {};
+        if (csrfToken) {
+          headers["X-XSRF-TOKEN"] = csrfToken;
+        }
+
+        response = await fetch(`${BACKEND_URL}/api/quiz/submit-with-files`, {
+          method: "POST",
+          body: formData,
+          credentials: 'include',
+          headers: headers
+        });
+      } else {
+        // Use JSON for regular submissions
+        const submissionData = {
+          quizAttemptId: quizAttempt.id,
+          userId: parseInt(userId),
+          answers: formattedAnswers
+        };
+
+        console.log("Submitting quiz data:", JSON.stringify(submissionData, null, 2));
+
+        response = await apiFetch("/api/quiz/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(submissionData)
+        });
+      }
 
       if (response.ok) {
         const results = await response.json();
@@ -246,10 +302,42 @@ const QuizTaking = () => {
             <textarea
               className="form-control"
               rows="4"
-              placeholder="Enter your answer here..."
+              placeholder="Enter your answer here and/or upload a document below..."
               value={answers[question.id] || ""}
               onChange={(e) => handleAnswerChange(question.id, e.target.value)}
             />
+            <div className="mt-3">
+              <label className="form-label">
+                <i className="bi bi-paperclip"></i> Or upload a document (PDF, DOC, DOCX, TXT, images)
+              </label>
+              <input
+                type="file"
+                className="form-control"
+                accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png"
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    handleFileChange(question.id, file);
+                  }
+                }}
+              />
+              {uploadedFiles[question.id] && (
+                <div className="alert alert-success mt-2">
+                  <i className="bi bi-file-earmark-check"></i> File uploaded: {uploadedFiles[question.id].name}
+                  <button
+                    type="button"
+                    className="btn-close float-end"
+                    onClick={() => {
+                      setUploadedFiles(prev => {
+                        const newFiles = { ...prev };
+                        delete newFiles[question.id];
+                        return newFiles;
+                      });
+                    }}
+                  ></button>
+                </div>
+              )}
+            </div>
           </div>
         );
 

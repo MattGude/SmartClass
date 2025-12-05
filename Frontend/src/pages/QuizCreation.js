@@ -67,6 +67,7 @@ export default function DynamicBuilder() {
         type: comp.type,
         question: comp.data.question || "",
         options: comp.data.options || [],
+        optionExplanations: comp.data.optionExplanations || [],
         correctAnswer: comp.data.correctAnswer !== undefined && comp.data.correctAnswer !== null ? comp.data.correctAnswer : null,
         correctAnswers: comp.data.correctAnswers || [],
       })),
@@ -109,20 +110,21 @@ export default function DynamicBuilder() {
   };
 
   return (
-    <div className="bg-light pt-5" style={{ minHeight: '100vh' }}>
+    <>
       <Navbar />
-      {error && (
-        <div className="alert alert-danger m-3" role="alert">
-          {error}
-        </div>
-      )}
-      <div className="container py-5 mt-5" style={{ paddingBottom: '100px' }}>
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h2 className="fw-bold text-primary">Quiz Creation</h2>
-            <p className="text-muted">Create a new quiz for your course</p>
+      <div className="bg-light" style={{ minHeight: '100vh', paddingTop: '80px' }}>
+        {error && (
+          <div className="alert alert-danger m-3" role="alert">
+            {error}
           </div>
-        </div>
+        )}
+        <div className="container py-5" style={{ paddingBottom: '100px' }}>
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h2 className="fw-bold text-primary">Quiz Creation</h2>
+              <p className="text-muted">Create a new quiz for your course</p>
+            </div>
+          </div>
 
         <div className="bg-white rounded p-4 shadow-sm mb-4">
           <div className="mb-4">
@@ -207,6 +209,7 @@ export default function DynamicBuilder() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

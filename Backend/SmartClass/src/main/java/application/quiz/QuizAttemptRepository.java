@@ -63,4 +63,11 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
            "LEFT JOIN FETCH a.question " +
            "WHERE qa.id = :attemptId")
     Optional<QuizAttempt> findByIdWithDetails(@Param("attemptId") Long attemptId);
+
+    /**
+     * Delete all quiz attempts for a specific quiz
+     * 
+     * @param quizId the quiz ID
+     */
+    void deleteByQuizId(Long quizId);
 }

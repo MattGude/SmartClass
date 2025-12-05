@@ -19,14 +19,20 @@ import application.user.User;
 import application.user.usersubroutines.UserRepository;
 import jakarta.transaction.Transactional;
 
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -162,6 +168,32 @@ public class QuizService {
 
                 String jsonData = "writein".equals(qDto.getType()) ? "{}" : data.toString();
                 question.setQuestionData(jsonData);
+                
+                // Save option explanations if provided, otherwise clear them
+                System.out.println("Checking optionExplanations for createQuiz: " + 
+                    (qDto.getOptionExplanations() != null ? java.util.Arrays.toString(qDto.getOptionExplanations()) : "null"));
+                if (qDto.getOptionExplanations() != null && qDto.getOptionExplanations().length > 0) {
+                    // Check if there are any non-empty explanations
+                    boolean hasNonEmptyExplanation = false;
+                    for (String exp : qDto.getOptionExplanations()) {
+                        if (exp != null && !exp.trim().isEmpty()) {
+                            hasNonEmptyExplanation = true;
+                            break;
+                        }
+                    }
+                    if (hasNonEmptyExplanation) {
+                        JSONArray explanations = new JSONArray(qDto.getOptionExplanations());
+                        question.setOptionExplanations(explanations.toString());
+                        System.out.println("Saved optionExplanations: " + explanations.toString());
+                    } else {
+                        question.setOptionExplanations(null);
+                        System.out.println("All explanations are empty, cleared optionExplanations");
+                    }
+                } else {
+                    question.setOptionExplanations(null);
+                    System.out.println("No optionExplanations provided, cleared field");
+                }
+                
                 questionRepository.save(question);
             }
 
@@ -212,6 +244,14 @@ public class QuizService {
     @Transactional
     public Quiz updateQuiz(Long quizId, CreateQuizRequest request) {
         System.out.println("Updating quiz " + quizId + " with request: " + request);
+        System.out.println("Number of questions: " + (request.getQuestions() != null ? request.getQuestions().size() : 0));
+        if (request.getQuestions() != null) {
+            for (int i = 0; i < request.getQuestions().size(); i++) {
+                QuestionDTO qDto = request.getQuestions().get(i);
+                System.out.println("Question " + i + " optionExplanations: " + 
+                    (qDto.getOptionExplanations() != null ? java.util.Arrays.toString(qDto.getOptionExplanations()) : "null"));
+            }
+        }
         try {
             // Validate input
             if (request.getQuizName() == null || request.getQuizName().trim().isEmpty()) {
@@ -230,6 +270,16 @@ public class QuizService {
 
             // Update quiz name
             quiz.setQuizName(request.getQuizName().trim());
+
+            // Delete student answers for existing questions first
+            for (Question question : quiz.getQuestions()) {
+                // Find all student answers for this question
+                studentAnswerRepository.deleteAll(
+                    studentAnswerRepository.findAll().stream()
+                        .filter(ans -> ans.getQuestion().getId() == question.getId())
+                        .collect(Collectors.toList())
+                );
+            }
 
             // Delete existing questions
             questionRepository.deleteAll(quiz.getQuestions());
@@ -300,6 +350,32 @@ public class QuizService {
 
                 String jsonData = "writein".equals(qDto.getType()) ? "{}" : data.toString();
                 question.setQuestionData(jsonData);
+                
+                // Save option explanations if provided, otherwise clear them
+                System.out.println("Checking optionExplanations for updateQuiz: " + 
+                    (qDto.getOptionExplanations() != null ? java.util.Arrays.toString(qDto.getOptionExplanations()) : "null"));
+                if (qDto.getOptionExplanations() != null && qDto.getOptionExplanations().length > 0) {
+                    // Check if there are any non-empty explanations
+                    boolean hasNonEmptyExplanation = false;
+                    for (String exp : qDto.getOptionExplanations()) {
+                        if (exp != null && !exp.trim().isEmpty()) {
+                            hasNonEmptyExplanation = true;
+                            break;
+                        }
+                    }
+                    if (hasNonEmptyExplanation) {
+                        JSONArray explanations = new JSONArray(qDto.getOptionExplanations());
+                        question.setOptionExplanations(explanations.toString());
+                        System.out.println("Saved optionExplanations: " + explanations.toString());
+                    } else {
+                        question.setOptionExplanations(null);
+                        System.out.println("All explanations are empty, cleared optionExplanations");
+                    }
+                } else {
+                    question.setOptionExplanations(null);
+                    System.out.println("No optionExplanations provided, cleared field");
+                }
+                
                 questionRepository.save(question);
             }
 
@@ -411,6 +487,7 @@ public class QuizService {
         QuestionDTO dto = new QuestionDTO();
         // Map backend type to frontend type
         String backendType = question.getQuestionType().name().toLowerCase();
+        System.out.println("Converting question ID: " + question.getId() + ", optionExplanations from DB: " + question.getOptionExplanations());
         String frontendType;
         switch (backendType) {
             case "multchoice":
@@ -445,9 +522,23 @@ public class QuizService {
             }
             dto.setOptions(options);
 
-            if ("multchoice".equals(dto.getType())) {
+            // Parse option explanations if available
+            if (question.getOptionExplanations() != null && !question.getOptionExplanations().isEmpty()) {
+                try {
+                    JSONArray explanationsArray = new JSONArray(question.getOptionExplanations());
+                    String[] explanations = new String[explanationsArray.length()];
+                    for (int i = 0; i < explanationsArray.length(); i++) {
+                        explanations[i] = explanationsArray.getString(i);
+                    }
+                    dto.setOptionExplanations(explanations);
+                } catch (Exception e) {
+                    // If parsing fails, just skip explanations
+                }
+            }
+
+            if ("mc".equals(dto.getType())) {
                 dto.setCorrectAnswer(String.valueOf(data.getInt("correctAnswer")));
-            } else {
+            } else if ("multi".equals(dto.getType())) {
                 JSONArray answersArray = data.getJSONArray("correctAnswers");
                 int[] answers = new int[answersArray.length()];
                 for (int i = 0; i < answersArray.length(); i++) {
@@ -460,6 +551,20 @@ public class QuizService {
             dto.setOptions(new String[] { "true", "false" });
             if (data.has("correctAnswer")) {
                 dto.setCorrectAnswer(data.getString("correctAnswer"));
+            }
+            
+            // Parse option explanations for true/false if available
+            if (question.getOptionExplanations() != null && !question.getOptionExplanations().isEmpty()) {
+                try {
+                    JSONArray explanationsArray = new JSONArray(question.getOptionExplanations());
+                    String[] explanations = new String[explanationsArray.length()];
+                    for (int i = 0; i < explanationsArray.length(); i++) {
+                        explanations[i] = explanationsArray.getString(i);
+                    }
+                    dto.setOptionExplanations(explanations);
+                } catch (Exception e) {
+                    // If parsing fails, just skip explanations
+                }
             }
         }
 
@@ -560,9 +665,110 @@ public class QuizService {
             attempt.setQuiz(quiz);
             attempt.setStudent(student);
             attempt.setTotalQuestions(quiz.getQuestions().size());
+            attempt.setStartedAt(java.time.LocalDateTime.now());
         }
 
         return quizAttemptRepository.save(attempt);
+    }
+
+    /**
+     * Submit answers for a quiz attempt with file uploads
+     * 
+     * @param quizAttemptId the quiz attempt ID
+     * @param userId the user ID
+     * @param answers the answers map
+     * @param files the uploaded files map (questionId -> file)
+     * @return the completed quiz attempt with results
+     */
+    @Transactional
+    public QuizAttemptDTO submitQuizAnswersWithFiles(Long quizAttemptId, Long userId, 
+            Map<String, String> answers, Map<Long, MultipartFile> files) {
+        System.out.println("[QuizService] Starting quiz submission with files for attemptId=" + quizAttemptId);
+
+        QuizAttempt attempt = quizAttemptRepository.findById(quizAttemptId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz attempt not found"));
+
+        if (attempt.getCompletedAt() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz attempt is already completed");
+        }
+
+        // Process each answer
+        int correctCount = 0;
+        List<StudentAnswer> answersList = new ArrayList<>();
+
+        System.out.println("[QuizService] Processing " + answers.size() + " answers");
+
+        for (Map.Entry<String, String> entry : answers.entrySet()) {
+            Long questionId = Long.parseLong(entry.getKey());
+            String studentAnswerJson = entry.getValue();
+
+            System.out.println("[QuizService] Processing questionId=" + questionId + ", answer=" + studentAnswerJson);
+
+            Question question = questionRepository.findById(questionId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found"));
+
+            boolean isCorrect = evaluateAnswer(question, studentAnswerJson);
+            System.out.println("[QuizService] Answer evaluated as: " + (isCorrect ? "CORRECT" : "INCORRECT"));
+
+            StudentAnswer answer = new StudentAnswer();
+            answer.setQuizAttempt(attempt);
+            answer.setQuestion(question);
+            answer.setStudentAnswer(studentAnswerJson);
+            answer.setIsCorrect(isCorrect);
+
+            // Handle file upload if present
+            if (files != null && files.containsKey(questionId)) {
+                MultipartFile file = files.get(questionId);
+                try {
+                    answer.setFileName(file.getOriginalFilename());
+                    answer.setFileType(file.getContentType());
+                    answer.setFileData(file.getBytes());
+                    System.out.println("[QuizService] File attached to answer: " + file.getOriginalFilename());
+                } catch (Exception e) {
+                    System.err.println("[QuizService] Error processing file: " + e.getMessage());
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error processing uploaded file");
+                }
+            }
+
+            answersList.add(answer);
+
+            if (isCorrect) {
+                correctCount++;
+            }
+        }
+
+        // Save answers
+        System.out.println("[QuizService] Saving " + answersList.size() + " answers...");
+        try {
+            studentAnswerRepository.saveAll(answersList);
+            System.out.println("[QuizService] Answers saved successfully");
+        } catch (Exception e) {
+            System.err.println("[QuizService] Error saving answers: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
+
+        // Update attempt
+        if (attempt.getAnswers() == null) {
+            attempt.setAnswers(new ArrayList<>());
+        }
+        attempt.getAnswers().addAll(answersList);
+        attempt.setScore(correctCount);
+        attempt.setCompletedAt(LocalDateTime.now());
+
+        System.out.println("[QuizService] Saving quiz attempt...");
+        QuizAttempt savedAttempt = quizAttemptRepository.save(attempt);
+        System.out.println("[QuizService] Quiz attempt saved, converting to DTO...");
+
+        try {
+            QuizAttemptDTO dto = convertAttemptToDTO(savedAttempt);
+            System.out.println("[QuizService] Successfully converted to DTO");
+            return dto;
+        } catch (Exception e) {
+            System.err.println("[QuizService] Error converting to DTO: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
 
     /**
@@ -675,11 +881,15 @@ public class QuizService {
      * Get all quiz attempts for a specific quiz (for instructors)
      * 
      * @param quizId the quiz ID
-     * @return list of quiz attempts
+     * @return list of completed quiz attempts
      */
     public List<QuizAttemptDTO> getQuizAttemptsForQuiz(Long quizId) {
         List<QuizAttempt> attempts = quizAttemptRepository.findByQuizId(quizId);
-        return attempts.stream().map(this::convertAttemptToDTO).collect(Collectors.toList());
+        // Filter to only include completed attempts
+        return attempts.stream()
+                .filter(attempt -> attempt.getCompletedAt() != null)
+                .map(this::convertAttemptToDTO)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -787,11 +997,16 @@ public class QuizService {
         dto.setTotalQuestions(attempt.getTotalQuestions());
 
         // Convert answers to question results
+        System.out.println("[QuizService] Converting attempt to DTO - answers: " + 
+            (attempt.getAnswers() != null ? attempt.getAnswers().size() : "null"));
         if (attempt.getAnswers() != null) {
             List<QuestionResultDTO> questionResults = attempt.getAnswers().stream()
                     .map(this::convertAnswerToQuestionResult)
                     .collect(Collectors.toList());
             dto.setQuestionResults(questionResults);
+            System.out.println("[QuizService] Set " + questionResults.size() + " question results in DTO");
+        } else {
+            System.err.println("[QuizService] WARNING: attempt.getAnswers() is null!");
         }
 
         return dto;
@@ -826,11 +1041,8 @@ public class QuizService {
                 case SELECTMULTIPLE:
                     if (questionData.has("correctAnswers")) {
                         JSONArray correctAnswers = questionData.getJSONArray("correctAnswers");
-                        String[] answers = new String[correctAnswers.length()];
-                        for (int i = 0; i < correctAnswers.length(); i++) {
-                            answers[i] = correctAnswers.get(i).toString();
-                        }
-                        dto.setCorrectAnswer(String.join(", ", answers));
+                        // Send as JSON array string so frontend can parse and map to option text
+                        dto.setCorrectAnswer(correctAnswers.toString());
                     }
                     break;
 
@@ -850,12 +1062,98 @@ public class QuizService {
                 }
                 dto.setOptions(options);
             }
+            
+            // Set options for true/false questions
+            if (answer.getQuestion().getQuestionType() == QuestionType.TRUEFALSE) {
+                String[] options = new String[] {"True", "False"};
+                dto.setOptions(options);
+            }
+
+            // Set option explanations if available
+            System.out.println("Question ID: " + answer.getQuestion().getId() + 
+                              " - optionExplanations from DB: " + answer.getQuestion().getOptionExplanations());
+            if (answer.getQuestion().getOptionExplanations() != null && 
+                !answer.getQuestion().getOptionExplanations().isEmpty()) {
+                System.out.println("Found optionExplanations: " + answer.getQuestion().getOptionExplanations());
+                try {
+                    JSONArray explanationsArray = new JSONArray(answer.getQuestion().getOptionExplanations());
+                    String[] explanations = new String[explanationsArray.length()];
+                    for (int i = 0; i < explanationsArray.length(); i++) {
+                        explanations[i] = explanationsArray.getString(i);
+                    }
+                    dto.setOptionExplanations(explanations);
+                    System.out.println("Set " + explanations.length + " explanations in DTO");
+                } catch (Exception e) {
+                    System.err.println("Error parsing optionExplanations: " + e.getMessage());
+                    e.printStackTrace();
+                    // If parsing fails, just skip explanations
+                }
+            } else {
+                System.out.println("No optionExplanations found for question ID: " + answer.getQuestion().getId());
+            }
 
         } catch (Exception e) {
             dto.setCorrectAnswer("Error loading correct answer");
         }
 
+        // Add file information if present
+        dto.setAnswerId(answer.getId());
+        if (answer.getFileName() != null && answer.getFileData() != null) {
+            dto.setHasFile(true);
+            dto.setFileName(answer.getFileName());
+        } else {
+            dto.setHasFile(false);
+        }
+
         return dto;
+    }
+
+    /**
+     * Manually grade a question for a student's quiz attempt
+     * 
+     * @param attemptId      the quiz attempt ID
+     * @param questionId     the question ID
+     * @param pointsAwarded  the points to award (0 or 1)
+     * @return updated quiz attempt DTO
+     */
+    @Transactional
+    public QuizAttemptDTO manuallyGradeQuestion(Long attemptId, Long questionId, Integer pointsAwarded) {
+        System.out.println("[QuizService] Manual grading: attemptId=" + attemptId 
+                + ", questionId=" + questionId + ", points=" + pointsAwarded);
+
+        // Find the quiz attempt
+        QuizAttempt attempt = quizAttemptRepository.findByIdWithDetails(attemptId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz attempt not found"));
+
+        // Find the student answer for this question
+        StudentAnswer studentAnswer = attempt.getAnswers().stream()
+                .filter(ans -> ans.getQuestion().getId() == questionId)
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, 
+                        "Answer not found for question " + questionId));
+
+        // Update the isCorrect field based on points awarded
+        boolean wasCorrect = studentAnswer.getIsCorrect();
+        boolean isCorrectNow = pointsAwarded == 1;
+        studentAnswer.setIsCorrect(isCorrectNow);
+        studentAnswerRepository.save(studentAnswer);
+
+        // Recalculate the total score for this attempt
+        int newScore = 0;
+        for (StudentAnswer ans : attempt.getAnswers()) {
+            if (ans.getIsCorrect() != null && ans.getIsCorrect()) {
+                newScore++;
+            }
+        }
+        
+        attempt.setScore(newScore);
+        quizAttemptRepository.save(attempt);
+
+        System.out.println("[QuizService] Updated score from " + (wasCorrect ? "correct" : "incorrect") 
+                + " to " + (isCorrectNow ? "correct" : "incorrect") 
+                + ", new total score: " + newScore + "/" + attempt.getTotalQuestions());
+
+        return convertAttemptToDTO(attempt);
     }
 
     /**
@@ -882,5 +1180,77 @@ public class QuizService {
         quizRepository.delete(quiz);
 
         System.out.println("[QuizService] Deleted quiz " + quizId + " and all associated data");
+    }
+
+    /**
+     * Get a student answer by ID
+     * 
+     * @param answerId the answer ID
+     * @return the student answer
+     */
+    public StudentAnswer getStudentAnswer(Long answerId) {
+        return studentAnswerRepository.findById(answerId).orElse(null);
+    }
+
+    /**
+     * Generate Excel report of quiz participation sorted by ISU Net ID
+     * 
+     * @param quizId the quiz ID
+     * @return byte array of the Excel file
+     * @throws IOException if Excel generation fails
+     */
+    public byte[] generateQuizParticipationReport(Long quizId) throws IOException {
+        // Get all attempts for this quiz
+        List<QuizAttempt> attempts = quizAttemptRepository.findByQuizId(quizId);
+
+        // Filter completed attempts and sort by username (ISU Net ID) alphabetically
+        List<QuizAttempt> completedAttempts = attempts.stream()
+                .filter(attempt -> attempt.getCompletedAt() != null)
+                .sorted(Comparator.comparing(attempt -> attempt.getStudent().getUsername().toLowerCase()))
+                .collect(Collectors.toList());
+
+        // Create Excel workbook
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Quiz Participation");
+
+        // Create header style
+        CellStyle headerStyle = workbook.createCellStyle();
+        Font headerFont = workbook.createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+        headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Create header row
+        Row headerRow = sheet.createRow(0);
+        String[] headers = {"ISU Net ID", "Full Name", "Email"};
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+            cell.setCellStyle(headerStyle);
+        }
+
+        // Fill data rows
+        int rowNum = 1;
+        for (QuizAttempt attempt : completedAttempts) {
+            Row row = sheet.createRow(rowNum++);
+            User student = attempt.getStudent();
+            
+            row.createCell(0).setCellValue(student.getUsername());
+            row.createCell(1).setCellValue(student.getRealName() != null ? student.getRealName() : "N/A");
+            row.createCell(2).setCellValue(student.getEmail());
+        }
+
+        // Auto-size columns
+        for (int i = 0; i < headers.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        // Write to byte array
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        workbook.write(outputStream);
+        workbook.close();
+
+        return outputStream.toByteArray();
     }
 }

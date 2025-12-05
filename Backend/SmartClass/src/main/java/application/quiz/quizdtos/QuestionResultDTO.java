@@ -12,8 +12,12 @@ public class QuestionResultDTO {
     private String questionType;
     private String studentAnswer;
     private String correctAnswer;
-    private String[] options; // For multiple choice questions
+    private String[] options;
+    private String[] optionExplanations;
     private boolean isCorrect;
+    private Long answerId;
+    private String fileName;
+    private boolean hasFile;
 
     // Getters and setters
     public Long getQuestionId() {
@@ -64,11 +68,43 @@ public class QuestionResultDTO {
         this.options = options;
     }
 
+    public String[] getOptionExplanations() {
+        return optionExplanations;
+    }
+
+    public void setOptionExplanations(String[] optionExplanations) {
+        this.optionExplanations = optionExplanations;
+    }
+
     public boolean isCorrect() {
         return isCorrect;
     }
 
     public void setCorrect(boolean correct) {
         isCorrect = correct;
+    }
+
+    public Long getAnswerId() {
+        return answerId;
+    }
+
+    public void setAnswerId(Long answerId) {
+        this.answerId = answerId;
+    }
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+
+    public boolean isHasFile() {
+        return hasFile;
+    }
+
+    public void setHasFile(boolean hasFile) {
+        this.hasFile = hasFile;
     }
 }

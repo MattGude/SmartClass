@@ -5,12 +5,10 @@ import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
-import ConversationList from "../components/ConversationList";
-import { BACKEND_URL, BACKEND_WS } from "../config";
+import { BACKEND_URL } from "../config";
 import { apiFetch } from "../utils/apiFetch";
 import { getItem } from "../utils/localStorage";
 import StudentsList from "./tabs/StudentsList";
-import TakeQuiz from "./TakeQuiz";
 import { useNavigate } from "react-router-dom";
 
 const StudentCourseView = () => {
@@ -102,8 +100,10 @@ const StudentCourseView = () => {
               const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
               if (attemptRes.ok) {
                 const attempts = await attemptRes.json();
-                if (attempts.length > 0) {
-                  attemptsMap[quiz.id] = attempts[0]; // Get most recent attempt
+                // Only use completed attempts
+                const completedAttempt = attempts.find(a => a.completedAt);
+                if (completedAttempt) {
+                  attemptsMap[quiz.id] = completedAttempt;
                 }
               }
             } catch (err) {
@@ -171,10 +171,10 @@ const StudentCourseView = () => {
   };
 
   return (
-    <div className="bg-light min-vh-100 pt-5">
+    <>
       <Navbar />
-
-      <div className="container py-5 mt-5">
+      <div className="bg-light min-vh-100 pt-5">
+        <div className="container py-5 mt-5">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
           <div style={{ flexShrink: 0 }}>
@@ -252,7 +252,11 @@ const StudentCourseView = () => {
                       <div className="card-body">
                         <h6 className="card-title fw-bold">{quiz.quizName}</h6>
                         <p className="card-text text-muted">
-                          {quiz.questions ? `${quiz.questions.length} questions` : 'No questions'}
+                          {Array.isArray(quiz.questions) && quiz.questions.length > 0
+                            ? `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''}`
+                            : (typeof quiz.questionsCount === 'number' && quiz.questionsCount > 0)
+                              ? `${quiz.questionsCount} question${quiz.questionsCount !== 1 ? 's' : ''}`
+                              : '0 questions'}
                         </p>
                         {quizAttempts[quiz.id] ? (
                           <button 
@@ -369,7 +373,8 @@ const StudentCourseView = () => {
       </div>
 
       <LoginModal />
-    </div>
+      </div>
+    </>
   );
 };
 

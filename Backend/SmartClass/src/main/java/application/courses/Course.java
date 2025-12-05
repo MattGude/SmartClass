@@ -61,4 +61,10 @@ public class Course {
      */
     @OneToMany(mappedBy = "courseObject", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CoursesEnrolled> coursesEnrolled = new ArrayList<>();
+
+    /**
+     * The list of quizzes in this course
+     */
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<application.quiz.Quiz> quizzes = new ArrayList<>();
 }

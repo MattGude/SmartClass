@@ -5,70 +5,86 @@ import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
-import ConversationList from "../components/ConversationList";
-import { BACKEND_URL, BACKEND_WS } from "../config";
+import { BACKEND_URL } from "../config";
 import { apiFetch } from "../utils/apiFetch";
 import { getItem } from "../utils/localStorage";
 import StudentsList from "./tabs/StudentsList";
-import TakeQuiz from "./TakeQuiz";
 import { useNavigate } from "react-router-dom";
 
 const StudentCourseView = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState("announcements");
+  const userId = parseInt(getItem("id"));
+  
+  // Initialize activeTab from localStorage or default to "announcements"
+  const getInitialTab = () => {
+    if (location.state?.activeTab) {
+      return location.state.activeTab;
+    }
+    const savedTab = localStorage.getItem(`courseView_${courseId}_activeTab`);
+    return savedTab || "announcements";
+  };
+  
+  const [activeTab, setActiveTab] = useState(getInitialTab());
   const [quizzes, setQuizzes] = useState([]);
   const [quizAttempts, setQuizAttempts] = useState({});
   const [classData, setClassData] = useState(null);
   const [materials, setMaterials] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
-  const userId = parseInt(getItem("id"));
 
   // Handle activeTab from navigation state
   useEffect(() => {
     if (location.state?.activeTab) {
       setActiveTab(location.state.activeTab);
+      localStorage.setItem(`courseView_${courseId}_activeTab`, location.state.activeTab);
       // Clear the state to prevent it from persisting on refresh
       window.history.replaceState({}, document.title);
     }
-  }, [location.state]);
-
+  }, [location.state, courseId]);
+  
+  // Save activeTab to localStorage whenever it changes
   useEffect(() => {
-    const fetchClassData = async () => {
-      try {
-        const response = await apiFetch(`/api/course/info/${courseId}`);
-        if (response.ok) {
-          const data = await response.json();
-          setClassData(data);
-        } else {
-          setClassData({ failed: true });
-        }
-      } catch (error) {
+    localStorage.setItem(`courseView_${courseId}_activeTab`, activeTab);
+  }, [activeTab, courseId]);
+
+  // Fetch functions
+  const fetchClassData = async () => {
+    try {
+      const response = await apiFetch(`/api/course/info/${courseId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setClassData(data);
+      } else {
         setClassData({ failed: true });
       }
-    };
-    fetchClassData();
+    } catch (error) {
+      setClassData({ failed: true });
+    }
+  };
 
-    const fetchMaterials = async () => {
-      try {
-        const res = await apiFetch(`/api/class/materials/${courseId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setMaterials(data);
-        }
-      } catch (err) {}
-    };
+  const fetchMaterials = async () => {
+    try {
+      const res = await apiFetch(`/api/class/materials/${courseId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setMaterials(data);
+      }
+    } catch (err) {}
+  };
 
-    const fetchAnnouncements = async () => {
-      try {
-        const res = await apiFetch(`/api/class/announcements/${courseId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setAnnouncements(data);
-        }
-      } catch (err) {}
-    };
+  const fetchAnnouncements = async () => {
+    try {
+      const res = await apiFetch(`/api/class/announcements/${courseId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setAnnouncements(data);
+      }
+    } catch (err) {}
+  };
+
+  // Initial data fetch
+  useEffect(() => {
 
     const fetchQuizzes = async () => {
       try {
@@ -84,8 +100,10 @@ const StudentCourseView = () => {
               const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
               if (attemptRes.ok) {
                 const attempts = await attemptRes.json();
-                if (attempts.length > 0) {
-                  attemptsMap[quiz.id] = attempts[0]; // Get most recent attempt
+                // Only use completed attempts
+                const completedAttempt = attempts.find(a => a.completedAt);
+                if (completedAttempt) {
+                  attemptsMap[quiz.id] = completedAttempt;
                 }
               }
             } catch (err) {
@@ -104,6 +122,17 @@ const StudentCourseView = () => {
     fetchAnnouncements();
     fetchQuizzes();
   }, [courseId]);
+
+  // Auto-refresh announcements when on announcements tab
+  useEffect(() => {
+    if (activeTab === "announcements") {
+      const interval = setInterval(() => {
+        fetchAnnouncements();
+      }, 5000); // Refresh every 5 seconds
+
+      return () => clearInterval(interval);
+    }
+  }, [activeTab, courseId]);
 
  const handleUnenroll = async (courseId) => {
   try {
@@ -142,10 +171,10 @@ const StudentCourseView = () => {
   };
 
   return (
-    <div className="bg-light min-vh-100 pt-5">
+    <>
       <Navbar />
-
-      <div className="container py-5 mt-5">
+      <div className="bg-light min-vh-100 pt-5">
+        <div className="container py-5 mt-5">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
           <div style={{ flexShrink: 0 }}>
@@ -154,13 +183,13 @@ const StudentCourseView = () => {
         </div>
 
         <ul className="nav nav-tabs mb-3">
-          {["announcements", "forums", "quizzes", "students", "materials", "settings"].map((tab) => (
+          {["announcements", "q&a", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">
               <button
                 className={`nav-link ${activeTab === tab ? "active" : ""}`}
                 onClick={() => setActiveTab(tab)}
               >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {tab === "q&a" ? "Lecture Questions" : tab === "discussion" ? "Discussion" : tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>
             </li>
           ))}
@@ -192,10 +221,21 @@ const StudentCourseView = () => {
           </div>
         )}
 
-        {activeTab === "forums" && (
+        {activeTab === "q&a" && (
           <ForumSection
             user={currentUser}
             classId={courseId}
+            isActive={activeTab === "q&a"}
+            forumType="qa"
+          />
+        )}
+
+        {activeTab === "discussion" && (
+          <ForumSection
+            user={currentUser}
+            classId={courseId}
+            isActive={activeTab === "discussion"}
+            forumType="discussion"
           />
         )}
 
@@ -212,7 +252,11 @@ const StudentCourseView = () => {
                       <div className="card-body">
                         <h6 className="card-title fw-bold">{quiz.quizName}</h6>
                         <p className="card-text text-muted">
-                          {quiz.questions ? `${quiz.questions.length} questions` : 'No questions'}
+                          {Array.isArray(quiz.questions) && quiz.questions.length > 0
+                            ? `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''}`
+                            : (typeof quiz.questionsCount === 'number' && quiz.questionsCount > 0)
+                              ? `${quiz.questionsCount} question${quiz.questionsCount !== 1 ? 's' : ''}`
+                              : '0 questions'}
                         </p>
                         {quizAttempts[quiz.id] ? (
                           <button 
@@ -241,7 +285,7 @@ const StudentCourseView = () => {
         {activeTab === "students" && (
           <div className="bg-white rounded shadow-sm p-4">
             <h5 className="fw-bold mb-3">Enrolled Students</h5>
-            <StudentsList students={classData.enrolledUsers} />
+            <StudentsList students={classData?.enrolledUsers || []} />
           </div>
         )}
 
@@ -329,7 +373,8 @@ const StudentCourseView = () => {
       </div>
 
       <LoginModal />
-    </div>
+      </div>
+    </>
   );
 };
 

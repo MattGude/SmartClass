@@ -1,16 +1,17 @@
 package application.classmgmt.controllers;
 
-import application.classmgmt.dtos.NewForumPostRequest;
 import application.classmgmt.entities.Material;
 import application.classmgmt.entities.ForumPost;
 import application.classmgmt.entities.Section;
 import application.classmgmt.repositories.ForumPostRepository;
 import application.classmgmt.services.ClassService;
+import application.user.User;
+import application.user.Role;
+import application.user.usersubroutines.UserRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -38,17 +39,19 @@ public class ClassManagementController {
     @Autowired
     private ForumPostRepository forumPostRepository;
 
-    @PreAuthorize("@authz.canAccessCourse(#request.classId)")
-    @PostMapping("/forum/post")
-    public ResponseEntity<ForumPost> createForumPost(@RequestBody NewForumPostRequest request) {
-        ForumPost createdPost = classService.createForumPost(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdPost);
-    }
+    @Autowired
+    private UserRepository userRepository;
 
-    @PreAuthorize("@authz.canAccessCourse(classId)")
     @GetMapping("/forum/{classId}")
-    public ResponseEntity<List<ForumPost>> getForumPosts(@PathVariable Long classId) {
-        List<ForumPost> posts = classService.getForumPostsByClassId(classId);
+    public ResponseEntity<List<ForumPost>> getForumPosts(
+            @PathVariable Long classId,
+            @RequestParam(value = "forumType", required = false) String forumType) {
+        List<ForumPost> posts;
+        if (forumType != null && !forumType.isEmpty()) {
+            posts = forumPostRepository.findByClassIdAndForumTypeOrderByTimestampDesc(classId, forumType);
+        } else {
+            posts = classService.getForumPostsByClassId(classId);
+        }
         return ResponseEntity.ok(posts);
     }
 
@@ -79,7 +82,13 @@ public class ClassManagementController {
             ForumPost post = optionalPost.get();
             Long userId = Long.valueOf(body.get("userId")); // Get user ID from request
 
-            if (!post.getUserId().equals(userId)) {
+            // Check if user owns the post OR is a professor
+            Optional<User> userOptional = userRepository.findById(userId);
+            boolean isProfessor = userOptional.isPresent() && 
+                                  userOptional.get().getBaseRole() == Role.PROFESSOR;
+            boolean isOwner = post.getUserId().equals(userId);
+
+            if (!isOwner && !isProfessor) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Not authorized to delete this post.");
             }
 
@@ -100,13 +109,11 @@ public class ClassManagementController {
         return service.getMaterials();
     }
 
-    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @GetMapping("/materials/{courseId}")
     public List<Material> getMaterialsByCourse(@PathVariable Long courseId) {
         return service.getMaterialsByCourseId(courseId);
     }
 
-    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @PostMapping("/upload")
     public ResponseEntity<?> uploadMaterial(
             @RequestParam("file") MultipartFile file,
@@ -191,7 +198,6 @@ public class ClassManagementController {
     }
 
     // Section Management Endpoints
-    @PreAuthorize("@authz.canAccessCourse(#courseId")
     @GetMapping("/sections/{courseId}")
     public ResponseEntity<List<Section>> getSectionsByCourse(@PathVariable Long courseId) {
         try {
@@ -202,7 +208,6 @@ public class ClassManagementController {
         }
     }
 
-    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @PostMapping("/sections")
     public ResponseEntity<?> createSection(
             @RequestParam("name") String name,

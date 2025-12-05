@@ -18,7 +18,17 @@ const TeacherCourseView = () => {
     const { courseId } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
-    const [activeTab, setActiveTab] = useState("announcements");
+    
+    // Initialize activeTab from localStorage or default to "announcements"
+    const getInitialTab = () => {
+      if (location.state?.activeTab) {
+        return location.state.activeTab;
+      }
+      const savedTab = localStorage.getItem(`courseView_${courseId}_activeTab`);
+      return savedTab || "announcements";
+    };
+    
+    const [activeTab, setActiveTab] = useState(getInitialTab());
     const [classData, setClassData] = useState(null);
     const [subject, setSubject] = useState("");
     const [description, setDescription] = useState("");
@@ -48,6 +58,7 @@ const TeacherCourseView = () => {
     useEffect(() => {
       if (location.state?.activeTab) {
         setActiveTab(location.state.activeTab);
+        localStorage.setItem(`courseView_${courseId}_activeTab`, location.state.activeTab);
       }
       if (location.state?.successMessage) {
         setSuccessMessage(location.state.successMessage);
@@ -55,7 +66,12 @@ const TeacherCourseView = () => {
         // Clear the state to prevent message from showing again on refresh
         window.history.replaceState({}, document.title);
       }
-    }, [location.state]);
+    }, [location.state, courseId]);
+    
+    // Save activeTab to localStorage whenever it changes
+    useEffect(() => {
+      localStorage.setItem(`courseView_${courseId}_activeTab`, activeTab);
+    }, [activeTab, courseId]);
 
     useEffect(() => {
       const fetchCurrentUser = async () => {
@@ -63,6 +79,7 @@ const TeacherCourseView = () => {
           const response = await apiFetch(`/api/auth/me`);
           if (response.ok) {
             const data = await response.json();
+            loginUser(data.email,"GLOBUS_SSO");
             setCurrentUser(data);
           }
         } catch (error) {
@@ -73,33 +90,37 @@ const TeacherCourseView = () => {
       fetchCurrentUser();
     }, []);
 
+    // Fetch functions
+    const fetchClassData = async () => {
+      try {
+        const response = await apiFetch(`/api/course/info/${courseId}`);
+        if (response.ok) {
+          const data = await response.json();
+          setClassData(data);
+          setNewDescription(data.description || "");
+          setNewSubject(data.subject || "");
+          console.log("Class Data:", data);
+        }
+      } catch (error) {
+        console.error("Error fetching class data:", error);
+      }
+    };
+    
+    const fetchAnnouncements = async () => {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/class/announcements/${courseId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setAnnouncements(data);
+          console.log("Announcements:", data);
+        }
+      } catch (err) {
+        console.error("Error fetching announcements:", err);
+      }
+    };
+
+    // Initial data fetch
     useEffect(() => {
-      const fetchClassData = async () => {
-        try {
-          const response = await apiFetch(`/api/course/info/${courseId}`);
-          if (response.ok) {
-            const data = await response.json();
-            setClassData(data);
-            setNewDescription(data.description || "");
-            setNewSubject(data.subject || "");
-            console.log("Class Data:", data);
-          }
-        } catch (error) {
-          console.error("Error fetching class data:", error);
-        }
-      };  
-      const fetchAnnouncements = async () => {
-        try {
-          const res = await fetch(`${BACKEND_URL}/api/class/announcements/${courseId}`);
-          if (res.ok) {
-            const data = await res.json();
-            setAnnouncements(data);
-            console.log("Announcements:", data);
-          }
-        } catch (err) {
-          console.error("Error fetching announcements:", err);
-        }
-      };
 
       const fetchQuizzes = async () => {
         try {
@@ -152,6 +173,17 @@ const TeacherCourseView = () => {
       fetchMaterials();
       fetchSections();
     }, [courseId]);
+
+    // Auto-refresh announcements when on announcements tab
+    useEffect(() => {
+      if (activeTab === "announcements") {
+        const interval = setInterval(() => {
+          fetchAnnouncements();
+        }, 5000); // Refresh every 5 seconds
+
+        return () => clearInterval(interval);
+      }
+    }, [activeTab, courseId]);
 
   
     const handleUnenroll = async (courseId) => {
@@ -580,8 +612,9 @@ const handleEditAnnouncement = (announcement) => {
     };
 
     return (
-
-      <div className="bg-light min-vh-100 pt-5">
+      <>
+        <Navbar />
+        <div className="bg-light min-vh-100 pt-5">
         <div className="container py-5 mt-5">
           {successMessage && (
             <div className="alert alert-success alert-dismissible fade show" role="alert">
@@ -612,13 +645,13 @@ const handleEditAnnouncement = (announcement) => {
         </div>
   
           <ul className="nav nav-tabs mb-3">
-            {["announcements", "forums", "quizzes", "students", "materials", "settings"].map((tab) => (
+            {["announcements", "q&a", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
               <li key={tab} className="nav-item">
                 <button
                   className={`nav-link ${activeTab === tab ? "active" : ""}`}
                   onClick={() => setActiveTab(tab)}
                 >
-                  {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                  {tab === "q&a" ? "Lecture Questions" : tab === "discussion" ? "Discussion" : tab.charAt(0).toUpperCase() + tab.slice(1)}
                 </button>
               </li>
             ))}
@@ -627,14 +660,25 @@ const handleEditAnnouncement = (announcement) => {
           {activeTab === "students" && (
           <div className="bg-white rounded shadow-sm p-4">
             <h5 className="fw-bold mb-3">Enrolled Students</h5>
-            <StudentsList students={classData.enrolledUsers} />
+            <StudentsList students={classData?.enrolledUsers || []} />
           </div>
         )}
 
-        {activeTab === "forums" && (
+        {activeTab === "q&a" && (
           <ForumSection
             user={currentUser}
             classId={courseId}
+            isActive={activeTab === "q&a"}
+            forumType="qa"
+          />
+        )}
+
+        {activeTab === "discussion" && (
+          <ForumSection
+            user={currentUser}
+            classId={courseId}
+            isActive={activeTab === "discussion"}
+            forumType="discussion"
           />
         )}
 
@@ -727,15 +771,24 @@ const handleEditAnnouncement = (announcement) => {
               <div className="mt-4">
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <h5 className="fw-bold mb-0">Quiz Results</h5>
-                  <button
-                    className="btn btn-outline-secondary btn-sm"
-                    onClick={() => {
-                      setSelectedQuiz(null);
-                      setQuizAttempts([]);
-                    }}
-                  >
-                    <i className="bi bi-x"></i> Close
-                  </button>
+                  <div className="d-flex gap-2">
+                    <a
+                      href={`${BACKEND_URL}/api/quiz/${selectedQuiz}/participation/download`}
+                      className="btn btn-success btn-sm"
+                      download
+                    >
+                      <i className="bi bi-download"></i> Download Participation
+                    </a>
+                    <button
+                      className="btn btn-outline-secondary btn-sm"
+                      onClick={() => {
+                        setSelectedQuiz(null);
+                        setQuizAttempts([]);
+                      }}
+                    >
+                      <i className="bi bi-x"></i> Close
+                    </button>
+                  </div>
                 </div>
 
                 {quizAttempts.length === 0 ? (
@@ -778,7 +831,7 @@ const handleEditAnnouncement = (announcement) => {
                                 {attempt.completedAt && (
                                   <button
                                     className="btn btn-outline-primary btn-sm"
-                                    onClick={() => window.open(`/quiz/results/${attempt.id}`, '_blank')}
+                                    onClick={() => navigate(`/quiz/results/${attempt.id}`)}
                                   >
                                     <i className="bi bi-eye"></i> View Details
                                   </button>
@@ -1297,6 +1350,7 @@ const handleEditAnnouncement = (announcement) => {
           </div>
         </div>
       </div>
+      </>
     );
   };
   

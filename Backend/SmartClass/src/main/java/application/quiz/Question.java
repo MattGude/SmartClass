@@ -51,6 +51,14 @@ public class Question {
     private String questionData;
 
     /**
+     * JSON-encoded array of explanations for each answer option.
+     * Used to provide feedback to students about why each option is correct/incorrect.
+     * Example: ["This is correct because...", "This is wrong because...", ""]
+     */
+    @Column(columnDefinition = "TEXT")
+    private String optionExplanations;
+
+    /**
      * Position of this question within the quiz.
      */
     private int questionOrder;

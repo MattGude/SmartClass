@@ -11,7 +11,6 @@ function getCookie(name) {
 }
 
 export async function apiFetch(path, options = {}) {
-    console.log("Fetching from:", `${BACKEND_URL}${path}`);
     const url = isAbsolute(path) ? path : `${BACKEND_URL}${path}`;
     const method = (options.method || "GET").toUpperCase();
     const opts = {

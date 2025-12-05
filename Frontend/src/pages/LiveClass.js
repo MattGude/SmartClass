@@ -138,16 +138,16 @@ const LiveClass = () => {
       }
       setMessages((prev) => {
         const newMessages = [...prev, messageData];
-        // If recording, save the message
-        if (recording) {
-          setRecordedMessages((rec) => {
-            const updated = [...rec, messageData];
-            localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify(updated));
-            return updated;
-          });
-        }
         return newMessages;
       });
+      // If recording, save the message (only once per incoming message)
+      if (recording) {
+        setRecordedMessages((rec) => {
+          const updated = [...rec, messageData];
+          localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify(updated));
+          return updated;
+        });
+      }
     };
 
     // Close connection
@@ -227,7 +227,7 @@ const LiveClass = () => {
     setLectureName("");
     setRecordedMessages([]);
     localStorage.setItem(`liveclass_recordedMessages_${conversationId}`, JSON.stringify([]));
-    // Optionally refresh past lectures
+    // Do NOT clear messages; keep chat visible after recording ends
     fetchPastLectures();
   };
   const fetchPastLectures = async () => {

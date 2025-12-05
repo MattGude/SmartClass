@@ -17,58 +17,76 @@ const StudentCourseView = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState("announcements");
+  const userId = parseInt(getItem("id"));
+  
+  // Initialize activeTab from localStorage or default to "announcements"
+  const getInitialTab = () => {
+    if (location.state?.activeTab) {
+      return location.state.activeTab;
+    }
+    const savedTab = localStorage.getItem(`courseView_${courseId}_activeTab`);
+    return savedTab || "announcements";
+  };
+  
+  const [activeTab, setActiveTab] = useState(getInitialTab());
   const [quizzes, setQuizzes] = useState([]);
   const [quizAttempts, setQuizAttempts] = useState({});
   const [classData, setClassData] = useState(null);
   const [materials, setMaterials] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
-  const userId = parseInt(getItem("id"));
 
   // Handle activeTab from navigation state
   useEffect(() => {
     if (location.state?.activeTab) {
       setActiveTab(location.state.activeTab);
+      localStorage.setItem(`courseView_${courseId}_activeTab`, location.state.activeTab);
       // Clear the state to prevent it from persisting on refresh
       window.history.replaceState({}, document.title);
     }
-  }, [location.state]);
-
+  }, [location.state, courseId]);
+  
+  // Save activeTab to localStorage whenever it changes
   useEffect(() => {
-    const fetchClassData = async () => {
-      try {
-        const response = await apiFetch(`/api/course/info/${courseId}`);
-        if (response.ok) {
-          const data = await response.json();
-          setClassData(data);
-        } else {
-          setClassData({ failed: true });
-        }
-      } catch (error) {
+    localStorage.setItem(`courseView_${courseId}_activeTab`, activeTab);
+  }, [activeTab, courseId]);
+
+  // Fetch functions
+  const fetchClassData = async () => {
+    try {
+      const response = await apiFetch(`/api/course/info/${courseId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setClassData(data);
+      } else {
         setClassData({ failed: true });
       }
-    };
-    fetchClassData();
+    } catch (error) {
+      setClassData({ failed: true });
+    }
+  };
 
-    const fetchMaterials = async () => {
-      try {
-        const res = await apiFetch(`/api/class/materials/${courseId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setMaterials(data);
-        }
-      } catch (err) {}
-    };
+  const fetchMaterials = async () => {
+    try {
+      const res = await apiFetch(`/api/class/materials/${courseId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setMaterials(data);
+      }
+    } catch (err) {}
+  };
 
-    const fetchAnnouncements = async () => {
-      try {
-        const res = await apiFetch(`/api/class/announcements/${courseId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setAnnouncements(data);
-        }
-      } catch (err) {}
-    };
+  const fetchAnnouncements = async () => {
+    try {
+      const res = await apiFetch(`/api/class/announcements/${courseId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setAnnouncements(data);
+      }
+    } catch (err) {}
+  };
+
+  // Initial data fetch
+  useEffect(() => {
 
     const fetchQuizzes = async () => {
       try {
@@ -104,6 +122,17 @@ const StudentCourseView = () => {
     fetchAnnouncements();
     fetchQuizzes();
   }, [courseId]);
+
+  // Auto-refresh announcements when on announcements tab
+  useEffect(() => {
+    if (activeTab === "announcements") {
+      const interval = setInterval(() => {
+        fetchAnnouncements();
+      }, 5000); // Refresh every 5 seconds
+
+      return () => clearInterval(interval);
+    }
+  }, [activeTab, courseId]);
 
  const handleUnenroll = async (courseId) => {
   try {
@@ -196,6 +225,7 @@ const StudentCourseView = () => {
           <ForumSection
             user={currentUser}
             classId={courseId}
+            isActive={activeTab === "forums"}
           />
         )}
 
@@ -241,7 +271,7 @@ const StudentCourseView = () => {
         {activeTab === "students" && (
           <div className="bg-white rounded shadow-sm p-4">
             <h5 className="fw-bold mb-3">Enrolled Students</h5>
-            <StudentsList students={classData.enrolledUsers} />
+            <StudentsList students={classData?.enrolledUsers || []} />
           </div>
         )}
 

@@ -3,7 +3,7 @@ import { apiFetch } from "../../utils/apiFetch";
 import { BACKEND_URL } from "../../config";
 import imageCompression from "browser-image-compression"
 
-const ForumSection = ({ classId }) => {
+const ForumSection = ({ classId, isActive = true }) => {
   const [questionText, setQuestionText] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -62,6 +62,17 @@ const ForumSection = ({ classId }) => {
   useEffect(() => {
     fetchForumPosts();
   }, [classId]);
+
+  // Auto-refresh forum posts when component is active
+  useEffect(() => {
+    if (isActive) {
+      const interval = setInterval(() => {
+        fetchForumPosts();
+      }, 5000); // Refresh every 5 seconds
+
+      return () => clearInterval(interval);
+    }
+  }, [isActive, classId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

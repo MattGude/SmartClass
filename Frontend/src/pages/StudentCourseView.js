@@ -149,7 +149,7 @@ const StudentCourseView = () => {
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
           <div style={{ flexShrink: 0 }}>
-            <Link to={`/class/${classData.courseId}/live-chat/${classData.courseId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
+            <Link to={`/class/${classData.courseId}/live-chat/${classData.conversationId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
           </div>
         </div>
 

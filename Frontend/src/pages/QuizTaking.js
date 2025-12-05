@@ -147,9 +147,16 @@ const QuizTaking = () => {
   const handleSubmit = async () => {
     // Check if all questions are answered (text or file for write-in)
     const unansweredQuestions = quiz.questions.filter(q => {
-      const hasTextAnswer = answers[q.id] && answers[q.id].trim();
-      const hasFileAnswer = uploadedFiles[q.id];
-      return !hasTextAnswer && !hasFileAnswer;
+      const hasText = answers[q.id] && answers[q.id].trim();
+      const hasFile = uploadedFiles[q.id];
+
+      if (q.questionType === "WRITEIN") {
+        // WRITE-IN requires text; file optional
+        return !hasText;
+      }
+
+      // others require either text or file
+      return !hasText && !hasFile;
     });
     if (unansweredQuestions.length > 0) {
       setError(`Please answer all questions before submitting. ${unansweredQuestions.length} questions remaining.`);
@@ -368,7 +375,8 @@ const QuizTaking = () => {
             <textarea
               className="form-control"
               rows="4"
-              placeholder="Enter your answer here and/or upload a document below..."
+              placeholder="Write your answer here (required) — upload is optional"
+
               value={answers[question.id] || ""}
               onChange={(e) => handleAnswerChange(question.id, e.target.value)}
             />

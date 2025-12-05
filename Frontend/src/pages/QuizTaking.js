@@ -265,11 +265,24 @@ const QuizTaking = () => {
       }
 
       if (response.ok) {
-        const results = await response.json();
+        const raw = await response.text();
+        console.log("Raw success response:", raw);
+
+        let results;
+        try {
+          results = JSON.parse(raw);
+        } catch (e) {
+          console.error("Server did NOT return JSON:", raw);
+          setError("Unexpected server response. Raw response logged.");
+          return;
+        }
+
         navigate(`/quiz/results/${results.id}`);
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || "Failed to submit quiz");
+        const raw = await response.text();
+        console.log("Raw ERROR response:", raw);
+        setError(raw || "Failed to submit quiz");
+        return;
       }
     } catch (err) {
       console.error("Error submitting quiz:", err);

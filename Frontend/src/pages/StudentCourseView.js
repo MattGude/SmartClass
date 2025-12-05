@@ -134,6 +134,26 @@ const StudentCourseView = () => {
     }
   }, [activeTab, courseId]);
 
+  // auto-refresh quizzes
+  useEffect(() => {
+    if (activeTab === "quizzes") {
+      const interval = setInterval(() => {
+        // Re-fetch quizzes and attempts
+        const fetchQuizzes = async () => {
+          try {
+            const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
+            if (res.ok) {
+              const data = await res.json();
+              setQuizzes(data);
+            }
+          } catch (err) {
+            console.error("Error fetching quizzes:", err);
+          }
+        }
+      }, 5000);
+    }
+  }, [activeTab, courseId, userId]);
+
  const handleUnenroll = async (courseId) => {
   try {
     const response = await apiFetch(`/api/course/unenroll`, {

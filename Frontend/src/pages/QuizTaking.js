@@ -108,8 +108,8 @@ const QuizTaking = () => {
         // Step 1: Compress the image if it's large
         if (file.size > 800 * 1024) {   // compress if > 800KB
           const options = {
-            maxSizeMB: 0.8,             // aim for < 800KB
-            maxWidthOrHeight: 1600,     // reasonable resize
+            maxSizeMB: 0.3,             // aim for < 800KB
+            maxWidthOrHeight: 1000,     // reasonable resize
             useWebWorker: true
           };
 

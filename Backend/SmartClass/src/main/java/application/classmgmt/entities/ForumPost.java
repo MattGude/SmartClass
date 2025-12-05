@@ -20,6 +20,7 @@ public class ForumPost {
     private String timestamp;
     private Long userId;
     private Long parentId;
+    private String forumType;
     private String imageUrl;
 
     @Lob
@@ -28,4 +29,14 @@ public class ForumPost {
     private byte[] imageData;
 
     private String imageType;
+    
+    // File attachment fields (for all file types)
+    private String fileName;
+    private String fileType;
+    private Long fileSize;
+    
+    @Lob
+    @Column(length = 10000000)
+    @JsonIgnore
+    private byte[] fileData;
 }

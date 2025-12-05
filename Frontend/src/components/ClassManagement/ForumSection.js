@@ -3,14 +3,16 @@ import { apiFetch } from "../../utils/apiFetch";
 import { BACKEND_URL } from "../../config";
 import imageCompression from "browser-image-compression"
 
-const ForumSection = ({ classId, isActive = true }) => {
+const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
   const [questionText, setQuestionText] = useState("");
   const [imageFile, setImageFile] = useState(null);
+  const [attachmentFile, setAttachmentFile] = useState(null);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [forumPosts, setForumPosts] = useState([]);
   const [replyText, setReplyText] = useState({});
   const [replyAnonymous, setReplyAnonymous] = useState({});
   const [replyImageFile, setReplyImageFile] = useState({});
+  const [replyAttachmentFile, setReplyAttachmentFile] = useState({});
   const [showReplyBox, setShowReplyBox] = useState({});
   const [expandedThreads, setExpandedThreads] = useState({});
   const [editingPostId, setEditingPostId] = useState(null);
@@ -20,6 +22,27 @@ const ForumSection = ({ classId, isActive = true }) => {
   const username = localStorage.getItem("username") || "Unknown Student";
   const realName = localStorage.getItem("realName") || "Unknown Student";
   const userId = localStorage.getItem("id");
+  const baseRole = localStorage.getItem("baseRole");
+  const isProfessor = baseRole === "PROFESSOR";
+  
+  // Forum titles and descriptions
+  const forumConfig = {
+    qa: {
+      title: "Lecture Questions",
+      description: "Instructor posts questions for the class",
+      placeholder: "Post a question for your students...",
+      allowStudentPosts: false
+    },
+    discussion: {
+      title: "Student Discussion",
+      description: "Discuss course topics with your classmates",
+      placeholder: "Start a discussion...",
+      allowStudentPosts: true
+    }
+  };
+
+  const config = forumConfig[forumType] || forumConfig.qa;
+  const canPost = isProfessor || config.allowStudentPosts;
 
   // console.log(realName);
 
@@ -41,7 +64,7 @@ const ForumSection = ({ classId, isActive = true }) => {
 
   const fetchForumPosts = async () => {
     try {
-      const response = await apiFetch(`/api/class/forum/${classId}`);
+      const response = await apiFetch(`/api/class/forum/${classId}?forumType=${forumType}`);
       if (response.ok) {
         const data = await response.json();
         setForumPosts(data);
@@ -61,7 +84,7 @@ const ForumSection = ({ classId, isActive = true }) => {
 
   useEffect(() => {
     fetchForumPosts();
-  }, [classId]);
+  }, [classId, forumType]);
 
   // Auto-refresh forum posts when component is active
   useEffect(() => {
@@ -86,9 +109,13 @@ const ForumSection = ({ classId, isActive = true }) => {
     formData.append("content", questionText);
     formData.append("timestamp", new Date().toISOString());
     formData.append("userId", userId);
+    formData.append("forumType", forumType);
     // parentId intentionally omitted for top-level question
     if (imageFile) {
       formData.append("image", imageFile);
+    }
+    if (attachmentFile) {
+      formData.append("file", attachmentFile);
     }
 
     try {
@@ -109,6 +136,7 @@ const ForumSection = ({ classId, isActive = true }) => {
     setQuestionText("");
     setIsAnonymous(false);
     setImageFile(null);
+    setAttachmentFile(null);
   };
 
   const handleReplySubmit = async (e, parentId) => {
@@ -124,8 +152,12 @@ const ForumSection = ({ classId, isActive = true }) => {
     formData.append("timestamp", new Date().toISOString());
     formData.append("userId", userId);
     formData.append("parentId", parentId);
+    formData.append("forumType", forumType);
     if (replyImageFile[parentId]) {
       formData.append("image", replyImageFile[parentId]);
+    }
+    if (replyAttachmentFile[parentId]) {
+      formData.append("file", replyAttachmentFile[parentId]);
     }
 
     try {
@@ -138,6 +170,7 @@ const ForumSection = ({ classId, isActive = true }) => {
         await fetchForumPosts();
         setReplyText((prev) => ({ ...prev, [parentId]: "" }));
         setReplyImageFile((prev) => ({ ...prev, [parentId]: null }));
+        setReplyAttachmentFile((prev) => ({ ...prev, [parentId]: null }));
         setShowReplyBox((prev) => ({ ...prev, [parentId]: false }));
         setExpandedThreads((prevExpanded) => ({
           ...prevExpanded,
@@ -247,6 +280,47 @@ const ForumSection = ({ classId, isActive = true }) => {
                       />
                     </div>
                   )}
+                  {post.fileName && (
+                    <div className="mb-2 mt-2">
+                      {/* Check if file is an image */}
+                      {post.fileType && post.fileType.startsWith('image/') ? (
+                        <div className="d-flex justify-content-center">
+                          <img
+                            src={`${BACKEND_URL}/api/class/forum/file/${postId}`}
+                            alt={post.fileName}
+                            onClick={() => setExpandedImage(`${BACKEND_URL}/api/class/forum/file/${postId}`)}
+                            style={{
+                              maxWidth: "300px",
+                              maxHeight: "180px",
+                              borderRadius: "8px",
+                              cursor: "pointer",
+                              transition: "transform 0.2s"
+                            }}
+                            onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
+                            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1.0)")}
+                          />
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center gap-2 p-2 bg-light rounded">
+                          <i className="bi bi-file-earmark-arrow-down text-primary" style={{ fontSize: "1.5rem" }}></i>
+                          <div className="flex-grow-1">
+                            <div className="fw-semibold">{post.fileName}</div>
+                            <div className="text-muted small">
+                              {post.fileSize ? `${(post.fileSize / 1024).toFixed(2)} KB` : 'Unknown size'}
+                            </div>
+                          </div>
+                          <a
+                            href={`${BACKEND_URL}/api/class/forum/file/${postId}`}
+                            download={post.fileName}
+                            className="btn btn-sm btn-primary"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <i className="bi bi-download"></i> Download
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -287,17 +361,19 @@ const ForumSection = ({ classId, isActive = true }) => {
               </button>
             )}
 
-            {String(post.userId) === String(userId) && (
+            {(String(post.userId) === String(userId) || isProfessor) && (
               <>
-                <button
-                  className="btn btn-sm btn-outline-warning"
-                  onClick={() => {
-                    setEditingPostId(postId);
-                    setEditText(post.content);
-                  }}
-                >
-                  Edit
-                </button>
+                {String(post.userId) === String(userId) && (
+                  <button
+                    className="btn btn-sm btn-outline-warning"
+                    onClick={() => {
+                      setEditingPostId(postId);
+                      setEditText(post.content);
+                    }}
+                  >
+                    Edit
+                  </button>
+                )}
                 <button
                   className="btn btn-sm btn-outline-danger"
                   onClick={() => handleDelete(postId)}
@@ -327,26 +403,28 @@ const ForumSection = ({ classId, isActive = true }) => {
                 }
                 rows={2}
               />
-              <div className="form-check mb-2">
-                <input
-                  className="form-check-input"
-                  type="checkbox"
-                  id={`anonymousReplyCheck-${postId}`}
-                  checked={replyAnonymous[postId] || false}
-                  onChange={(e) =>
-                    setReplyAnonymous({
-                      ...replyAnonymous,
-                      [postId]: e.target.checked,
-                    })
-                  }
-                />
-                <label
-                  className="form-check-label"
-                  htmlFor={`anonymousReplyCheck-${postId}`}
-                >
-                  Post as Anonymous
-                </label>
-              </div>
+              {!isProfessor && (
+                <div className="form-check mb-2">
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    id={`anonymousReplyCheck-${postId}`}
+                    checked={replyAnonymous[postId] || false}
+                    onChange={(e) =>
+                      setReplyAnonymous({
+                        ...replyAnonymous,
+                        [postId]: e.target.checked,
+                      })
+                    }
+                  />
+                  <label
+                    className="form-check-label"
+                    htmlFor={`anonymousReplyCheck-${postId}`}
+                  >
+                    Post as Anonymous
+                  </label>
+                </div>
+              )}
               <div className="d-flex gap-2">
                 <button type="submit" className="btn btn-primary btn-sm">
                   Submit Reply
@@ -372,6 +450,25 @@ const ForumSection = ({ classId, isActive = true }) => {
                 {replyImageFile[postId] && (
                   <span className="align-self-center text-success small">Image selected</span>
                 )}
+                <label className="btn btn-outline-secondary btn-sm mb-0">
+                  Attach File
+                  <input
+                    type="file"
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+                      if (file) {
+                        setReplyAttachmentFile({
+                          ...replyAttachmentFile,
+                          [postId]: file,
+                        });
+                      }
+                    }}
+                  />
+                </label>
+                {replyAttachmentFile[postId] && (
+                  <span className="align-self-center text-success small">{replyAttachmentFile[postId].name}</span>
+                )}
               </div>
             </form>
           )}
@@ -385,56 +482,84 @@ const ForumSection = ({ classId, isActive = true }) => {
 
   return (
     <div className="bg-white rounded p-4 shadow-sm mb-5 border border-light">
-      <h4 className="fw-bold mb-3">Class Forum</h4>
+      <h4 className="fw-bold ms-1 mb-3">{config.title}</h4>
+      <p className="text-muted small ms-1 mb-3">{config.description}</p>
 
-      <form onSubmit={handleSubmit} className="mb-4">
-        <textarea
-          className="form-control mb-2"
-          placeholder="Ask a question..."
-          value={questionText}
-          onChange={(e) => setQuestionText(e.target.value)}
-          rows={3}
-        />
-
-        <div className="form-check mb-2">
-          <input
-            className="form-check-input"
-            type="checkbox"
-            id="anonymousCheck"
-            checked={isAnonymous}
-            onChange={(e) => setIsAnonymous(e.target.checked)}
+      {canPost && (
+        <form onSubmit={handleSubmit} className="mb-4">
+          <textarea
+            className="form-control mb-2"
+            placeholder={config.placeholder}
+            value={questionText}
+            onChange={(e) => setQuestionText(e.target.value)}
+            rows={3}
           />
-          <label className="form-check-label" htmlFor="anonymousCheck">
-            Post as Anonymous
-          </label>
-        </div>
 
-        <div className="d-flex gap-2">
-          <button type="submit" className="btn btn-primary">
-            Post Question
-          </button>
-          <label className="btn btn-secondary mb-0">
-            Upload Image
-            <input
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={async (e) => {
-                const file = e.target.files[0];
-                if (file) {
-                  const compressed = await compressImage(file);
-                  setImageFile(compressed);
-                }
-              }}
-            />
-          </label>
-          {imageFile && (
-            <span className="align-self-center text-success">Image selected</span>
+          {!isProfessor && (
+            <div className="form-check mb-2">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="anonymousCheck-mainPost"
+                checked={isAnonymous}
+                onChange={(e) => setIsAnonymous(e.target.checked)}
+              />
+              <label className="form-check-label" htmlFor="anonymousCheck-mainPost">
+                Post as Anonymous
+              </label>
+            </div>
           )}
-        </div>
-      </form>
 
-      <div className="question-list">
+          <div className="d-flex gap-2">
+            <button type="submit" className="btn btn-primary">
+              Post {forumType === "qa" ? "Question" : "Discussion"}
+            </button>
+            <label className="btn btn-secondary mb-0">
+              Upload Image
+              <input
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={async (e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    const compressed = await compressImage(file);
+                    setImageFile(compressed);
+                  }
+                }}
+              />
+            </label>
+            {imageFile && (
+              <span className="align-self-center text-success">Image selected</span>
+            )}
+            <label className="btn btn-outline-secondary mb-0">
+              Attach File
+              <input
+                type="file"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    setAttachmentFile(file);
+                  }
+                }}
+              />
+            </label>
+            {attachmentFile && (
+              <span className="align-self-center text-success">{attachmentFile.name}</span>
+            )}
+          </div>
+        </form>
+      )}
+
+      {!canPost && (
+        <div className="alert alert-info mb-4">
+          <i className="bi bi-info-circle me-2"></i>
+          Only instructors can create new posts in this section. You can reply to existing posts below.
+        </div>
+      )}
+
+      <div className="question-list" style={{ maxHeight: "70vh", overflowY: "auto" }}>
         {forumPosts.length === 0 ? (
           <p className="text-muted">No questions yet. Start the discussion!</p>
         ) : (

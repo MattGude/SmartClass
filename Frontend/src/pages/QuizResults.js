@@ -16,6 +16,7 @@ const QuizResults = () => {
   const [isProfessor, setIsProfessor] = useState(false);
   const [editingScores, setEditingScores] = useState({});
   const [saving, setSaving] = useState(false);
+  const [expandedImage, setExpandedImage] = useState(null);
 
   useEffect(() => {
     // Scroll to top when component mounts
@@ -261,10 +262,20 @@ const QuizResults = () => {
                 <strong>Uploaded Image:</strong> {fileName}
               </div>
               <img 
-                src={downloadUrl} 
+                src={downloadUrl}
                 alt={fileName}
-                style={{ maxWidth: '100%', maxHeight: '400px', border: '1px solid #dee2e6', borderRadius: '4px' }}
+                onClick={() => setExpandedImage(downloadUrl)}
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "400px",
+                  border: "1px solid #dee2e6",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                  transition: "transform 0.15s"
+                }}
                 className="img-fluid"
+                onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
+                onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1.0)")}
               />
               <div className="mt-2">
                 <a
@@ -527,6 +538,37 @@ const QuizResults = () => {
                 <i className="bi bi-printer"></i> Print Results
               </button>
             </div>
+            
+            {expandedImage && (
+              <div
+                className="expanded-image-overlay"
+                onClick={() => setExpandedImage(null)}
+                style={{
+                  position: "fixed",
+                  top: 0,
+                  left: 0,
+                  width: "100vw",
+                  height: "100vh",
+                  background: "rgba(0,0,0,0.8)",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  zIndex: 9999,
+                  cursor: "zoom-out"
+                }}
+              >
+                <img
+                  src={expandedImage}
+                  alt="Expanded"
+                  style={{
+                    maxWidth: "95%",
+                    maxHeight: "95%",
+                    borderRadius: "12px",
+                    boxShadow: "0 0 20px rgba(0,0,0,0.5)"
+                  }}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

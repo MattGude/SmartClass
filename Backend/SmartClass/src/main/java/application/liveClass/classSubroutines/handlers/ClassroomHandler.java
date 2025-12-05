@@ -56,13 +56,15 @@ public class ClassroomHandler extends TextWebSocketHandler {
 
             if ("START_RECORDING".equals(type)) {
                 handleStartRecording(jsonNode);
-                broadcastToConversation(jsonNode.get("conversationId").asLong(), payload);
+                Long conversationId = jsonNode.get("conversationId").asLong();
+                broadcastToConversation(conversationId, payload);
                 return;
             }
 
             if ("STOP_RECORDING".equals(type)) {
                 handleStopRecording(jsonNode);
-                broadcastToConversation(jsonNode.get("conversationId").asLong(), payload);
+                Long conversationId = jsonNode.get("conversationId").asLong();
+                broadcastToConversation(conversationId, payload);
                 return;
             }
 
@@ -114,7 +116,12 @@ public class ClassroomHandler extends TextWebSocketHandler {
 
     private void handleStartRecording(JsonNode jsonNode) {
         Long conversationId = jsonNode.get("conversationId").asLong();
-        String lectureName = jsonNode.get("lectureName").asText();
+        JsonNode lectureNode = jsonNode.get("lectureName");
+        String lectureName = (lectureNode != null) ? lectureNode.asText() : null;
+        if (lectureName == null || lectureName.isBlank()) {
+            System.err.println("START_RECORDING received without lectureName for conversation.");
+            return;
+        }
         recordingConversations.put(conversationId, lectureName);
         System.out.println("Started recording conversation " + conversationId + " as '" + lectureName + "'");
     }

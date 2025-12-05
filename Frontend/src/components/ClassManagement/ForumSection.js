@@ -402,7 +402,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
                   setReplyText({ ...replyText, [postId]: e.target.value })
                 }
                 rows={2}
-                required={false}
               />
               {!isProfessor && (
                 <div className="form-check mb-2">
@@ -427,7 +426,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
                 </div>
               )}
               <div className="d-flex gap-2">
-                <button type="submit" className="btn btn-primary btn-sm" disabled={!replyText.trim() && !imageFile && !attachmentFile}>
+                <button type="submit" className="btn btn-primary btn-sm">
                   Submit Reply
                 </button>
                 <label className="btn btn-secondary btn-sm mb-0">
@@ -494,7 +493,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
             value={questionText}
             onChange={(e) => setQuestionText(e.target.value)}
             rows={3}
-            required={false}
           />
 
           {!isProfessor && (
@@ -513,7 +511,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
           )}
 
           <div className="d-flex gap-2">
-            <button type="submit" className="btn btn-primary" disabled={!questionText.trim() && !imageFile && !attachmentFile}>
+            <button type="submit" className="btn btn-primary">
               Post {forumType === "qa" ? "Question" : "Discussion"}
             </button>
             <label className="btn btn-secondary mb-0">

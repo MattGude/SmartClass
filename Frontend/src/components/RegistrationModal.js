@@ -195,7 +195,7 @@ const RegistrationModal = forwardRef((props, ref) => {
               </div>
             )}
             <form onSubmit={handleFormSubmit}>
-              {/* Full Name Field */}
+              {/* Full Name Field
               <div className="form-group mb-3">
                 <label htmlFor="fullName">Full Name</label>
                 <input
@@ -211,7 +211,7 @@ const RegistrationModal = forwardRef((props, ref) => {
                 />
               </div>
 
-              {/* Username Field */}
+              {/* Username Field}
               <div className="form-group mb-3">
                 <label htmlFor="username">Username</label>
                 <input
@@ -227,7 +227,7 @@ const RegistrationModal = forwardRef((props, ref) => {
                 />
               </div>
 
-              {/* Email Field */}
+              {/* Email Field}
               <div className="form-group mb-3">
                 <label htmlFor="email">Email Address</label>
                 <input
@@ -243,7 +243,7 @@ const RegistrationModal = forwardRef((props, ref) => {
                 />
               </div>
 
-              {/* Password Field */}
+              {/* Password Field}
               <div className="form-group mb-3">
                 <label htmlFor="password">Password</label>
                 <input
@@ -259,7 +259,7 @@ const RegistrationModal = forwardRef((props, ref) => {
                 />
               </div>
 
-              {/* Role Selection Field */}
+              {/* Role Selection Field}
               <div className="form-group mb-3">
                 <label htmlFor="role">I am a...</label>
                 <select
@@ -277,7 +277,7 @@ const RegistrationModal = forwardRef((props, ref) => {
                 </select>
               </div>
 
-              {/* Submit Button */}
+              {/* Submit Button}
               <button
                 type="submit"
                 className="btn btn-primary w-100"
@@ -286,7 +286,7 @@ const RegistrationModal = forwardRef((props, ref) => {
                 disabled={isLoading}
               >
                 {isLoading ? 'Creating...' : 'Create Account'}
-              </button>
+              </button> */}
               <div className="text-center mt-3">
                 <hr />
                 <p className="mb-2">Are you an Iowa State student or professor?</p>

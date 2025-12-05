@@ -20,13 +20,7 @@ const QuizResults = () => {
   useEffect(() => {
     // Scroll to top when component mounts
     window.scrollTo(0, 0);
-
-    const extractFilename = (disposition) => {
-      if (!disposition) return "uploaded_file";
-      const match = disposition.match(/filename="?([^"]+)"?/);
-      return match ? match[1] : "uploaded_file";
-    };
-
+    
     const fetchResults = async () => {
       try {
         // Check if current user is professor
@@ -230,23 +224,7 @@ const QuizResults = () => {
     
     // Handle write-in questions with files
     if (normalizedType === 'writein' && questionResult?.hasFile) {
-      let fileName = questionResult.fileName;
-
-      // If backend didn't store fileName, fetch it once from the Content-Disposition header
-      if (!fileName) {
-        fileName = "uploaded_file";
-
-        fetch(downloadUrl, { method: "HEAD" })
-          .then(res => {
-            const disposition = res.headers.get("Content-Disposition");
-            const extracted = extractFilename(disposition);
-            questionResult.fileName = extracted; // cache it
-            // Force re-render after filename is retrieved
-            setResults(prev => ({ ...prev }));
-          })
-          .catch(err => console.error("Could not extract filename:", err));
-      }
-
+      const fileName = questionResult.fileName || '';
       const fileExtension = fileName.toLowerCase().split('.').pop();
       const isImage = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(fileExtension);
       const downloadUrl = `${BACKEND_URL}/api/quiz/answer/${questionResult.answerId}/download`;

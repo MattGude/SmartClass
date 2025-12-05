@@ -426,7 +426,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
                 </div>
               )}
               <div className="d-flex gap-2">
-                <button type="submit" className="btn btn-primary btn-sm">
+                <button type="submit" className="btn btn-primary btn-sm" disabled={!replyText.trim() && !imageFile && !attachmentFile}>
                   Submit Reply
                 </button>
                 <label className="btn btn-secondary btn-sm mb-0">
@@ -511,7 +511,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
           )}
 
           <div className="d-flex gap-2">
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary" disabled={!questionText.trim() && !imageFile && !attachmentFile}>
               Post {forumType === "qa" ? "Question" : "Discussion"}
             </button>
             <label className="btn btn-secondary mb-0">

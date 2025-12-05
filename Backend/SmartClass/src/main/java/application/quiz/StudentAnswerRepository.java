@@ -28,4 +28,11 @@ public interface StudentAnswerRepository extends JpaRepository<StudentAnswer, Lo
      * @return list of student answers
      */
     List<StudentAnswer> findByQuizAttemptId(Long quizAttemptId);
+
+    /**
+     * Delete all answers for a specific quiz attempt
+     * 
+     * @param quizAttemptId the quiz attempt ID
+     */
+    void deleteByQuizAttemptId(Long quizAttemptId);
 }

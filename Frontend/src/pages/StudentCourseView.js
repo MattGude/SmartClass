@@ -83,40 +83,39 @@ const StudentCourseView = () => {
     } catch (err) {}
   };
 
+  const fetchQuizzes = async () => {
+    try {
+      const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
+      if (res.ok) {
+        const data = await res.json();
+        setQuizzes(data);
+
+        // Fetch attempts for each quiz
+        const attemptsMap = {};
+        for (const quiz of data) {
+          try {
+            const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
+            if (attemptRes.ok) {
+              const attempts = await attemptRes.json();
+              // Only use completed attempts
+              const completedAttempt = attempts.find(a => a.completedAt);
+              if (completedAttempt) {
+                attemptsMap[quiz.id] = completedAttempt;
+              }
+            }
+          } catch (err) {
+            console.error(`Error fetching attempts for quiz ${quiz.id}:`, err);
+          }
+        }
+        setQuizAttempts(attemptsMap);
+      }
+    } catch (err) {
+      console.error("Error fetching quizzes:", err);
+    }
+  };
+
   // Initial data fetch
   useEffect(() => {
-
-    const fetchQuizzes = async () => {
-      try {
-        const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
-        if (res.ok) {
-          const data = await res.json();
-          setQuizzes(data);
-
-          // Fetch attempts for each quiz
-          const attemptsMap = {};
-          for (const quiz of data) {
-            try {
-              const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
-              if (attemptRes.ok) {
-                const attempts = await attemptRes.json();
-                // Only use completed attempts
-                const completedAttempt = attempts.find(a => a.completedAt);
-                if (completedAttempt) {
-                  attemptsMap[quiz.id] = completedAttempt;
-                }
-              }
-            } catch (err) {
-              console.error(`Error fetching attempts for quiz ${quiz.id}:`, err);
-            }
-          }
-          setQuizAttempts(attemptsMap);
-        }
-      } catch (err) {
-        console.error("Error fetching quizzes:", err);
-      }
-    };
-
     fetchClassData();
     fetchMaterials();
     fetchAnnouncements();
@@ -137,20 +136,17 @@ const StudentCourseView = () => {
   // auto-refresh quizzes
   useEffect(() => {
     if (activeTab === "quizzes") {
+      console.log("[QUIZ AUTO-REFRESH] Active — starting interval");
+
       const interval = setInterval(() => {
-        // Re-fetch quizzes and attempts
-        const fetchQuizzes = async () => {
-          try {
-            const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
-            if (res.ok) {
-              const data = await res.json();
-              setQuizzes(data);
-            }
-          } catch (err) {
-            console.error("Error fetching quizzes:", err);
-          }
-        }
+        console.log("[QUIZ AUTO-REFRESH] Refreshing quizzes...");
+        fetchQuizzes();
       }, 5000);
+
+      return () => {
+        console.log("[QUIZ AUTO-REFRESH] Stopped — clearing interval");
+        clearInterval(interval);
+      };
     }
   }, [activeTab, courseId, userId]);
 

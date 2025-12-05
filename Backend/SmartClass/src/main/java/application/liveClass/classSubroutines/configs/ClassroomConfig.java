@@ -19,7 +19,12 @@ public class ClassroomConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(classroomHandler, "/live-class")
-                .setAllowedOrigins("*");
+                .setAllowedOrigins("*")
+                .setAllowedOrigins(
+                        "https://sddec25-10.ece.iastate.edu",
+                        "https://localhost:3000"
+                );
+        System.out.println("WS handler registered at /live-class");
     }
 
 }

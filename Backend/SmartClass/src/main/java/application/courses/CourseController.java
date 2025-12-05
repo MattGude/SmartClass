@@ -3,6 +3,7 @@ package application.courses;
 import application.courses.coursedtos.*;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import application.user.Role;
 import application.user.User;
@@ -62,6 +63,7 @@ public class CourseController {
      * @param courseId the Course id
      * @return all information for the course
      */
+    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @GetMapping("/info/{courseId}")
     public ResponseEntity<CourseInformationDTO> courseInformation(@PathVariable Long courseId) {
         CourseInformationDTO courseInfo = courseService.courseInformationBuilder(courseId);
@@ -106,6 +108,7 @@ public class CourseController {
      * @param uer DTO containing user ID, course ID, and raw password
      * @return response confirming a successful unenrollment
      */
+    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @PostMapping("/unenroll")
     public ResponseEntity<String> unenrollFromCourse(@Valid @RequestBody UnenrollRequest uer) {
     courseService.unenrollFromCourse(
@@ -151,6 +154,7 @@ public class CourseController {
      * @param subject the new subject name
      * @return response confirming the subject update
      */
+    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @PutMapping("/{courseId}/subject")
     public ResponseEntity<String> updateCourseSubject(@PathVariable Long courseId, @RequestBody SubjectUpdateRequest request) {
         try {
@@ -167,6 +171,7 @@ public class CourseController {
      * @param description the new description
      * @return response confirming the description update
      */
+    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @PutMapping("/{courseId}/description")
     public ResponseEntity<String> updateCourseDescription(@PathVariable Long courseId, @RequestBody DescriptionUpdateRequest request) {
         try {
@@ -183,6 +188,7 @@ public class CourseController {
      * @param deleteRequest DTO containing user ID and password for authentication
      * @return response confirming course deletion
      */
+    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @DeleteMapping("/{courseId}")
     public ResponseEntity<String> deleteCourse(@PathVariable Long courseId, @RequestBody DeleteCourseRequest deleteRequest) {
         try {

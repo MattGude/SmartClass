@@ -4,7 +4,6 @@ import Navbar from "../components/Navbar";
 import { apiFetch } from "../utils/apiFetch";
 import { BACKEND_URL } from "../config";
 import "../styles/QuizCreation.css";
-import imageCompression from 'browser-image-compression';
 
 const QuizTaking = () => {
   const { quizId, userId } = useParams();
@@ -148,18 +147,10 @@ const QuizTaking = () => {
   const handleSubmit = async () => {
     // Check if all questions are answered (text or file for write-in)
     const unansweredQuestions = quiz.questions.filter(q => {
-      const hasText = answers[q.id] && answers[q.id].trim();
-      const hasFile = uploadedFiles[q.id];
-
-      if (q.questionType === "WRITEIN") {
-        // WRITE-IN requires text; file optional
-        return !hasText;
-      }
-
-      // others require either text or file
-      return !hasText && !hasFile;
+      const hasTextAnswer = answers[q.id] && answers[q.id].trim();
+      const hasFileAnswer = uploadedFiles[q.id];
+      return !hasTextAnswer && !hasFileAnswer;
     });
-
     if (unansweredQuestions.length > 0) {
       setError(`Please answer all questions before submitting. ${unansweredQuestions.length} questions remaining.`);
       return;
@@ -377,7 +368,7 @@ const QuizTaking = () => {
             <textarea
               className="form-control"
               rows="4"
-              placeholder="Write your answer here (required) — upload is optional"
+              placeholder="Enter your answer here and/or upload a document below..."
               value={answers[question.id] || ""}
               onChange={(e) => handleAnswerChange(question.id, e.target.value)}
             />

@@ -640,7 +640,7 @@ const handleEditAnnouncement = (announcement) => {
               )}
             </h2>
             <div style={{ flexShrink: 0 }}>
-              <Link to={`/manage/${classData?.courseId}/live-chat/${classData?.courseId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
+              <Link to={`/manage/${classData?.courseId}/live-chat/${classData?.conversationId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
             </div>
         </div>
   

@@ -183,13 +183,13 @@ const StudentCourseView = () => {
         </div>
 
         <ul className="nav nav-tabs mb-3">
-          {["announcements", "forums", "quizzes", "students", "materials", "settings"].map((tab) => (
+          {["announcements", "q&a", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">
               <button
                 className={`nav-link ${activeTab === tab ? "active" : ""}`}
                 onClick={() => setActiveTab(tab)}
               >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {tab === "q&a" ? "Lecture Questions" : tab === "discussion" ? "Discussion" : tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>
             </li>
           ))}
@@ -221,11 +221,21 @@ const StudentCourseView = () => {
           </div>
         )}
 
-        {activeTab === "forums" && (
+        {activeTab === "q&a" && (
           <ForumSection
             user={currentUser}
             classId={courseId}
-            isActive={activeTab === "forums"}
+            isActive={activeTab === "q&a"}
+            forumType="qa"
+          />
+        )}
+
+        {activeTab === "discussion" && (
+          <ForumSection
+            user={currentUser}
+            classId={courseId}
+            isActive={activeTab === "discussion"}
+            forumType="discussion"
           />
         )}
 

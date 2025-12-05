@@ -128,7 +128,7 @@ public class ClassroomHandler extends TextWebSocketHandler {
     private void broadcastToConversation(Long conversationId, String message) {
         Set<WebSocketSession> sessions = conversationSessions.get(conversationId);
         if (sessions != null) {
-            sessions.removeIf(s -> s.isOpen());
+            sessions.removeIf(s -> !s.isOpen());
             for (WebSocketSession s : sessions) {
                 try {
                     if (s.isOpen()) {

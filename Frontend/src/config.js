@@ -11,7 +11,7 @@ const isProduction = process.env.NODE_ENV === 'production' ||
     window.location.hostname === 'sddec25-10.ece.iastate.edu';
 
 export const BACKEND_WS = isProduction
-    ? "wss://sddec25-10.ece.iastate.edu"
+    ? "wss://sddec25-10.ece.iastate.edu/live-class"
     : "wss://localhost:8080";
 export const BACKEND_URL = isProduction
     ? "https://sddec25-10.ece.iastate.edu"

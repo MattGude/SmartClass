@@ -38,106 +38,106 @@ const LiveClass = () => {
   }, [messages]);
 
   useEffect(() => {
-    // Fetch Previous messages from database and display them in the chat window
+    let isCancelled = false;
+    let reconnectDelay = 1000;
     const fetchPreviousMessages = async () => {
       try {
-        const response = await apiFetch(`/api/messages/conversation/${conversationId}`);
+        const response = await apiFetch(`/api/messages/conversations/${conversationId}`);
         const data = await response.json();
         console.log("Fetched previous messages:", data);
-
-        // Pre-load previous messages
         setMessages(data.map(msg => {
-          // If the message has a file, keep as object for display
           if (msg.file) {
             return {
               name: msg.username || msg.name,
-              file: msg.file
+              file: msg.file,
             };
           }
-          // Otherwise, keep as string with sender
-          return JSON.stringify({ name: msg.username, message: msg.message });
+          return JSON.stringify({
+            name: msg.username,
+            message: msg.message
+          });
         }));
         setLoadingHistory(false);
       } catch (error) {
-        console.error("Failed to load previous messages", error);
+        console.error("Failed to load messages", err);
         setLoadingHistory(false);
       }
     };
 
-    fetchPreviousMessages();
-    // Connect to web socket
-    socket.current = new WebSocket(BACKEND_WS + "/live-class");
-    // Get the username for messages
-    const savedUsername = getItem("username");
-
-    // Check if user's data is saved. They shouldn't be allowed to access this page without it, but let's play it safe
-    if (savedUsername) {
-      setUsername(savedUsername);
-    } else {
-      setUsername("Anonymous");
-    }
-
-    // Get userId from local storage for dto
-    const savedUserId = getItem("id");
-    setUserId(savedUserId);
-    // console.log("Retrieved username from localStorage:", savedUserId); // Add this line to check
-
-    // Recieve a message from socket
-    socket.current.onopen = () => {
-      console.log("WS connected");
-      socket.current.send(JSON.stringify({
-        type: "JOIN",
-        conversationId: parseInt(conversationId),
-        userId: parseInt(savedUserId)
-      }));
-    };
-    socket.current.onmessage = (event) => {
-      let messageData = event.data;
-      try {
-        messageData = JSON.parse(event.data);
-      } catch {
-        messageData = event.data;
-      }
-      // Try to parse as JSON to check for files
-
-      // If message is a clear chat command, clear for all participants
-      if (messageData && typeof messageData === "object") {
-        if (messageData.type === "CLEAR_CHAT") {
-          setMessages([]);
-          return;
+    const connectWebSocket = () => {
+      if (isCancelled) return;
+      const ws = new WebSocket(BACKEND_WS);
+      socket.current = ws;
+      ws.onopen = () => {
+        console.log("WS Connected");
+        reconnectDelay = 1000;
+        const savedUsername = getItem("username") || "Anonymous";
+        const savedUserId = getItem("id");
+        setUsername(savedUsername);
+        setUserId(savedUserId);
+        ws.send(JSON.stringify({
+          type: "JSON",
+          conversationId: parseInt(conversationId),
+          userId: parseInt(savedUserId)
+        }));
+      };
+      ws.onmessage = (event) => {
+        let messageData;
+        try {
+          messageData = JSON.parse(event.data);
+        } catch (error) {
+          messageData = event.data;
         }
-        if (messageData.type === "START_RECORDING") {
-          setRecording(true);
-          setRecordingStartTime(new Date());
-          return;
-        }
-        if (messageData.type === "STOP_RECORDING") {
-          setRecording(false);
-          setRecordingStartTime(null);
-          return;
-        }
-        if (messageData.type === "RECORDING_STATUS") {
-          const isRecording = messageData.isRecording === true;
-          setRecording(messageData.isRecording);
-          if (isRecording && messageData.lectureName) {
-            setLectureName(messageData.lectureName);
-            setRecordingStartTime(new Date());
+        // If message is a clear chat command, clear for all participants
+        if (messageData && typeof messageData === "object") {
+          if (messageData.type === "CLEAR_CHAT") {
+            setMessages([]);
+            return;
           }
-          return;
+          if (messageData.type === "START_RECORDING") {
+            setRecording(true);
+            setRecordingStartTime(new Date());
+            if (messageData.lectureName) {
+              setLectureName(messageData.lectureName);
+            }
+            return;
+          }
+          if (messageData.type === "STOP_RECORDING") {
+            setRecording(false);
+            setRecordingStartTime(null);
+            return;
+          }
+          if (messageData.type === "RECORDING_STATUS") {
+            const isRecording = messageData.isRecording === true;
+            setRecording(isRecording);
+            if (isRecording && messageData.lectureName) {
+              setLectureName(messageData.lectureName);
+              setRecordingStartTime(new Date());
+            }
+            return;
+          }
         }
-      }
-      setMessages((prev) => [...prev, messageData]);
+        setMessages((prev) => [...prev, messageData]);
     };
-
+      ws.onerror = (error) => {
+        console.error("WS error:", error);
+      };
     // Close connection
-    socket.current.onclose = () => {
+    ws.onclose = () => {
       console.log("WS closed");
+      if (!isCancelled) {
+        setTimeout(() => {
+          reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+          connectWebSocket();
+          }, reconnectDelay);
+        }
+      };
     };
-    socket.current.onerror = (error) => {
-      console.error("WS error:", error);
-    };
+    fetchPreviousMessages();
+    connectWebSocket();
 
     return () => {
+      isCancelled = true;
       if (socket.current) {
         socket.current.close();
       }

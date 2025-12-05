@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import { apiFetch } from "../utils/apiFetch";
 import { BACKEND_URL } from "../config";
 import "../styles/QuizCreation.css";
+import imageCompression from "browser-image-compression";
 
 const QuizTaking = () => {
   const { quizId, userId } = useParams();

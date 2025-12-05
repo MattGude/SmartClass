@@ -196,12 +196,12 @@ const QuizResults = () => {
                   
                   return (
                     <li key={index} className="list-group-item">
-                      <div className="d-flex align-items-start gap-3">
-                        <div style={{ minWidth: '200px', maxWidth: '40%' }}>
+                      <div>
+                        <div className="mb-1">
                           <strong>{option}</strong>
                         </div>
                         {hasExplanation && (
-                          <div className="flex-grow-1 ps-3 border-start border-2 border-secondary" style={{ fontSize: "0.9em", color: "#666" }}>
+                          <div className="ps-3 text-muted" style={{ fontSize: "0.9em", borderLeft: "3px solid #6c757d", paddingLeft: "10px" }}>
                             <em>{questionResult.optionExplanations[index]}</em>
                           </div>
                         )}
@@ -247,7 +247,12 @@ const QuizResults = () => {
 
       // For true/false and write-in
       if (parsed.answer !== undefined) {
-        return parsed.answer;
+        const answer = parsed.answer;
+        // Capitalize true/false
+        if (normalizedType === 'truefalse') {
+          return answer === 'true' ? 'True' : answer === 'false' ? 'False' : answer;
+        }
+        return answer;
       }
 
       // Fallback
@@ -287,7 +292,10 @@ const QuizResults = () => {
         );
       }
 
-      // For true/false and write-in, return as-is
+      // For true/false and write-in
+      if (normalizedType === 'truefalse') {
+        return correctAnswer === 'true' ? 'True' : correctAnswer === 'false' ? 'False' : correctAnswer;
+      }
       return correctAnswer;
     } catch {
       return correctAnswer;
@@ -378,7 +386,7 @@ const QuizResults = () => {
                   </div>
                   <div className="col-md-4">
                     <div className="display-4 text-primary fw-bold">
-                      {results.questionResults?.length || 0}
+                      {results.totalQuestions || 0}
                     </div>
                     <p className="text-muted">Total Questions</p>
                   </div>

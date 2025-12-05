@@ -5,12 +5,10 @@ import Navbar from "../components/Navbar";
 import LoginModal from "../components/LoginModal";
 import ForumSection from "../components/ClassManagement/ForumSection";
 import "../styles/ClassManagement.css";
-import ConversationList from "../components/ConversationList";
-import { BACKEND_URL, BACKEND_WS } from "../config";
+import { BACKEND_URL } from "../config";
 import { apiFetch } from "../utils/apiFetch";
 import { getItem } from "../utils/localStorage";
 import StudentsList from "./tabs/StudentsList";
-import TakeQuiz from "./TakeQuiz";
 import { useNavigate } from "react-router-dom";
 
 const StudentCourseView = () => {

@@ -15,8 +15,14 @@ export default function MultiAnswerBuilder({ data, onChange }) {
   useEffect(() => {
     if (data) {
       setQuestion(data.question || "");
-      setOptions(data.options || ["", ""]);
-      setOptionExplanations(data.optionExplanations || ["", ""]);
+      const loadedOptions = data.options || ["", ""];
+      setOptions(loadedOptions);
+      
+      // Ensure explanations array matches options length
+      const loadedExplanations = data.optionExplanations || [];
+      const explanations = loadedOptions.map((_, idx) => loadedExplanations[idx] || "");
+      setOptionExplanations(explanations);
+      
       setCorrectAnswers(data.correctAnswers || []);
     }
   }, [data]);

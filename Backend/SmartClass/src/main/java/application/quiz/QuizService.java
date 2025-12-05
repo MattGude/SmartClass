@@ -163,15 +163,29 @@ public class QuizService {
                 String jsonData = "writein".equals(qDto.getType()) ? "{}" : data.toString();
                 question.setQuestionData(jsonData);
                 
-                // Save option explanations if provided
+                // Save option explanations if provided, otherwise clear them
                 System.out.println("Checking optionExplanations for createQuiz: " + 
                     (qDto.getOptionExplanations() != null ? java.util.Arrays.toString(qDto.getOptionExplanations()) : "null"));
                 if (qDto.getOptionExplanations() != null && qDto.getOptionExplanations().length > 0) {
-                    JSONArray explanations = new JSONArray(qDto.getOptionExplanations());
-                    question.setOptionExplanations(explanations.toString());
-                    System.out.println("Saved optionExplanations: " + explanations.toString());
+                    // Check if there are any non-empty explanations
+                    boolean hasNonEmptyExplanation = false;
+                    for (String exp : qDto.getOptionExplanations()) {
+                        if (exp != null && !exp.trim().isEmpty()) {
+                            hasNonEmptyExplanation = true;
+                            break;
+                        }
+                    }
+                    if (hasNonEmptyExplanation) {
+                        JSONArray explanations = new JSONArray(qDto.getOptionExplanations());
+                        question.setOptionExplanations(explanations.toString());
+                        System.out.println("Saved optionExplanations: " + explanations.toString());
+                    } else {
+                        question.setOptionExplanations(null);
+                        System.out.println("All explanations are empty, cleared optionExplanations");
+                    }
                 } else {
-                    System.out.println("No optionExplanations to save");
+                    question.setOptionExplanations(null);
+                    System.out.println("No optionExplanations provided, cleared field");
                 }
                 
                 questionRepository.save(question);
@@ -331,15 +345,29 @@ public class QuizService {
                 String jsonData = "writein".equals(qDto.getType()) ? "{}" : data.toString();
                 question.setQuestionData(jsonData);
                 
-                // Save option explanations if provided
+                // Save option explanations if provided, otherwise clear them
                 System.out.println("Checking optionExplanations for updateQuiz: " + 
                     (qDto.getOptionExplanations() != null ? java.util.Arrays.toString(qDto.getOptionExplanations()) : "null"));
                 if (qDto.getOptionExplanations() != null && qDto.getOptionExplanations().length > 0) {
-                    JSONArray explanations = new JSONArray(qDto.getOptionExplanations());
-                    question.setOptionExplanations(explanations.toString());
-                    System.out.println("Saved optionExplanations: " + explanations.toString());
+                    // Check if there are any non-empty explanations
+                    boolean hasNonEmptyExplanation = false;
+                    for (String exp : qDto.getOptionExplanations()) {
+                        if (exp != null && !exp.trim().isEmpty()) {
+                            hasNonEmptyExplanation = true;
+                            break;
+                        }
+                    }
+                    if (hasNonEmptyExplanation) {
+                        JSONArray explanations = new JSONArray(qDto.getOptionExplanations());
+                        question.setOptionExplanations(explanations.toString());
+                        System.out.println("Saved optionExplanations: " + explanations.toString());
+                    } else {
+                        question.setOptionExplanations(null);
+                        System.out.println("All explanations are empty, cleared optionExplanations");
+                    }
                 } else {
-                    System.out.println("No optionExplanations to save");
+                    question.setOptionExplanations(null);
+                    System.out.println("No optionExplanations provided, cleared field");
                 }
                 
                 questionRepository.save(question);
@@ -517,6 +545,20 @@ public class QuizService {
             dto.setOptions(new String[] { "true", "false" });
             if (data.has("correctAnswer")) {
                 dto.setCorrectAnswer(data.getString("correctAnswer"));
+            }
+            
+            // Parse option explanations for true/false if available
+            if (question.getOptionExplanations() != null && !question.getOptionExplanations().isEmpty()) {
+                try {
+                    JSONArray explanationsArray = new JSONArray(question.getOptionExplanations());
+                    String[] explanations = new String[explanationsArray.length()];
+                    for (int i = 0; i < explanationsArray.length(); i++) {
+                        explanations[i] = explanationsArray.getString(i);
+                    }
+                    dto.setOptionExplanations(explanations);
+                } catch (Exception e) {
+                    // If parsing fails, just skip explanations
+                }
             }
         }
 
@@ -733,11 +775,15 @@ public class QuizService {
      * Get all quiz attempts for a specific quiz (for instructors)
      * 
      * @param quizId the quiz ID
-     * @return list of quiz attempts
+     * @return list of completed quiz attempts
      */
     public List<QuizAttemptDTO> getQuizAttemptsForQuiz(Long quizId) {
         List<QuizAttempt> attempts = quizAttemptRepository.findByQuizId(quizId);
-        return attempts.stream().map(this::convertAttemptToDTO).collect(Collectors.toList());
+        // Filter to only include completed attempts
+        return attempts.stream()
+                .filter(attempt -> attempt.getCompletedAt() != null)
+                .map(this::convertAttemptToDTO)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -910,8 +956,16 @@ public class QuizService {
                 }
                 dto.setOptions(options);
             }
+            
+            // Set options for true/false questions
+            if (answer.getQuestion().getQuestionType() == QuestionType.TRUEFALSE) {
+                String[] options = new String[] {"True", "False"};
+                dto.setOptions(options);
+            }
 
             // Set option explanations if available
+            System.out.println("Question ID: " + answer.getQuestion().getId() + 
+                              " - optionExplanations from DB: " + answer.getQuestion().getOptionExplanations());
             if (answer.getQuestion().getOptionExplanations() != null && 
                 !answer.getQuestion().getOptionExplanations().isEmpty()) {
                 System.out.println("Found optionExplanations: " + answer.getQuestion().getOptionExplanations());
@@ -925,6 +979,7 @@ public class QuizService {
                     System.out.println("Set " + explanations.length + " explanations in DTO");
                 } catch (Exception e) {
                     System.err.println("Error parsing optionExplanations: " + e.getMessage());
+                    e.printStackTrace();
                     // If parsing fails, just skip explanations
                 }
             } else {

@@ -60,7 +60,7 @@ const LiveClass = () => {
       } catch (error) {
         console.error("Failed to load messages", err);
         setLoadingHistory(false);
-      }
+      } 
     };
 
     const connectWebSocket = () => {

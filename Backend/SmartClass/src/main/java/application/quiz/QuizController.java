@@ -13,7 +13,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -41,7 +40,6 @@ public class QuizController {
      * @param request the quiz creation data
      * @return response with created quiz ID
      */
-    @PreAuthorize("@authz.canAccessCourse(#request.courseId)")
     @PostMapping("/create")
     public ResponseEntity<String> createQuiz(@Valid @RequestBody CreateQuizRequest request) {
         try {
@@ -69,7 +67,6 @@ public class QuizController {
      * @param courseId the course ID
      * @return list of quizzes
      */
-    @PreAuthorize("@authz.canAccessCourse(#courseId)")
     @GetMapping("/course/{courseId}")
     public ResponseEntity<List<QuizDTO>> getQuizzesForCourse(@PathVariable Long courseId) {
         try {
@@ -107,7 +104,6 @@ public class QuizController {
      * @param request the quiz update data
      * @return response with success message
      */
-    @PreAuthorize("@authz.canAccessCourse(#request.courseId)")
     @PutMapping("/{quizId}")
     public ResponseEntity<String> updateQuiz(@PathVariable Long quizId, @Valid @RequestBody CreateQuizRequest request) {
         try {
@@ -168,7 +164,6 @@ public class QuizController {
      * @param courseId the course ID
      * @return list of published quizzes
      */
-    @PreAuthorize("@authz.canAccessCourse(courseId)")
     @GetMapping("/course/{courseId}/published")
     public ResponseEntity<List<QuizDTO>> getPublishedQuizzesForCourse(@PathVariable Long courseId) {
         List<QuizDTO> quizzes = quizService.getPublishedQuizzesForCourse(courseId);
@@ -206,7 +201,6 @@ public class QuizController {
      * @param request the submission request
      * @return the completed quiz attempt with results
      */
-    @PreAuthorize("@authz.canAccessCourse(#request.courseId)")
     @PostMapping("/submit")
     public ResponseEntity<QuizAttemptDTO> submitQuizAnswers(@RequestBody QuizSubmissionRequest request) {
         try {

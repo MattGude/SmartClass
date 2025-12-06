@@ -29,30 +29,16 @@ const QuizResults = () => {
         if (!user) {
           // Fallback to localStorage if API call fails
           user = getUserFromLocalStorage();
-          console.log("Using localStorage user:", user);
-        } else {
-          console.log("Using API user:", user);
         }
         
         // Check baseRole from either source
         if (user && (user.baseRole === "PROFESSOR" || user.base_role === "professor")) {
-          console.log("User is a professor, enabling editing");
           setIsProfessor(true);
-        } else {
-          console.log("User is not a professor or not logged in");
         }
 
         const response = await apiFetch(`/api/quiz/attempt/${attemptId}/results`);
         if (response.ok) {
           const data = await response.json();
-          console.log("Quiz results data:", data);
-          console.log("Question results:", data.questionResults);
-          // Log option explanations for debugging
-          if (data.questionResults) {
-            data.questionResults.forEach((qr, idx) => {
-              console.log(`Question ${idx} optionExplanations:`, qr.optionExplanations);
-            });
-          }
           setResults(data);
           // Extract courseId from the quiz data if available
           if (data.quizId) {
@@ -520,9 +506,7 @@ const QuizResults = () => {
                 onClick={() => {
                   if (courseId) {
                     // Navigate to appropriate view based on user role
-                    console.log("Back to Course clicked - isProfessor:", isProfessor, "courseId:", courseId);
                     const coursePath = isProfessor ? `/manage/${courseId}` : `/class/${courseId}`;
-                    console.log("Navigating to:", coursePath);
                     navigate(coursePath, { state: { activeTab: "quizzes" } });
                   } else {
                     navigate(-1);

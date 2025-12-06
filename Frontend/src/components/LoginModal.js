@@ -35,12 +35,10 @@ const LoginModal = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
-    console.log("Logging in with", email, password);
     const {user, destination, error } = await loginUser(email, password);
     if (error) {
       setError(error);
     } else {
-      console.log("Login success! Navigating to:", destination);
       navigate(destination);
     }
   };

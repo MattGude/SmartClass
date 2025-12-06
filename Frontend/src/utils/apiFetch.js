@@ -11,6 +11,17 @@ function getCookie(name) {
 }
 
 export async function apiFetch(path, options = {}) {
+    if (path.includes("/api/auth/me")) {
+        const session = getCookie("JSESSIONID");
+        if (!session) {
+            // Return an empty user object instead of calling the server
+            return new Response("{}", {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+            });
+        }
+    }
+
     const url = isAbsolute(path) ? path : `${BACKEND_URL}${path}`;
     const method = (options.method || "GET").toUpperCase();
     const opts = {
@@ -19,14 +30,6 @@ export async function apiFetch(path, options = {}) {
         ...options,
         method,
     };
-
-    if (path.includes("/api/auth/me")) {
-        try {
-            return await fetch(url, opts);
-        } catch {
-            return new Response(null, { status: 401 });
-        }
-    }
 
     // Only add CSRF token if it exists (for mutating requests)
     if (isMutating(method)) {

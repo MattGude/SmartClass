@@ -11,14 +11,16 @@ function getCookie(name) {
 }
 
 export async function apiFetch(path, options = {}) {
+    // Silencing repeated /api/auth/me calls before cookies exist
     if (path.includes("/api/auth/me")) {
-        const session = getCookie("JSESSIONID");
-        if (!session) {
-            // Return an empty user object instead of calling the server
-            return new Response("{}", {
-                status: 200,
-                headers: { "Content-Type": "application/json" }
-            });
+        const hasSession = getCookie("JSESSIONID");  // or SPRING_SESSION, whichever your backend uses
+
+        // If the session cookie is NOT present, skip hitting backend entirely
+        if (!hasSession) {
+            return new Response(
+                JSON.stringify({ loggedIn: false, pendingSession: true }),
+                { status: 200, headers: { "Content-Type": "application/json" } }
+            );
         }
     }
 

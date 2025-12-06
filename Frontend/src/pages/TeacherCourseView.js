@@ -682,7 +682,42 @@ const handleEditAnnouncement = (announcement) => {
                   <div key={quiz.id} className="col-md-6 mb-3">
                     <div className="card h-100">
                       <div className="card-body">
-                        <h6 className="card-title fw-bold">{quiz.quizName}</h6>
+                        <div className="d-flex justify-content-between align-items-start mb-2">
+                          <h6 className="card-title fw-bold mb-0">{quiz.quizName}</h6>
+                          <div className="dropdown">
+                            <button 
+                              className="btn btn-link text-dark p-0 text-decoration-none" 
+                              type="button" 
+                              id={`quizMenu${quiz.id}`}
+                              data-bs-toggle="dropdown" 
+                              aria-expanded="false"
+                              style={{ fontSize: '1.5rem', lineHeight: '0.8', letterSpacing: '-0.1em' }}
+                            >
+                              ⋮
+                            </button>
+                            <ul className="dropdown-menu dropdown-menu-end" aria-labelledby={`quizMenu${quiz.id}`}>
+                              <li>
+                                <button 
+                                  className="dropdown-item"
+                                  onClick={() => navigate(`/quiz/edit/${quiz.id}?courseId=${courseId}`)}
+                                >
+                                  <i className="bi bi-pencil me-2"></i> Edit Quiz
+                                </button>
+                              </li>
+                              <li><hr className="dropdown-divider" /></li>
+                              <li>
+                                <button 
+                                  className="dropdown-item text-danger"
+                                  onClick={() => setQuizToDelete(quiz)}
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#deleteQuizModal"
+                                >
+                                  <i className="bi bi-trash me-2"></i> Delete Quiz
+                                </button>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
                         <p className="card-text text-muted">
                           {Array.isArray(quiz.questions) && quiz.questions.length > 0
                             ? `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''}`
@@ -719,24 +754,16 @@ const handleEditAnnouncement = (announcement) => {
                             </button>
                           )}
                           <button
+                            className="btn btn-outline-info btn-sm"
+                            onClick={() => navigate(`/quiz/view/${quiz.id}?courseId=${courseId}`)}
+                          >
+                            <i className="bi bi-eye-fill"></i> View Quiz
+                          </button>
+                          <button
                             className="btn btn-outline-primary btn-sm"
                             onClick={() => handleViewQuizResults(quiz.id)}
                           >
                             <i className="bi bi-bar-chart"></i> View Results
-                          </button>
-                          <button 
-                            className="btn btn-outline-secondary btn-sm"
-                            onClick={() => navigate(`/quiz/edit/${quiz.id}?courseId=${courseId}`)}
-                          >
-                            <i className="bi bi-pencil"></i> Edit
-                          </button>
-                          <button 
-                            className="btn btn-outline-danger btn-sm"
-                            onClick={() => setQuizToDelete(quiz)}
-                            data-bs-toggle="modal"
-                            data-bs-target="#deleteQuizModal"
-                          >
-                            <i className="bi bi-trash"></i> Delete
                           </button>
                         </div>
                       </div>

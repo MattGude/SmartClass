@@ -20,6 +20,14 @@ export async function apiFetch(path, options = {}) {
         method,
     };
 
+    if (path.includes("/api/auth/me")) {
+        try {
+            return await fetch(url, opts);
+        } catch {
+            return new Response(null, { status: 401 });
+        }
+    }
+
     // Only add CSRF token if it exists (for mutating requests)
     if (isMutating(method)) {
         const csrfToken = getCookie("XSRF-TOKEN");

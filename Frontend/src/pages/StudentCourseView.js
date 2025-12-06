@@ -164,7 +164,6 @@ const StudentCourseView = () => {
       alert("Failed to unenroll. Please try again later.");
     }
   } catch (error) {
-    console.error("Error unenrolling from course:", error);
     alert("An error occurred. Please try again later.");
   }
 };

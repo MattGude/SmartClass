@@ -99,7 +99,6 @@ const TeacherCourseView = () => {
           setClassData(data);
           setNewDescription(data.description || "");
           setNewSubject(data.subject || "");
-          console.log("Class Data:", data);
         }
       } catch (error) {
         console.error("Error fetching class data:", error);
@@ -112,7 +111,6 @@ const TeacherCourseView = () => {
         if (res.ok) {
           const data = await res.json();
           setAnnouncements(data);
-          console.log("Announcements:", data);
         }
       } catch (err) {
         console.error("Error fetching announcements:", err);
@@ -128,7 +126,6 @@ const TeacherCourseView = () => {
           if (res.ok) {
             const data = await res.json();
             setQuizzes(data);
-            console.log("Quizzes:", data);
           }
         } catch (err) {
           console.error("Error fetching quizzes:", err);
@@ -142,7 +139,6 @@ const TeacherCourseView = () => {
           const data = await res.json();
           setMaterials(Array.isArray(data) ? data : []);
         } else {
-          console.error("Failed to fetch materials:", res.status);
           setMaterials([]);
         }
       } catch (err) {
@@ -158,7 +154,6 @@ const TeacherCourseView = () => {
           const data = await res.json();
           setSections(Array.isArray(data) ? data : []);
         } else {
-          console.error("Failed to fetch sections:", res.status);
           setSections([]);
         }
       } catch (err) {
@@ -284,8 +279,6 @@ const TeacherCourseView = () => {
     return;
   }
 
-  console.log("Posting with:", { userId, realName, subject, description }); // Debug log
-
   try {
     const response = await apiFetch(`/api/class/announcements/create`, {
       method: "POST",
@@ -307,7 +300,6 @@ const TeacherCourseView = () => {
       alert("Failed to post announcement.");
     }
   } catch (error) {
-    console.log("Error details:", { courseId, userId, realName, subject, description });
     console.error("Error posting announcement:", error);
   }
 };

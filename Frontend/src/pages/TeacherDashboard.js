@@ -90,7 +90,6 @@ const TeacherDashboard = () => {
 
   
     try {
-      console.log(JSON.stringify(payload));
       const response = await apiFetch("/api/course/create", {
         method: "POST",
         headers: {
@@ -103,16 +102,11 @@ const TeacherDashboard = () => {
           const contentType = response.headers.get("content-type");
           const isJson = contentType && contentType.includes("application/json");
           const data = isJson ? await response.json() : await response.text();
-          console.log("Course created:", data);
-        
   
         // Optionally update class list or UI here
         setClasses([...classes, classDetails]);
         window.location.reload();
         // alert("Class created successfully!");
-      } else {
-        console.error("Failed to create course.");
-        // alert("Failed to create class.");
       }
     } catch (error) {
       console.error("Error creating course:", error);

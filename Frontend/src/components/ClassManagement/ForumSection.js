@@ -38,8 +38,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
   const config = forumConfig[forumType] || forumConfig.discussion;
   const canPost = isProfessor || config.allowStudentPosts;
 
-  // console.log(realName);
-
   async function compressImage(file) {
     const options = {
       maxSizeMB: 0.5,
@@ -51,7 +49,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
       const compressed = await imageCompression(file, options);
       return compressed;
     } catch (err) {
-      console.error("Image compression failed:", err);
       return file;
     }
   }
@@ -120,8 +117,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
 
       if (response.ok) {
         await fetchForumPosts();
-      } else {
-        console.error("Failed to post question");
       }
     } catch (error) {
       console.error("Error posting question:", error);
@@ -170,9 +165,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
           ...prevExpanded,
           [parentId]: true,
         }));
-      } else {
-        console.log(response.text)
-        console.error("Failed to post reply");
       }
     } catch (error) {
       console.error("Error posting reply:", error);
@@ -199,8 +191,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
         await fetchForumPosts();
         setEditingPostId(null);
         setEditText("");
-      } else {
-        console.error("Failed to update post");
       }
     } catch (error) {
       console.error("Error updating post:", error);
@@ -224,8 +214,6 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
 
       if (response.ok) {
         await fetchForumPosts();
-      } else {
-        console.error("Failed to delete post");
       }
     } catch (error) {
       console.error("Error deleting post:", error);

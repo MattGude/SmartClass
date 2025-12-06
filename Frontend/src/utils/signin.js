@@ -14,7 +14,6 @@ export async function signIn(email, password) {
   if (!response.ok) {
     throw new Error("Login failed");
   }
-  console.log(response);
 
   return await response.json();
 }

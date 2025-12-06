@@ -86,29 +86,23 @@ const StudentCourseView = () => {
   const fetchQuizzes = async () => {
     try {
       const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
-      if (res.ok) {
-        const data = await res.json();
-        setQuizzes(data);
+      if (!res.ok) return;
 
-        // Fetch attempts for each quiz
-        const attemptsMap = {};
-        for (const quiz of data) {
-          try {
-            const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
-            if (attemptRes.ok) {
-              const attempts = await attemptRes.json();
-              // Only use completed attempts
-              const completedAttempt = attempts.find(a => a.completedAt);
-              if (completedAttempt) {
-                attemptsMap[quiz.id] = completedAttempt;
-              }
-            }
-          } catch (err) {
-            console.error(`Error fetching attempts for quiz ${quiz.id}:`, err);
-          }
+      const newQuizzes = await res.json();
+      setQuizzes(newQuizzes);
+
+      // Only fetch attempts when quizzes actually change
+      const attemptsMap = {};
+      for (const quiz of newQuizzes) {
+        const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
+        if (attemptRes.ok) {
+          const attempts = await attemptRes.json();
+          const completed = attempts.find(a => a.completedAt);
+          if (completed) attemptsMap[quiz.id] = completed;
         }
-        setQuizAttempts(attemptsMap);
       }
+
+      setQuizAttempts(attemptsMap);
     } catch (err) {
       console.error("Error fetching quizzes:", err);
     }
@@ -135,12 +129,15 @@ const StudentCourseView = () => {
 
   // auto-refresh quizzes
   useEffect(() => {
-    if (activeTab === "quizzes") {
-      const interval = setInterval(() => {
-        fetchQuizzes();
-      }, 5000);
-    }
-  }, [activeTab, courseId, userId]);
+    if (activeTab !== "quizzes") return;
+
+    const interval = setInterval(() => {
+      fetchQuizzes();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [activeTab]);
+
 
  const handleUnenroll = async (courseId) => {
   try {

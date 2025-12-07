@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
 import { loginUser } from "../utils/handleLogin.js";
 import { apiFetch } from "../utils/apiFetch";
+import '../styles/RegistrationModal.css'
 
 // 1. Use forwardRef to allow the parent to pass a ref to control the modal
 const RegistrationModal = forwardRef((props, ref) => {
@@ -179,14 +180,12 @@ const RegistrationModal = forwardRef((props, ref) => {
       <div className="modal-dialog">
         <div className="modal-content">
           <div className="modal-header">
-            <h5 className="modal-title" id="registrationModalLabel">Register to SmartClass</h5>
+            <h5 className="modal-title" id="registrationModalLabel">Register for SmartClass</h5>
             <button
               type="button"
               className="btn-close"
               data-bs-dismiss="modal"
-              aria-label="Close"
-              disabled={isLoading}
-            ></button>
+            >✕</button>
           </div>
           <div className="modal-body">
             {error && (
@@ -292,7 +291,7 @@ const RegistrationModal = forwardRef((props, ref) => {
                 <p className="mb-2">Are you an Iowa State student or professor?</p>
                 <a
                   href={`${BACKEND_URL}/api/auth/globus/login`}
-                  className="btn btn-outline-secondary w-100"
+                  className="btn btn-secondary btn-modern-secondary w-100"
                 >
                   <img
                     src="/globus-icon.png"

@@ -83,7 +83,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+    <nav className="navbar navbar-expand-lg fixed-top">
       <div className="container-fluid">
         <Link className="navbar-brand" to="/">
           SmartClass
@@ -119,7 +119,7 @@ const Navbar = () => {
             {!isLoggedIn ? (
               <>
                 <button
-                  className="btn btn-outline-primary me-2"
+                  className="btn btn-primary-2"
                   data-bs-toggle="modal"
                   data-bs-target="#loginModal"
                 >

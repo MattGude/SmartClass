@@ -438,7 +438,7 @@ const QuizTaking = () => {
                         return newFiles;
                       });
                     }}
-                  ></button>
+                  >✕</button>
                 </div>
               )}
             </div>

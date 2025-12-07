@@ -10,6 +10,7 @@ import TeacherDashboard from "./pages/TeacherDashboard";
 import CreateAccount from "./pages/CreateAccount";
 import ClassManagement from "./pages/ClassManagement";
 import Settings from "./pages/Settings";
+import './styles/Design.css';
 import './styles/App.css';
 import StudentCourseView from "./pages/StudentCourseView";
 import TeacherCourseView from "./pages/TeacherCourseView";

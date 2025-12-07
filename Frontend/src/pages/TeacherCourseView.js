@@ -614,7 +614,7 @@ const handleEditAnnouncement = (announcement) => {
     return (
       <>
         <Navbar />
-        <div className="bg-light min-vh-100 pt-5">
+        <div className="bg-light2 min-vh-100 pt-5">
         <div className="container py-5 mt-5">
           {successMessage && (
             <div className="alert alert-success alert-dismissible fade show" role="alert">
@@ -630,11 +630,11 @@ const handleEditAnnouncement = (announcement) => {
               <button type="button" className="btn-close" onClick={() => setErrorMessage("")} aria-label="Close"></button>
             </div>
           )}
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            <h2 className="fw-bold text-primary mb-0">
+          <div className="d-flex justify-content-between align-items-center mb-42">
+            <h2 className="fw-bold2 text-primary2 mb-0">
               {classData?.courseName || "Class Name"}
               {classData?.courseCode && (
-                <span className="ms-3 text-secondary" style={{ fontSize: '0.95rem', fontWeight: 400, verticalAlign: 'middle' }}>
+                <span className="ms-3 text-secondary" style={{ fontSize: '2rem', fontWeight: 700, verticalAlign: 'middle' }}>
                   Join Code: <span style={{ fontFamily: 'monospace', fontSize: '0.95em' }}>{classData.courseCode}</span>
                 </span>
               )}
@@ -643,7 +643,7 @@ const handleEditAnnouncement = (announcement) => {
               <Link to={`/manage/${classData?.courseId}/live-chat/${classData?.conversationId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
             </div>
         </div>
-  
+
           <ul className="nav nav-tabs mb-3">
             {["announcements", "q&a", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
               <li key={tab} className="nav-item">
@@ -656,10 +656,10 @@ const handleEditAnnouncement = (announcement) => {
               </li>
             ))}
           </ul>
-  
+
           {activeTab === "students" && (
           <div className="bg-white rounded shadow-sm p-4">
-            <h5 className="fw-bold mb-3">Enrolled Students</h5>
+            <h5 className="fw-bold2 mb-3">Enrolled Students</h5>
             <StudentsList students={classData?.enrolledUsers || []} />
           </div>
         )}
@@ -685,7 +685,7 @@ const handleEditAnnouncement = (announcement) => {
         {activeTab === "quizzes" && (
           <div className="bg-white rounded shadow-sm p-4">
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h5 className="fw-bold mb-0">Course Quizzes</h5>
+              <h5 className="fw-bold2 mb-3">Course Quizzes</h5>
               <Link
                 to={`/QuizCreation?courseId=${courseId}`}
                 className="btn btn-primary"
@@ -702,7 +702,7 @@ const handleEditAnnouncement = (announcement) => {
                   <div key={quiz.id} className="col-md-6 mb-3">
                     <div className="card h-100">
                       <div className="card-body">
-                        <h6 className="card-title fw-bold">{quiz.quizName}</h6>
+                        <h6 className="card-title fw-bold2">{quiz.quizName}</h6>
                         <p className="card-text text-muted">
                           {Array.isArray(quiz.questions) && quiz.questions.length > 0
                             ? `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''}`
@@ -744,13 +744,13 @@ const handleEditAnnouncement = (announcement) => {
                           >
                             <i className="bi bi-bar-chart"></i> View Results
                           </button>
-                          <button 
+                          <button
                             className="btn btn-outline-secondary btn-sm"
                             onClick={() => navigate(`/quiz/edit/${quiz.id}?courseId=${courseId}`)}
                           >
                             <i className="bi bi-pencil"></i> Edit
                           </button>
-                          <button 
+                          <button
                             className="btn btn-outline-danger btn-sm"
                             onClick={() => setQuizToDelete(quiz)}
                             data-bs-toggle="modal"
@@ -770,7 +770,7 @@ const handleEditAnnouncement = (announcement) => {
             {selectedQuiz && (
               <div className="mt-4">
                 <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5 className="fw-bold mb-0">Quiz Results</h5>
+                  <h5 className="fw-bold2 mb-3">Quiz Results</h5>
                   <div className="d-flex gap-2">
                     <a
                       href={`${BACKEND_URL}/api/quiz/${selectedQuiz}/participation/download`}
@@ -851,7 +851,7 @@ const handleEditAnnouncement = (announcement) => {
 
           {activeTab === "announcements" && (
   <div className="bg-white rounded shadow-sm p-4">
-    <h5 className="fw-bold mb-3">Make an Announcement</h5>
+    <h5 className="fw-bold2 mb-3">Make an Announcement</h5>
     <input
       type="text"
       className="form-control mb-2"
@@ -870,7 +870,7 @@ const handleEditAnnouncement = (announcement) => {
       Post Announcement
     </button>
 
-    <h6 className="fw-bold">Existing Announcements</h6>
+    <h6 className="fw-bold2">Existing Announcements</h6>
     {announcements.length === 0 ? (
       <p className="text-muted">There are no announcements.</p>
     ) : (
@@ -894,14 +894,14 @@ const handleEditAnnouncement = (announcement) => {
                   onClick={() => handleEditAnnouncement(a)}
                   title="Edit announcement"
                 >
-                  <i className="bi bi-pencil"></i>
+                  ✏️ Edit
                 </button>
                 <button
                   className="btn btn-outline-danger btn-sm"
                   onClick={() => handleDeleteAnnouncement(a.id)}
                   title="Delete announcement"
                 >
-                  <i className="bi bi-trash"></i>
+                  🗑️ Delete
                 </button>
               </div>
             </div>
@@ -911,11 +911,11 @@ const handleEditAnnouncement = (announcement) => {
     )}
   </div>
 )}
-  
+
           {activeTab === "materials" && (
             <div className="bg-white rounded shadow-sm p-4">
               <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 className="fw-bold mb-0">Course Materials</h5>
+                <h5 className="fw-bold2 mb-3">Course Materials</h5>
                 <button
                   className="btn btn-outline-primary btn-sm"
                   onClick={() => setShowAddSection(!showAddSection)}
@@ -1031,7 +1031,7 @@ const handleEditAnnouncement = (announcement) => {
               </div>
 
               {/* Materials organized by sections */}
-              <h6 className="fw-bold mt-4 mb-3">Uploaded Materials</h6>
+              <h6 className="fw-bold2 mt-4 mb-3">Uploaded Materials</h6>
 
               {/* Uncategorized Materials */}
               {getMaterialsBySection(null).length > 0 && (
@@ -1079,7 +1079,7 @@ const handleEditAnnouncement = (announcement) => {
                                 className="btn btn-outline-danger btn-sm"
                                 title="Delete file"
                               >
-                                <i className="bi bi-trash"></i>
+                                🗑️ Delete
                               </button>
                             </div>
                           </div>
@@ -1098,13 +1098,13 @@ const handleEditAnnouncement = (announcement) => {
                 return (
                   <div key={section.id} className="mb-4">
                     <div className="d-flex justify-content-between align-items-center mb-2">
-                      <h6 className="text-primary mb-0">📚 {section.name}</h6>
+                      <h6 className="text-primary2 mb-0">📚 {section.name}</h6>
                       <button
                         className="btn btn-outline-danger btn-sm"
                         onClick={() => handleDeleteSection(section.id)}
                         title="Delete section"
                       >
-                        <i className="bi bi-trash"></i>
+                        Delete
                       </button>
                     </div>
                     {section.description && (
@@ -1152,7 +1152,7 @@ const handleEditAnnouncement = (announcement) => {
                                   className="btn btn-outline-danger btn-sm"
                                   title="Delete file"
                                 >
-                                  <i className="bi bi-trash"></i>
+                                  🗑️ Delete
                                 </button>
                               </div>
                             </div>
@@ -1164,7 +1164,7 @@ const handleEditAnnouncement = (announcement) => {
                 );
               })}
 
-              
+
 
               {/* Empty sections */}
               {sections && sections.length > 0 && sections.filter(section => getMaterialsBySection(section.id).length === 0).map((section) => (
@@ -1182,7 +1182,7 @@ const handleEditAnnouncement = (announcement) => {
                       onClick={() => handleDeleteSection(section.id)}
                       title="Delete section"
                     >
-                      <i className="bi bi-trash"></i>
+                      🗑️ Delete
                     </button>
                   </div>
                 </div>
@@ -1196,18 +1196,18 @@ const handleEditAnnouncement = (announcement) => {
               )}
             </div>
           )}
-  
+
           {activeTab === "settings" && (
           <div className="bg-white rounded shadow-sm p-4">
-            <h5 className="fw-bold mb-3">Course Settings</h5>
-            
+            <h5 className="fw-bold2 mb-3">Course Settings</h5>
+
             {/* Subject Section */}
             <div className="mb-4 p-3 border rounded">
-              <h6 className="fw-bold mb-3">Course Subject</h6>
+              <h6 className="fw-bold2 mb-1">Course Subject</h6>
               {!editingSubject ? (
                 <div>
-                  <p className="text-muted mb-3">{classData?.subject || "Not set"}</p>
-                  <button 
+                  <p className="text-muted mb-3"><strong>Currently: </strong>{classData?.subject || "Not set"}</p>
+                  <button
                     className="btn btn-outline-primary btn-sm"
                     onClick={() => setEditingSubject(true)}
                   >
@@ -1224,13 +1224,13 @@ const handleEditAnnouncement = (announcement) => {
                     placeholder="Enter course subject"
                   />
                   <div className="d-flex gap-2">
-                    <button 
+                    <button
                       className="btn btn-primary btn-sm"
                       onClick={handleUpdateSubject}
                     >
                       Save Subject
                     </button>
-                    <button 
+                    <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => {
                         setEditingSubject(false);
@@ -1243,14 +1243,14 @@ const handleEditAnnouncement = (announcement) => {
                 </div>
               )}
             </div>
-            
+
             {/* Description Section */}
             <div className="mb-4 p-3 border rounded">
-              <h6 className="fw-bold mb-3">Course Description</h6>
+              <h6 className="fw-bold2 mb-1">Course Description</h6>
               {!editingDescription ? (
                 <div>
-                  <p className="text-muted mb-3">{classData?.description || "Not set"}</p>
-                  <button 
+                  <p className="text-muted mb-3"><strong>Currently:</strong> {classData?.description || "Not set"}</p>
+                  <button
                     className="btn btn-outline-primary btn-sm"
                     onClick={() => setEditingDescription(true)}
                   >
@@ -1267,13 +1267,13 @@ const handleEditAnnouncement = (announcement) => {
                     placeholder="Enter course description"
                   />
                   <div className="d-flex gap-2">
-                    <button 
+                    <button
                       className="btn btn-primary btn-sm"
                       onClick={handleUpdateDescription}
                     >
                       Save Description
                     </button>
-                    <button 
+                    <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => {
                         setEditingDescription(false);
@@ -1289,14 +1289,14 @@ const handleEditAnnouncement = (announcement) => {
 
             {/* Delete Course Section */}
             <div className="p-3 border rounded border-danger">
-              <h6 className="fw-bold mb-3 text-danger">Danger Zone</h6>
+              <h6 className="fw-bold2 mb-1 text-danger">Danger Zone</h6>
               <p className="text-muted mb-3">Delete this course permanently. This action cannot be undone.</p>
-              <button 
-                className="btn btn-outline-danger" 
+              <button
+                className="btn btn-outline-danger"
                 onClick={() => handleUnenroll(classData.courseId)}
                 style={{ flexShrink: 0 }}
               >
-                Delete Course
+                🗑️ Delete Course
               </button>
             </div>
           </div>
@@ -1305,47 +1305,64 @@ const handleEditAnnouncement = (announcement) => {
 
         {/* Delete Quiz Confirmation Modal */}
         <div className="modal fade" id="deleteQuizModal" tabIndex="-1" aria-labelledby="deleteQuizModalLabel" aria-hidden="true">
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header bg-danger text-white">
-                <h5 className="modal-title" id="deleteQuizModalLabel">
-                  <i className="bi bi-exclamation-triangle-fill me-2"></i>
-                  Confirm Delete Quiz
-                </h5>
-                <button type="button" className="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div className="modal-dialog modal-dialog-centered modal-md">
+            <div className="modal-content delete-quiz-modal shadow-lg">
+              <div className="modal-header delete-modal-header">
+                <div className="d-flex align-items-center gap-2">
+                  <i className="bi bi-trash3-fill fs-4"></i>
+                  <h5 className="modal-title fw-bold mb-0">
+                    Delete Quiz
+                  </h5>
+                </div>
+                <button
+                  type="button"
+                  className="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close">✕</button>
               </div>
-              <div className="modal-body">
-                <p className="mb-3">Are you sure you want to delete this quiz?</p>
+
+              <div className="modal-body delete-modal-body">
+                <p>Are you sure you want to permanently delete:</p>
                 {quizToDelete && (
-                  <div className="alert alert-warning">
-                    <strong>Quiz:</strong> {quizToDelete.quizName}
-                    <br />
-                    <strong>Questions:</strong> {quizToDelete.questionsCount || quizToDelete.questions?.length || 0}
-                    <br />
-                    {quizToDelete.published && (
-                      <span className="text-danger">
-                        <i className="bi bi-exclamation-circle"></i> This quiz is currently published to students!
+                    <div className="delete-quiz-summary mb-3">
+                      <stong>{quizToDelete.quizName}</stong>
+                      <span className="small text-muted">
+                        {quizToDelete.questionsCount || quizToDelete.questions?.length || 0} Questions
                       </span>
-                    )}
-                  </div>
+                      {quizToDelete.published && (
+                         <span className="badge bg-warning-subtle text-warning-emphasis mt-2">
+                           <i className="bi bi-exclamation-triangle me-1"></i>
+                           Currently Published
+                         </span>
+                      )}
+                    </div>
                 )}
-                <p className="text-danger mb-0">
-                  <strong>Warning:</strong> This action cannot be undone. All quiz data and student attempts will be permanently deleted.
-                </p>
+                <div className="delete-warning-box">
+                  <i className="bi bi-exclamation-octagon-fill me-2"></i>
+                  <span>
+                    This action <strong>cannot be undone</strong>. All quiz data and student results will be deleted.
+                  </span>
+                </div>
               </div>
-              <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" data-bs-dismiss="modal" onClick={() => setQuizToDelete(null)}>
+              <div className="modal-footer delete-modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  data-bs-dismiss="modal"
+                  onClick={() => setQuizToDelete(null)}>
                   Cancel
                 </button>
-                <button 
-                  type="button" 
-                  className="btn btn-danger" 
+                <button
+                  type="button"
+                  className="btn btn-outline-danger"
                   data-bs-dismiss="modal"
                   onClick={handleDeleteQuiz}
-                >
-                  <i className="bi bi-trash"></i> Delete Quiz
+                  >
+                  <i className="bi bi-trash-fill me-1"></i>
+                  Delete Quiz
                 </button>
               </div>
+
             </div>
           </div>
         </div>
@@ -1353,5 +1370,5 @@ const handleEditAnnouncement = (announcement) => {
       </>
     );
   };
-  
+
   export default TeacherCourseView;

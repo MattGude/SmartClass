@@ -18,8 +18,8 @@ const TeacherDashboard = () => {
   useEffect(() => {
     const init = async () => {
       const savedUsername = getItem("username");
-      const savedId = getItem("id");  
-          
+      const savedId = getItem("id");
+
 
       if (!savedId) {
         // Ensure Globus redirect finished
@@ -57,7 +57,7 @@ const TeacherDashboard = () => {
 
     init();
   }, []);
-  
+
   const generateCourseCode = () => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     let code = "";
@@ -66,20 +66,20 @@ const TeacherDashboard = () => {
     }
     return code;
   };
-  
+
   const createClass = async (event) => {
     event.preventDefault();
-  
+
     if (
       !classDetails.name ||
       !classDetails.subject ||
       !classDetails.description
     )
       return;
-  
+
     const courseCode = generateCourseCode();
   const creatorId = parseInt(getItem("id"));
-  
+
     const payload = {
       courseName: classDetails.name,
       courseCode: courseCode,
@@ -88,7 +88,7 @@ const TeacherDashboard = () => {
       description: classDetails.description,
     };
 
-  
+
     try {
       console.log(JSON.stringify(payload));
       const response = await apiFetch("/api/course/create", {
@@ -98,14 +98,14 @@ const TeacherDashboard = () => {
         },
         body: JSON.stringify(payload),
       });
-  
+
       if (response.ok) {
           const contentType = response.headers.get("content-type");
           const isJson = contentType && contentType.includes("application/json");
           const data = isJson ? await response.json() : await response.text();
           console.log("Course created:", data);
-        
-  
+
+
         // Optionally update class list or UI here
         setClasses([...classes, classDetails]);
         window.location.reload();
@@ -118,10 +118,10 @@ const TeacherDashboard = () => {
       console.error("Error creating course:", error);
       alert("An error occurred while creating the class.");
     }
-  
+
     setClassDetails({ name: "", subject: "", description: "" });
   };
-  
+
   if (loadingUser) {
     return (
       <div className="dashboard-container" style={{ paddingTop: "100px", textAlign: "center" }}>
@@ -137,7 +137,7 @@ const TeacherDashboard = () => {
         {/* Teacher Dashboard */}
         <div className="container">
           <div className="dashboard-header">
-          <h2>{username ? `${username}'s` : "Teacher"} Dashboard</h2>
+          <h2>Dashboard</h2>
             <button
               className="create-class-btn"
               data-bs-toggle="modal"
@@ -150,25 +150,31 @@ const TeacherDashboard = () => {
           {/* Class List */}
           <div className="class-list">
             {classes.map((classItem, index) => (
-              <div key={index} className="class-card">
-                <h5 className="mb-1">{classItem.name}</h5>
-                {classItem.courseCode && (
-                  <div className="mb-2">
-                    <span className="text-secondary" style={{ fontSize: '0.95rem', fontWeight: 400 }}>
-                      Join Code: <span style={{ fontFamily: 'monospace', fontSize: '0.95em' }}>{classItem.courseCode}</span>
-                    </span>
-                  </div>
-                )}
-                {classItem.subject && <p><strong>Subject:</strong> {classItem.subject}</p>}
-                {!classItem.subject && <p className="text-muted"><em>Subject: Not set</em></p>}
-                {classItem.description && <p>{classItem.description}</p>}
                 <Link
-                  to={`/manage/${classItem.courseId}`}
-                  className="btn btn-primary"
-                >
-                  View Class
-                </Link>
+                    to={`/manage/${classItem.courseId}`}
+                    key={index}
+                    className="class-card-link"
+                    >
+              <div className="class-card">
+                <div className="class-card-header">
+                  <h5 className="class-title mb-1">{classItem.name}</h5>
+                </div>
+                {classItem.courseCode && (
+                    <p className="join-code-badge">
+                      <strong>Join Code:</strong> {classItem.courseCode}
+                    </p>
+                )}
+
+                {classItem.subject ? (
+                    <p><strong>Subject:</strong> {classItem.subject}</p>
+                    ) : (
+                        <p className="text-muted"><em>Subject: Not set</em></p>
+                )}
+                {classItem.description && (
+                    <p><strong>Description:</strong> {classItem.description}</p>
+                )}
               </div>
+            </Link>
             ))}
           </div>
         </div>
@@ -183,7 +189,7 @@ const TeacherDashboard = () => {
                   type="button"
                   className="btn-close"
                   data-bs-dismiss="modal"
-                ></button>
+                >✕</button>
               </div>
               <div className="modal-body">
                 <form onSubmit={createClass}>

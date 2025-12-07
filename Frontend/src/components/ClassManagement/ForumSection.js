@@ -378,7 +378,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "qa" }) => {
                   className="btn btn-sm btn-outline-danger"
                   onClick={() => handleDelete(postId)}
                 >
-                  Delete
+                  🗑️ Delete
                 </button>
                 {editingPostId === postId && (
                   <button

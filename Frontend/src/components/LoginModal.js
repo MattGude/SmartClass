@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
 import "../utils/handleLogin.js";
 import { loginUser } from "../utils/handleLogin.js";
-
+import '../styles/RegistrationModal.css'
 const LoginModal = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,88 +46,89 @@ const LoginModal = () => {
   };
 
   return (
-    <div className="modal fade" id="loginModal">
-      <div className="modal-dialog">
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">Login to SmartClass</h5>
-            <button
-              type="button"
-              className="btn-close"
-              data-bs-dismiss="modal"
-            ></button>
-          </div>
-          <div className="modal-body">
-            {error && (
-              <div className="alert alert-danger" role="alert">
-                {error}
+        <div className="modal fade" id="loginModal">
+          <div className="modal-dialog">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Login to SmartClass</h5>
+                <button
+                    type="button"
+                    className="btn-close"
+                    data-bs-dismiss="modal"
+                >✕
+                </button>
               </div>
-            )}
-            <form onSubmit={handleLogin}>
-              <div className="form-group mb-3">
-                <label htmlFor="login-email">Email</label>
-                {/* Email input */}
-                <input
-                  id="login-email"
-                  type="email"
-                  className="form-control"
-                  required
-                  placeholder="Enter email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+              <div className="modal-body">
+                {error && (
+                    <div className="alert alert-danger" role="alert">
+                      {error}
+                    </div>
+                )}
+                <form onSubmit={handleLogin}>
+                  <div className="form-group mb-3">
+                    <label htmlFor="login-email">Email</label>
+                    {/* Email input */}
+                    <input
+                        id="login-email"
+                        type="email"
+                        className="form-control input-modern"
+                        required
+                        placeholder="Enter email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group mb-3">
+                    <label htmlFor="login-password">Password</label>
+                    {/* Password Input */}
+                    <input
+                        id="login-password"
+                        type="password"
+                        className="form-control input-modern"
+                        required
+                        placeholder="Password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
+                  <div className="form-check mb-3">
+                    <input
+                        id="login-remember"
+                        type="checkbox"
+                        className="form-check-input input-modern"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                    />
+                    <label htmlFor="login-remember" className="form-check-label">Remember me</label>
+                  </div>
+                  <button
+                      type="submit"
+                      className="btn btn-primary btn-modern-primary w-100"
+                      onClick={handleLogin}
+                  >
+                    Login
+                  </button>
+                  <div className="text-center mt-3">
+                    <hr/>
+                    <p>or</p>
+                    <a
+                        href={`${BACKEND_URL}/api/auth/globus/login`}
+                        className="btn btn-secondary btn-modern-secondary w-100"
+                    >
+                      <img
+                          src="/globus-icon.png"
+                          alt="Globus logo"
+                          style={{width: "20px", marginRight: "8px", verticalAlign: "middle"}}
+                      />
+                      Login with Iowa State (Globus)
+                    </a>
+                  </div>
+                </form>
               </div>
-              <div className="form-group mb-3">
-                <label htmlFor="login-password">Password</label>
-                {/* Password Input */}
-                <input
-                  id="login-password"
-                  type="password"
-                  className="form-control"
-                  required
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              <div className="form-check mb-3">
-                <input
-                  id="login-remember"
-                  type="checkbox"
-                  className="form-check-input"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-                <label htmlFor="login-remember" className="form-check-label">Remember me</label>
-              </div>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                onClick={handleLogin}
-              >
-                Login
-              </button>
-              <div className="text-center mt-3">
-                <hr />
-                <p>or</p>
-                <a
-                  href={`${BACKEND_URL}/api/auth/globus/login`}
-                  className="btn btn-outline-secondary w-100"
-                >
-                  <img
-                    src="/globus-icon.png"
-                    alt="Globus logo"
-                    style={{ width: "20px", marginRight: "8px", verticalAlign: "middle" }}
-                  />
-                  Login with Iowa State (Globus)
-                </a>
-              </div>
-            </form>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  );
+      )
 };
 
 export default LoginModal;

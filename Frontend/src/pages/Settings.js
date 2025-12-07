@@ -237,8 +237,6 @@ const Settings = () => {
             {/* Password Section */}
             <div className="password-section">
               <h5 className="section-title">Change Password (Optional)</h5>
-              <p className="section-subtitle">Leave blank if you don't want to change your password</p>
-
               <div className="mb-4">
                 <label htmlFor="currentPassword" className="form-label">
                   Current Password

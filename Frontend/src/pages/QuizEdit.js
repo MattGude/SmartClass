@@ -263,7 +263,7 @@ export default function QuizEdit() {
                       className="btn-close position-absolute top-0 end-0 m-2"
                       aria-label="Close"
                       onClick={() => removeComponent(comp.id)}
-                    ></button>
+                    >✕</button>
 
                     {/* Render the correct question builder dynamically */}
                     {QComp && (

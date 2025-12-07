@@ -178,7 +178,7 @@ const StudentDashboard = () => {
   return (
     <div className="dashboard-container">
       {/* Navbar */}
-      <nav className="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+      <nav className="navbar navbar-expand-lg navbar-light bg-light2 fixed-top">
         <Link className="navbar-brand" to="/">
           SmartClass
         </Link>
@@ -196,7 +196,7 @@ const StudentDashboard = () => {
       <div className="dashboard-container">
         <div className="container">
           <div className="dashboard-header">
-            <h2>{username ? `${username}'s` : "Student"} Dashboard</h2>
+            <h2>Dashboard</h2>
             <button
               className="join-class-btn"
               data-bs-toggle="modal"
@@ -210,18 +210,18 @@ const StudentDashboard = () => {
           <div className="class-list">
             {enrolledClasses.length > 0 ? (
               enrolledClasses.map((classItem, index) => (
+                  <Link
+                      to={`/class/${classItem.courseId}`}
+                      key={index}
+                      className="class-card-link"
+                  >
                 <div key={index} className="class-card">
                   <h5>{classItem.courseName}</h5>
                   {classItem.subject && <p><strong>Subject:</strong> {classItem.subject}</p>}
                   {!classItem.subject && <p className="text-muted"><em>Subject: Not set</em></p>}
-                  {classItem.description && <p>{classItem.description}</p>}
-                  <Link
-                    to={`/class/${classItem.courseId}`}
-                    className="view-class-btn"
-                  >
-                    View Class
-                  </Link>
+                  {classItem.description && <p><strong>Description:</strong> {classItem.description}</p>}
                 </div>
+                  </Link>
               ))
             ) : (
               <p>No enrolled classes.</p>
@@ -235,7 +235,7 @@ const StudentDashboard = () => {
             <div className="modal-content">
               <div className="modal-header">
                 <h5 className="modal-title">Join a Class</h5>
-                <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" className="btn-close" data-bs-dismiss="modal">✕</button>
               </div>
               <div className="modal-body">
                 <form onSubmit={joinClass}>

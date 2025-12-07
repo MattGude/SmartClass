@@ -193,10 +193,10 @@ const StudentCourseView = () => {
   return (
     <>
       <Navbar />
-      <div className="bg-light min-vh-100 pt-5">
+      <div className="bg-light2 min-vh-100 pt-5">
         <div className="container py-5 mt-5">
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <h2 className="fw-bold text-primary">{classData.courseName || "Class Name"}</h2>
+        <div className="d-flex justify-content-between align-items-center mb-42">
+          <h2 className="fw-bold2 text-primary2">{classData.courseName || "Class Name"}</h2>
           <div style={{ flexShrink: 0 }}>
             <Link to={`/class/${classData.courseId}/live-chat/${classData.conversationId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
           </div>
@@ -217,7 +217,7 @@ const StudentCourseView = () => {
 
         {activeTab === "announcements" && (
           <div className="bg-white rounded shadow-sm p-4">
-            <h5 className="fw-bold mb-3">Course Announcements</h5>
+            <h5 className="fw-bold2 mb-3">Course Announcements</h5>
             {announcements.length === 0 ? (
               <p className="text-muted">No announcements posted yet.</p>
             ) : (

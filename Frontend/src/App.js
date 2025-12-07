@@ -17,6 +17,7 @@ import TeacherCourseView from "./pages/TeacherCourseView";
 import LiveClass from "./pages/LiveClass";
 import QuizCreation from "./pages/QuizCreation"
 import QuizEdit from "./pages/QuizEdit";
+import QuizView from "./pages/QuizView";
 import QuizTaking from "./pages/QuizTaking";
 import QuizResults from "./pages/QuizResults";
 import {apiFetch} from "./utils/apiFetch";
@@ -57,6 +58,7 @@ const App = () => {
 
             <Route path="/QuizCreation" element={<QuizCreation />} />
             <Route path="/quiz/edit/:quizId" element={<QuizEdit />} />
+            <Route path="/quiz/view/:quizId" element={<QuizView />} />
             <Route path="/quiz/take/:quizId/:userId" element={<QuizTaking />} />
             <Route path="/quiz/results/:attemptId" element={<QuizResults />} />
 

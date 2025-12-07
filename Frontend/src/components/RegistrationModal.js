@@ -112,8 +112,6 @@ const RegistrationModal = forwardRef((props, ref) => {
       } else if (data.baseRole === "PROFESSOR") {
         endpoint = "/api/auth/createaccount/professor";
       }
-
-      console.log("Sending:", JSON.stringify(data));
       
       response = await apiFetch(
         endpoint,
@@ -128,7 +126,6 @@ const RegistrationModal = forwardRef((props, ref) => {
       );
   
       if (response.ok) {
-        console.log("Registration successful.");
         // Close the modal using the stored instance
         const modalInstance = modalRef.current?.bsModalInstance;
         if (modalInstance) {

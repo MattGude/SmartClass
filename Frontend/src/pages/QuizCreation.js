@@ -57,8 +57,6 @@ export default function DynamicBuilder() {
 
     setError(""); // Clear any previous errors
 
-    console.log("Quiz data:", JSON.stringify(components, null, 2));
-
     // Transform components to match backend format
     const quizData = {
       quizName: quizName.trim(),
@@ -73,8 +71,6 @@ export default function DynamicBuilder() {
       })),
     };
 
-    console.log("Sending quiz data:", JSON.stringify(quizData, null, 2));
-
     try {
       const response = await fetch(BACKEND_URL + "/api/quiz/create", {
         method: "POST",
@@ -84,7 +80,6 @@ export default function DynamicBuilder() {
 
       if (response.ok) {
         const result = await response.text();
-        console.log("Quiz created:", result);
         // Redirect back to the course management page (quiz tab) with success message
         navigate(`/manage/${courseId}`, { state: { activeTab: "quizzes", successMessage: "Quiz Created Successfully!" } });
       } else {

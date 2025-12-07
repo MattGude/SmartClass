@@ -18,7 +18,6 @@ const Navbar = () => {
       const res = await apiFetch("/api/auth/me");
       if (res.ok) {
         const user = await res.json();
-        console.log("Verified session via /me:", user);
         setIsLoggedIn(true);
         setUserRole(user.baseRole?.toLowerCase());
         setUsername(user.username);
@@ -40,7 +39,6 @@ const Navbar = () => {
     if (storedUser) {
       const parsedUser = JSON.parse(storedUser);
       if (parsedUser.username) {
-        console.log("Using localStorage for Navbar state:", parsedUser);
         setIsLoggedIn(true);
         setUserRole(parsedUser.baseRole?.toLowerCase() || parsedUser.base_role?.toLowerCase());
         setUsername(parsedUser.username);
@@ -62,7 +60,6 @@ const Navbar = () => {
   const handleLogout = async () => {
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
-      console.log("Logged out from backend");
     } catch (err) {
       console.warn("Logout request failed:", err);
     }

@@ -99,7 +99,6 @@ const TeacherCourseView = () => {
           setClassData(data);
           setNewDescription(data.description || "");
           setNewSubject(data.subject || "");
-          console.log("Class Data:", data);
         }
       } catch (error) {
         console.error("Error fetching class data:", error);
@@ -112,7 +111,6 @@ const TeacherCourseView = () => {
         if (res.ok) {
           const data = await res.json();
           setAnnouncements(data);
-          console.log("Announcements:", data);
         }
       } catch (err) {
         console.error("Error fetching announcements:", err);
@@ -128,7 +126,6 @@ const TeacherCourseView = () => {
           if (res.ok) {
             const data = await res.json();
             setQuizzes(data);
-            console.log("Quizzes:", data);
           }
         } catch (err) {
           console.error("Error fetching quizzes:", err);
@@ -142,7 +139,6 @@ const TeacherCourseView = () => {
           const data = await res.json();
           setMaterials(Array.isArray(data) ? data : []);
         } else {
-          console.error("Failed to fetch materials:", res.status);
           setMaterials([]);
         }
       } catch (err) {
@@ -158,7 +154,6 @@ const TeacherCourseView = () => {
           const data = await res.json();
           setSections(Array.isArray(data) ? data : []);
         } else {
-          console.error("Failed to fetch sections:", res.status);
           setSections([]);
         }
       } catch (err) {
@@ -284,8 +279,6 @@ const TeacherCourseView = () => {
     return;
   }
 
-  console.log("Posting with:", { userId, realName, subject, description }); // Debug log
-
   try {
     const response = await apiFetch(`/api/class/announcements/create`, {
       method: "POST",
@@ -307,7 +300,6 @@ const TeacherCourseView = () => {
       alert("Failed to post announcement.");
     }
   } catch (error) {
-    console.log("Error details:", { courseId, userId, realName, subject, description });
     console.error("Error posting announcement:", error);
   }
 };
@@ -639,13 +631,10 @@ const handleEditAnnouncement = (announcement) => {
                 </span>
               )}
             </h2>
-            <div style={{ flexShrink: 0 }}>
-              <Link to={`/manage/${classData?.courseId}/live-chat/${classData?.conversationId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
-            </div>
         </div>
 
           <ul className="nav nav-tabs mb-3">
-            {["announcements", "q&a", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
+            {["announcements", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
               <li key={tab} className="nav-item">
                 <button
                   className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -662,15 +651,6 @@ const handleEditAnnouncement = (announcement) => {
             <h5 className="fw-bold2 mb-3">Enrolled Students</h5>
             <StudentsList students={classData?.enrolledUsers || []} />
           </div>
-        )}
-
-        {activeTab === "q&a" && (
-          <ForumSection
-            user={currentUser}
-            classId={courseId}
-            isActive={activeTab === "q&a"}
-            forumType="qa"
-          />
         )}
 
         {activeTab === "discussion" && (
@@ -702,7 +682,42 @@ const handleEditAnnouncement = (announcement) => {
                   <div key={quiz.id} className="col-md-6 mb-3">
                     <div className="card h-100">
                       <div className="card-body">
-                        <h6 className="card-title fw-bold2">{quiz.quizName}</h6>
+                        <div className="d-flex justify-content-between align-items-start mb-2">
+                          <h6 className="card-title fw-bold2 mb-0">{quiz.quizName}</h6>
+                          <div className="dropdown">
+                            <button
+                              className="btn btn-link text-dark p-0 text-decoration-none"
+                              type="button"
+                              id={`quizMenu${quiz.id}`}
+                              data-bs-toggle="dropdown"
+                              aria-expanded="false"
+                              style={{ fontSize: '1.5rem', lineHeight: '0.8', letterSpacing: '-0.1em' }}
+                            >
+                              ⋮
+                            </button>
+                            <ul className="dropdown-menu dropdown-menu-end" aria-labelledby={`quizMenu${quiz.id}`}>
+                              <li>
+                                <button
+                                  className="dropdown-item"
+                                  onClick={() => navigate(`/quiz/edit/${quiz.id}?courseId=${courseId}`)}
+                                >
+                                  <i className="bi bi-pencil me-2"></i> Edit Quiz
+                                </button>
+                              </li>
+                              <li><hr className="dropdown-divider" /></li>
+                              <li>
+                                <button
+                                  className="dropdown-item text-danger"
+                                  onClick={() => setQuizToDelete(quiz)}
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#deleteQuizModal"
+                                >
+                                  <i className="bi bi-trash me-2"></i> Delete Quiz
+                                </button>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
                         <p className="card-text text-muted">
                           {Array.isArray(quiz.questions) && quiz.questions.length > 0
                             ? `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''}`
@@ -739,24 +754,16 @@ const handleEditAnnouncement = (announcement) => {
                             </button>
                           )}
                           <button
+                            className="btn btn-outline-info btn-sm"
+                            onClick={() => navigate(`/quiz/view/${quiz.id}?courseId=${courseId}`)}
+                          >
+                            <i className="bi bi-eye-fill"></i> View Quiz
+                          </button>
+                          <button
                             className="btn btn-outline-primary btn-sm"
                             onClick={() => handleViewQuizResults(quiz.id)}
                           >
                             <i className="bi bi-bar-chart"></i> View Results
-                          </button>
-                          <button
-                            className="btn btn-outline-secondary btn-sm"
-                            onClick={() => navigate(`/quiz/edit/${quiz.id}?courseId=${courseId}`)}
-                          >
-                            <i className="bi bi-pencil"></i> Edit
-                          </button>
-                          <button
-                            className="btn btn-outline-danger btn-sm"
-                            onClick={() => setQuizToDelete(quiz)}
-                            data-bs-toggle="modal"
-                            data-bs-target="#deleteQuizModal"
-                          >
-                            <i className="bi bi-trash"></i> Delete
                           </button>
                         </div>
                       </div>
@@ -1104,7 +1111,7 @@ const handleEditAnnouncement = (announcement) => {
                         onClick={() => handleDeleteSection(section.id)}
                         title="Delete section"
                       >
-                        Delete
+                          Delete
                       </button>
                     </div>
                     {section.description && (

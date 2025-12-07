@@ -32,16 +32,11 @@ export default function QuizEdit() {
         const response = await fetch(`${BACKEND_URL}/api/quiz/${quizId}`);
         if (response.ok) {
           const quizData = await response.json();
-          console.log("Loaded quiz data:", quizData);
-          console.log("Questions array:", quizData.questions);
           setQuizName(quizData.quizName);
 
           // Transform questions to component format
           if (quizData.questions && Array.isArray(quizData.questions)) {
             const transformedQuestions = quizData.questions.map((q, index) => {
-              console.log("Processing question:", q);
-              console.log("Question optionExplanations:", q.optionExplanations);
-              
               // Map backend type to frontend type
               let frontendType = q.type;
               if (q.type === 'mc') frontendType = 'multchoice';
@@ -62,7 +57,6 @@ export default function QuizEdit() {
               };
             });
 
-            console.log("Transformed questions:", transformedQuestions);
             setComponents(transformedQuestions);
           } else {
             console.warn("No questions found in quiz data");
@@ -128,7 +122,6 @@ export default function QuizEdit() {
       quizName: quizName.trim(),
       courseId: parseInt(courseId),
       questions: components.map((comp) => {
-        console.log(`Component ${comp.id} data:`, comp.data);
         return {
           type: comp.type,
           question: comp.data.question || "",
@@ -144,12 +137,6 @@ export default function QuizEdit() {
       }),
     };
 
-    console.log("Sending quiz update:", JSON.stringify(quizData, null, 2));
-    console.log("Components with explanations:", components.map(c => ({
-      type: c.type,
-      optionExplanations: c.data.optionExplanations
-    })));
-
     setSaving(true);
     try {
       const response = await fetch(`${BACKEND_URL}/api/quiz/${quizId}`, {
@@ -159,7 +146,6 @@ export default function QuizEdit() {
       });
 
       if (response.ok) {
-        console.log("Quiz updated successfully");
         setSaving(false);
         setSaved(true);
         // Show "Saved!" for 1 second before navigating

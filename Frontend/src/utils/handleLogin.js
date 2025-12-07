@@ -5,7 +5,6 @@ import { setItem } from "./localStorage";
 
 export const loginUser = async (email, password) => {
   try {
-    console.log("Login attempted for:", email);
     const response = await apiFetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -26,16 +25,6 @@ export const loginUser = async (email, password) => {
       throw new Error(errorMessage);
     }
     const user = await response.json();
-    // try {
-    //   const meResponse = await apiFetch("/api/auth/me");
-    //   if (!meResponse.ok) {
-    //     throw new Error("Session verification failed");
-    //   }
-    // } catch (err) {
-    //   console.warn("Session verification failed:", err);
-    // }
-
-    // Store user data in localStorage
 
     // Full user object for app context
     const userPayload = {
@@ -55,9 +44,6 @@ export const loginUser = async (email, password) => {
     setItem("realName", user.realName);
     setItem("createdAt", user.createdAt);
     setItem("roles", JSON.stringify(user.roles));
-
-      console.log("User logged in successfully:", userPayload);
-    
 
       // Hide the modal using Bootstrap's API
       const modalElement = document.getElementById("loginModal");

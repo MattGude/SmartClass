@@ -18,8 +18,8 @@ const TeacherDashboard = () => {
   useEffect(() => {
     const init = async () => {
       const savedUsername = getItem("username");
-      const savedId = getItem("id");
-
+      const savedId = getItem("id");  
+          
 
       if (!savedId) {
         // Ensure Globus redirect finished
@@ -57,7 +57,7 @@ const TeacherDashboard = () => {
 
     init();
   }, []);
-
+  
   const generateCourseCode = () => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     let code = "";
@@ -66,20 +66,20 @@ const TeacherDashboard = () => {
     }
     return code;
   };
-
+  
   const createClass = async (event) => {
     event.preventDefault();
-
+  
     if (
       !classDetails.name ||
       !classDetails.subject ||
       !classDetails.description
     )
       return;
-
+  
     const courseCode = generateCourseCode();
   const creatorId = parseInt(getItem("id"));
-
+  
     const payload = {
       courseName: classDetails.name,
       courseCode: courseCode,
@@ -88,9 +88,8 @@ const TeacherDashboard = () => {
       description: classDetails.description,
     };
 
-
+  
     try {
-      console.log(JSON.stringify(payload));
       const response = await apiFetch("/api/course/create", {
         method: "POST",
         headers: {
@@ -98,30 +97,25 @@ const TeacherDashboard = () => {
         },
         body: JSON.stringify(payload),
       });
-
+  
       if (response.ok) {
           const contentType = response.headers.get("content-type");
           const isJson = contentType && contentType.includes("application/json");
           const data = isJson ? await response.json() : await response.text();
-          console.log("Course created:", data);
-
 
         // Optionally update class list or UI here
         setClasses([...classes, classDetails]);
         window.location.reload();
         // alert("Class created successfully!");
-      } else {
-        console.error("Failed to create course.");
-        // alert("Failed to create class.");
       }
     } catch (error) {
       console.error("Error creating course:", error);
       alert("An error occurred while creating the class.");
     }
-
+  
     setClassDetails({ name: "", subject: "", description: "" });
   };
-
+  
   if (loadingUser) {
     return (
       <div className="dashboard-container" style={{ paddingTop: "100px", textAlign: "center" }}>

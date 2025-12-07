@@ -103,7 +103,6 @@ const StudentDashboard = () => {
       const response = await apiFetch(`/api/course/enrollments/${userId}`);
       if (response.ok) {
         const data = await response.json();
-        console.log("Fetched enrolled classes:", data);
         setEnrolledClasses(data);
       } else {
         console.error("Failed to fetch enrollments.");
@@ -139,7 +138,6 @@ const StudentDashboard = () => {
     };
 
     try {
-      console.log("Joining class with payload:", payload);
       const response = await apiFetch(`/api/course/assign`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

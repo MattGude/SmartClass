@@ -83,40 +83,33 @@ const StudentCourseView = () => {
     } catch (err) {}
   };
 
+  const fetchQuizzes = async () => {
+    try {
+      const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
+      if (!res.ok) return;
+
+      const newQuizzes = await res.json();
+      setQuizzes(newQuizzes);
+
+      // Only fetch attempts when quizzes actually change
+      const attemptsMap = {};
+      for (const quiz of newQuizzes) {
+        const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
+        if (attemptRes.ok) {
+          const attempts = await attemptRes.json();
+          const completed = attempts.find(a => a.completedAt);
+          if (completed) attemptsMap[quiz.id] = completed;
+        }
+      }
+
+      setQuizAttempts(attemptsMap);
+    } catch (err) {
+      console.error("Error fetching quizzes:", err);
+    }
+  };
+
   // Initial data fetch
   useEffect(() => {
-
-    const fetchQuizzes = async () => {
-      try {
-        const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
-        if (res.ok) {
-          const data = await res.json();
-          setQuizzes(data);
-
-          // Fetch attempts for each quiz
-          const attemptsMap = {};
-          for (const quiz of data) {
-            try {
-              const attemptRes = await apiFetch(`/api/quiz/student/${userId}/quiz/${quiz.id}/attempts`);
-              if (attemptRes.ok) {
-                const attempts = await attemptRes.json();
-                // Only use completed attempts
-                const completedAttempt = attempts.find(a => a.completedAt);
-                if (completedAttempt) {
-                  attemptsMap[quiz.id] = completedAttempt;
-                }
-              }
-            } catch (err) {
-              console.error(`Error fetching attempts for quiz ${quiz.id}:`, err);
-            }
-          }
-          setQuizAttempts(attemptsMap);
-        }
-      } catch (err) {
-        console.error("Error fetching quizzes:", err);
-      }
-    };
-
     fetchClassData();
     fetchMaterials();
     fetchAnnouncements();
@@ -136,23 +129,15 @@ const StudentCourseView = () => {
 
   // auto-refresh quizzes
   useEffect(() => {
-    if (activeTab === "quizzes") {
-      const interval = setInterval(() => {
-        // Re-fetch quizzes and attempts
-        const fetchQuizzes = async () => {
-          try {
-            const res = await apiFetch(`/api/quiz/course/${courseId}/published`);
-            if (res.ok) {
-              const data = await res.json();
-              setQuizzes(data);
-            }
-          } catch (err) {
-            console.error("Error fetching quizzes:", err);
-          }
-        }
-      }, 5000);
-    }
-  }, [activeTab, courseId, userId]);
+    if (activeTab !== "quizzes") return;
+
+    const interval = setInterval(() => {
+      fetchQuizzes();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [activeTab]);
+
 
  const handleUnenroll = async (courseId) => {
   try {
@@ -176,7 +161,6 @@ const StudentCourseView = () => {
       alert("Failed to unenroll. Please try again later.");
     }
   } catch (error) {
-    console.error("Error unenrolling from course:", error);
     alert("An error occurred. Please try again later.");
   }
 };
@@ -195,15 +179,12 @@ const StudentCourseView = () => {
       <Navbar />
       <div className="bg-light2 min-vh-100 pt-5">
         <div className="container py-5 mt-5">
-        <div className="d-flex justify-content-between align-items-center mb-42">
+        <div className="d-flex justify-content-between align-items-center mb-4">
           <h2 className="fw-bold2 text-primary2">{classData.courseName || "Class Name"}</h2>
-          <div style={{ flexShrink: 0 }}>
-            <Link to={`/class/${classData.courseId}/live-chat/${classData.conversationId}`} className="btn btn-primary btn-live-chat">Live-Chat</Link>
-          </div>
         </div>
 
         <ul className="nav nav-tabs mb-3">
-          {["announcements", "q&a", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
+          {["announcements", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
             <li key={tab} className="nav-item">
               <button
                 className={`nav-link ${activeTab === tab ? "active" : ""}`}
@@ -239,15 +220,6 @@ const StudentCourseView = () => {
               ))
             )}
           </div>
-        )}
-
-        {activeTab === "q&a" && (
-          <ForumSection
-            user={currentUser}
-            classId={courseId}
-            isActive={activeTab === "q&a"}
-            forumType="qa"
-          />
         )}
 
         {activeTab === "discussion" && (

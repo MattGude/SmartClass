@@ -35,7 +35,6 @@ export async function apiFetch(path, options = {}) {
         const response = await fetch(url, opts);
         return response;
     } catch (error) {
-        console.error("API fetch error: ", error);
         throw error;
     }
 }

@@ -7,13 +7,11 @@ function ConversationList({ userId, onSelect }) {
 
   useEffect(() => {
     if (!userId) {
-        console.log("User ID not ready yet, skipping fetch");
         return;
       }
     apiFetch(`/api/conversations/user/${userId}`)
       .then(res => res.json())
       .then(data => {
-        console.log("Fetched conversations:", data); // 🛠 Always console log to double-check
         setConversations(data);
         setLoading(false);
       })

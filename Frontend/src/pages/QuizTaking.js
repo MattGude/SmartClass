@@ -44,7 +44,6 @@ const QuizTaking = () => {
         }
       } catch (err) {
         console.error("Error starting quiz:", err);
-        setError("Error starting quiz. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -133,7 +132,6 @@ const QuizTaking = () => {
 
     } catch (err) {
       console.error("Image processing failed:", err);
-      setError("Could not process image. Try again.");
     }
   };
 
@@ -190,7 +188,6 @@ const QuizTaking = () => {
         const question = quiz.questions.find(q => q.id === parseInt(questionId));
         
         if (!question) {
-          console.error(`Question not found for id ${questionId}`);
           continue;
         }
         
@@ -201,8 +198,6 @@ const QuizTaking = () => {
         } else {
           questionData = { options: question.options || [] };
         }
-        
-        console.log(`Formatting answer for question ${questionId}, type: ${question.questionType}, answer:`, answer);
         
         // Wrap answer in proper format based on question type
         if (question.questionType === 'SELECTMULTIPLE') {
@@ -237,8 +232,6 @@ const QuizTaking = () => {
           }
         });
 
-        console.log("Submitting quiz with files");
-
         // Get CSRF token
         const getCookie = (name) => {
           const value = `; ${document.cookie}`;
@@ -267,8 +260,6 @@ const QuizTaking = () => {
           answers: formattedAnswers
         };
 
-        console.log("Submitting quiz data:", JSON.stringify(submissionData, null, 2));
-
         response = await apiFetch("/api/quiz/submit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -278,26 +269,21 @@ const QuizTaking = () => {
 
       if (response.ok) {
         const raw = await response.text();
-        console.log("Raw success response:", raw);
 
         let results;
         try {
           results = JSON.parse(raw);
         } catch (e) {
-          console.error("Server did NOT return JSON:", raw);
-          setError("Unexpected server response. Raw response logged.");
           return;
         }
 
         navigate(`/quiz/results/${results.id}`);
       } else {
         const raw = await response.text();
-        console.log("Raw ERROR response:", raw);
         setError(raw || "Failed to submit quiz");
         return;
       }
     } catch (err) {
-      console.error("Error submitting quiz:", err);
       setError("Error submitting quiz. Please try again.");
     } finally {
       setSubmitting(false);

@@ -84,7 +84,7 @@ export default function QuizView() {
   }
 
   return (
-    <div className="bg-light pt-5" style={{ minHeight: '100vh' }}>
+    <div className="bg-light3 pt-5" style={{ minHeight: '100vh' }}>
       <Navbar />
       {error && (
         <div className="alert alert-danger m-3" role="alert">
@@ -95,7 +95,6 @@ export default function QuizView() {
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h2 className="fw-bold text-primary">View Quiz</h2>
-            <p className="text-muted">Read-only view of quiz questions</p>
           </div>
         </div>
 

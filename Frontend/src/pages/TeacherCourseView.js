@@ -53,6 +53,8 @@ const TeacherCourseView = () => {
     const [newSubject, setNewSubject] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
+    const userRole = getItem("baseRole");
+    const isTeacher = userRole === "PROFESSOR" ;
 
     // Handle activeTab and success message from navigation state
     useEffect(() => {
@@ -607,647 +609,434 @@ const handleEditAnnouncement = (announcement) => {
       <>
         <Navbar />
         <div className="bg-light2 min-vh-100 pt-5">
-        <div className="container py-5 mt-5">
-          {successMessage && (
-            <div className="alert alert-success alert-dismissible fade show" role="alert">
-              <i className="bi bi-check-circle-fill me-2"></i>
-              {successMessage}
-              <button type="button" className="btn-close" onClick={() => setSuccessMessage("")} aria-label="Close"></button>
-            </div>
-          )}
-          {errorMessage && (
-            <div className="alert alert-danger alert-dismissible fade show" role="alert">
-              <i className="bi bi-exclamation-triangle-fill me-2"></i>
-              {errorMessage}
-              <button type="button" className="btn-close" onClick={() => setErrorMessage("")} aria-label="Close"></button>
-            </div>
-          )}
-          <div className="d-flex justify-content-between align-items-center mb-42">
-            <h2 className="fw-bold2 text-primary2 mb-0">
-              {classData?.courseName || "Class Name"}
-              {classData?.courseCode && (
-                <span className="ms-3 text-secondary" style={{ fontSize: '2rem', fontWeight: 700, verticalAlign: 'middle' }}>
-                  Join Code: <span style={{ fontFamily: 'monospace', fontSize: '0.95em' }}>{classData.courseCode}</span>
+          <div className="container py-5 mt-5">
+            {successMessage && (
+                <div className="alert alert-success alert-dismissible fade show" role="alert">
+                  <i className="bi bi-check-circle-fill me-2"></i>
+                  {successMessage}
+                  <button type="button" className="btn-close" onClick={() => setSuccessMessage("")}
+                          aria-label="Close"></button>
+                </div>
+            )}
+            {errorMessage && (
+                <div className="alert alert-danger alert-dismissible fade show" role="alert">
+                  <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                  {errorMessage}
+                  <button type="button" className="btn-close" onClick={() => setErrorMessage("")}
+                          aria-label="Close"></button>
+                </div>
+            )}
+            <div className="d-flex justify-content-between align-items-center mb-42">
+              <h2 className="fw-bold2 text-primary2 mb-0">
+                {classData?.courseName || "Class Name"}
+                {classData?.courseCode && (
+                    <span className="ms-3 text-secondary"
+                          style={{fontSize: '2rem', fontWeight: 700, verticalAlign: 'middle'}}>
+                  Join Code: <span style={{fontFamily: 'monospace', fontSize: '0.95em'}}>{classData.courseCode}</span>
                 </span>
-              )}
-            </h2>
-        </div>
-
-          <ul className="nav nav-tabs mb-3">
-            {["announcements", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
-              <li key={tab} className="nav-item">
-                <button
-                  className={`nav-link ${activeTab === tab ? "active" : ""}`}
-                  onClick={() => setActiveTab(tab)}
-                >
-                  {tab === "q&a" ? "Lecture Questions" : tab === "discussion" ? "Discussion" : tab.charAt(0).toUpperCase() + tab.slice(1)}
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          {activeTab === "students" && (
-          <div className="bg-white rounded shadow-sm p-4">
-            <h5 className="fw-bold2 mb-3">Enrolled Students</h5>
-            <StudentsList students={classData?.enrolledUsers || []} />
-          </div>
-        )}
-
-        {activeTab === "discussion" && (
-          <ForumSection
-            user={currentUser}
-            classId={courseId}
-            isActive={activeTab === "discussion"}
-            forumType="discussion"
-          />
-        )}
-
-        {activeTab === "quizzes" && (
-          <div className="bg-white rounded shadow-sm p-4">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <h5 className="fw-bold2 mb-3">Course Quizzes</h5>
-              <Link
-                to={`/QuizCreation?courseId=${courseId}`}
-                className="btn btn-primary"
-              >
-                <i className="bi bi-plus"></i> Create Quiz
-              </Link>
+                )}
+              </h2>
             </div>
 
-            {quizzes.length === 0 ? (
-              <p className="text-muted">No quizzes created yet. Click "Create Quiz" to add your first quiz.</p>
-            ) : (
-              <div className="row">
-                {quizzes.map((quiz) => (
-                  <div key={quiz.id} className="col-md-6 mb-3">
-                    <div className="card h-100">
-                      <div className="card-body">
-                        <div className="d-flex justify-content-between align-items-start mb-2">
-                          <h6 className="card-title fw-bold2 mb-0">{quiz.quizName}</h6>
-                          <div className="dropdown">
-                            <button
-                              className="btn btn-link text-dark p-0 text-decoration-none"
-                              type="button"
-                              id={`quizMenu${quiz.id}`}
-                              data-bs-toggle="dropdown"
-                              aria-expanded="false"
-                              style={{ fontSize: '1.5rem', lineHeight: '0.8', letterSpacing: '-0.1em' }}
-                            >
-                              ⋮
-                            </button>
-                            <ul className="dropdown-menu dropdown-menu-end" aria-labelledby={`quizMenu${quiz.id}`}>
-                              <li>
-                                <button
-                                  className="dropdown-item"
-                                  onClick={() => navigate(`/quiz/edit/${quiz.id}?courseId=${courseId}`)}
-                                >
-                                  <i className="bi bi-pencil me-2"></i> Edit Quiz
-                                </button>
-                              </li>
-                              <li><hr className="dropdown-divider" /></li>
-                              <li>
-                                <button
-                                  className="dropdown-item text-danger"
-                                  onClick={() => setQuizToDelete(quiz)}
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#deleteQuizModal"
-                                >
-                                  <i className="bi bi-trash me-2"></i> Delete Quiz
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        </div>
-                        <p className="card-text text-muted">
-                          {Array.isArray(quiz.questions) && quiz.questions.length > 0
-                            ? `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''}`
-                            : (typeof quiz.questionsCount === 'number' && quiz.questionsCount > 0)
-                              ? `${quiz.questionsCount} question${quiz.questionsCount !== 1 ? 's' : ''}`
-                              : (typeof quiz.numQuestions === 'number' && quiz.numQuestions > 0)
-                                ? `${quiz.numQuestions} question${quiz.numQuestions !== 1 ? 's' : ''}`
-                                : '0 questions'}
-                        </p>
-                        <div className="mb-2">
+            <ul className="nav nav-tabs mb-3">
+              {["announcements", "discussion", "quizzes", "students", "materials", "settings"].map((tab) => (
+                  <li key={tab} className="nav-item">
+                    <button
+                        className={`nav-link ${activeTab === tab ? "active" : ""}`}
+                        onClick={() => setActiveTab(tab)}
+                    >
+                      {tab === "q&a" ? "Lecture Questions" : tab === "discussion" ? "Discussion" : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                    </button>
+                  </li>
+              ))}
+            </ul>
+
+            {activeTab === "students" && (
+                <div className="bg-white rounded shadow-sm p-4">
+                  <h5 className="fw-bold2 mb-3">Enrolled In Class</h5>
+                  <StudentsList students={classData?.enrolledUsers || []}/>
+                </div>
+            )}
+
+            {activeTab === "discussion" && (
+                <ForumSection
+                    user={currentUser}
+                    classId={courseId}
+                    isActive={activeTab === "discussion"}
+                    forumType="discussion"
+                />
+            )}
+
+            {activeTab === "quizzes" && (
+                <div className="bg-white rounded shadow-sm p-4">
+                  <div className="d-flex justify-content-between align-items-center mb-3">
+                    <h5 className="fw-bold2 mb-3">Course Quizzes</h5>
+                    <Link
+                        to={`/QuizCreation?courseId=${courseId}`}
+                        className="btn btn-primary"
+                    >
+                      <i className="bi bi-plus"></i> Create Quiz
+                    </Link>
+                  </div>
+
+                  {quizzes.length === 0 ? (
+                      <p className="text-muted">No quizzes created yet. Click "Create Quiz" to add your first quiz.</p>
+                  ) : (
+                      <div className="row">
+                        {quizzes.map((quiz) => (
+                            <div key={quiz.id} className="col-md-6 mb-3">
+                              <div className="card h-100">
+                                <div className="card-body">
+                                  <div className="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 className="card-title fw-bold2 mb-0">{quiz.quizName}</h6>
+                                    <div className="dropdown">
+                                      <button
+                                          className="btn btn-link text-dark p-0 text-decoration-none"
+                                          type="button"
+                                          id={`quizMenu${quiz.id}`}
+                                          data-bs-toggle="dropdown"
+                                          aria-expanded="false"
+                                          style={{fontSize: '1.5rem', lineHeight: '0.8', letterSpacing: '-0.1em'}}
+                                      >
+                                        ⋮
+                                      </button>
+                                      <ul className="dropdown-menu dropdown-menu-end"
+                                          aria-labelledby={`quizMenu${quiz.id}`}>
+                                        <li>
+                                          <button
+                                              className="dropdown-item dropdown-item-edit"
+                                              onClick={() => navigate(`/quiz/edit/${quiz.id}?courseId=${courseId}`)}
+                                          >
+                                            <i className="bi bi-pencil me-2"></i> Edit Quiz
+                                          </button>
+                                        </li>
+                                        <li>
+                                          <hr className="dropdown-divider"/>
+                                        </li>
+                                        <li>
+                                          <button
+                                              className="dropdown-item dropdown-item-delete text-danger"
+                                              onClick={() => setQuizToDelete(quiz)}
+                                              data-bs-toggle="modal"
+                                              data-bs-target="#deleteQuizModal"
+                                          >Delete Quiz
+                                          </button>
+                                        </li>
+                                      </ul>
+                                    </div>
+                                  </div>
+                                  <p className="card-text text-muted">
+                                    {Array.isArray(quiz.questions) && quiz.questions.length > 0
+                                        ? `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''}`
+                                        : (typeof quiz.questionsCount === 'number' && quiz.questionsCount > 0)
+                                            ? `${quiz.questionsCount} question${quiz.questionsCount !== 1 ? 's' : ''}`
+                                            : (typeof quiz.numQuestions === 'number' && quiz.numQuestions > 0)
+                                                ? `${quiz.numQuestions} question${quiz.numQuestions !== 1 ? 's' : ''}`
+                                                : '0 questions'}
+                                  </p>
+                                  <div className="mb-2">
                           <span className={`badge ${quiz.published ? 'bg-success' : 'bg-secondary'}`}>
                             {quiz.published ? 'Published' : 'Draft'}
                           </span>
-                          {quiz.publishedAt && (
-                            <small className="text-muted ms-2">
-                              Published: {new Date(quiz.publishedAt).toLocaleDateString()}
-                            </small>
-                          )}
-                        </div>
-                        <div className="d-flex gap-2 flex-wrap">
-                          {quiz.published ? (
-                            <button
-                              className="btn btn-outline-warning btn-sm"
-                              onClick={() => handleUnpublishQuiz(quiz.id)}
-                            >
-                              <i className="bi bi-eye-slash"></i> Unpublish
-                            </button>
-                          ) : (
-                            <button
-                              className="btn btn-outline-success btn-sm"
-                              onClick={() => handlePublishQuiz(quiz.id)}
-                            >
-                              <i className="bi bi-eye"></i> Publish
-                            </button>
-                          )}
-                          <button
-                            className="btn btn-outline-info btn-sm"
-                            onClick={() => navigate(`/quiz/view/${quiz.id}?courseId=${courseId}`)}
-                          >
-                            <i className="bi bi-eye-fill"></i> View Quiz
-                          </button>
-                          <button
-                            className="btn btn-outline-primary btn-sm"
-                            onClick={() => handleViewQuizResults(quiz.id)}
-                          >
-                            <i className="bi bi-bar-chart"></i> View Results
-                          </button>
-                        </div>
+                                    {quiz.publishedAt && (
+                                        <small className="text-muted ms-2">
+                                          Published: {new Date(quiz.publishedAt).toLocaleDateString()}
+                                        </small>
+                                    )}
+                                  </div>
+                                  <div className="d-flex gap-2 flex-wrap">
+                                    {quiz.published ? (
+                                        <button
+                                            className="btn btn-outline-warning btn-sm"
+                                            onClick={() => handleUnpublishQuiz(quiz.id)}
+                                        >
+                                          <i className="bi bi-eye-slash"></i> Unpublish
+                                        </button>
+                                    ) : (
+                                        <button
+                                            className="btn btn-outline-success btn-sm"
+                                            onClick={() => handlePublishQuiz(quiz.id)}
+                                        >
+                                          <i className="bi bi-eye"></i> Publish
+                                        </button>
+                                    )}
+                                    <button
+                                        className="btn btn-outline-info btn-sm"
+                                        onClick={() => navigate(`/quiz/view/${quiz.id}?courseId=${courseId}`)}
+                                    >
+                                      <i className="bi bi-eye-fill"></i> View Quiz
+                                    </button>
+                                    <button
+                                        className="btn btn-outline-primary btn-sm"
+                                        onClick={() => handleViewQuizResults(quiz.id)}
+                                    >
+                                      <i className="bi bi-bar-chart"></i> View Results
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                        ))}
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  )}
 
-            {/* Quiz Results Section */}
-            {selectedQuiz && (
-              <div className="mt-4">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5 className="fw-bold2 mb-3">Quiz Results</h5>
-                  <div className="d-flex gap-2">
-                    <a
-                      href={`${BACKEND_URL}/api/quiz/${selectedQuiz}/participation/download`}
-                      className="btn btn-success btn-sm"
-                      download
-                    >
-                      <i className="bi bi-download"></i> Download Participation
-                    </a>
-                    <button
-                      className="btn btn-outline-secondary btn-sm"
-                      onClick={() => {
-                        setSelectedQuiz(null);
-                        setQuizAttempts([]);
-                      }}
-                    >
-                      <i className="bi bi-x"></i> Close
-                    </button>
-                  </div>
-                </div>
+                  {/* Quiz Results Section */}
+                  {selectedQuiz && (
+                      <div className="mt-4">
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                          <h5 className="fw-bold2 mb-3">Quiz Results</h5>
+                          <div className="d-flex gap-2">
+                            <a
+                                href={`${BACKEND_URL}/api/quiz/${selectedQuiz}/participation/download`}
+                                className="btn btn-success btn-sm"
+                                download
+                            >
+                              <i className="bi bi-download"></i> Download Participation
+                            </a>
+                            <button
+                                className="btn btn-outline-secondary btn-sm"
+                                onClick={() => {
+                                  setSelectedQuiz(null);
+                                  setQuizAttempts([]);
+                                }}
+                            >
+                              <i className="bi bi-x"></i> Close
+                            </button>
+                          </div>
+                        </div>
 
-                {quizAttempts.length === 0 ? (
-                  <p className="text-muted">No students have taken this quiz yet.</p>
-                ) : (
-                  <div className="table-responsive">
-                    <table className="table table-striped">
-                      <thead>
-                        <tr>
-                          <th>Student Name</th>
-                          <th>Score</th>
-                          <th>Percentage</th>
-                          <th>Completed At</th>
-                          <th>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {quizAttempts.map((attempt) => {
-                          const percentage = attempt.totalQuestions > 0 ?
-                            ((attempt.score / attempt.totalQuestions) * 100).toFixed(1) : 0;
-                          return (
-                            <tr key={attempt.id}>
-                              <td>{attempt.studentName}</td>
-                              <td>{attempt.score}/{attempt.totalQuestions}</td>
-                              <td>
+                        {quizAttempts.length === 0 ? (
+                            <p className="text-muted">No students have taken this quiz yet.</p>
+                        ) : (
+                            <div className="table-responsive">
+                              <table className="table table-striped">
+                                <thead>
+                                <tr>
+                                  <th>Student Name</th>
+                                  <th>Score</th>
+                                  <th>Percentage</th>
+                                  <th>Completed At</th>
+                                  <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {quizAttempts.map((attempt) => {
+                                  const percentage = attempt.totalQuestions > 0 ?
+                                      ((attempt.score / attempt.totalQuestions) * 100).toFixed(1) : 0;
+                                  return (
+                                      <tr key={attempt.id}>
+                                        <td>{attempt.studentName}</td>
+                                        <td>{attempt.score}/{attempt.totalQuestions}</td>
+                                        <td>
                                 <span className={`badge ${
-                                  percentage >= 80 ? 'bg-success' :
-                                  percentage >= 60 ? 'bg-warning' : 'bg-danger'
+                                    percentage >= 80 ? 'bg-success' :
+                                        percentage >= 60 ? 'bg-warning' : 'bg-danger'
                                 }`}>
                                   {percentage}%
                                 </span>
-                              </td>
-                              <td>
-                                {attempt.completedAt ?
-                                  new Date(attempt.completedAt).toLocaleString() :
-                                  'Not completed'
-                                }
-                              </td>
-                              <td>
-                                {attempt.completedAt && (
-                                  <button
-                                    className="btn btn-outline-primary btn-sm"
-                                    onClick={() => navigate(`/quiz/results/${attempt.id}`)}
-                                  >
-                                    <i className="bi bi-eye"></i> View Details
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-          {activeTab === "announcements" && (
-  <div className="bg-white rounded shadow-sm p-4">
-    <h5 className="fw-bold2 mb-3">Make an Announcement</h5>
-    <input
-      type="text"
-      className="form-control mb-2"
-      placeholder="Subject"
-      value={subject}
-      onChange={(e) => setSubject(e.target.value)}
-    />
-    <textarea
-      className="form-control mb-3"
-      rows="4"
-      placeholder="Description"
-      value={description}
-      onChange={(e) => setDescription(e.target.value)}
-    ></textarea>
-    <button className="btn btn-primary mb-4" onClick={handleAnnouncementSubmit}>
-      Post Announcement
-    </button>
-
-    <h6 className="fw-bold2">Existing Announcements</h6>
-    {announcements.length === 0 ? (
-      <p className="text-muted">There are no announcements.</p>
-    ) : (
-      announcements.map((a) => (
-        <div key={a.id} className="border rounded p-3 mb-3 shadow-sm">
-          <div className="d-flex justify-content-between align-items-start">
-            <div className="flex-grow-1">
-              <strong className="d-block mb-2">{a.title}</strong>
-              <p className="mb-2">{a.content}</p>
-              <small className="text-muted">
-                {a.createdAt && `Posted: ${new Date(a.createdAt).toLocaleString()}`}
-              </small>
-            </div>
-            <div className="d-flex flex-column align-items-end ms-3">
-              <div className="text-muted small mb-3">
-  <i className="bi bi-person-circle"></i> {a.realName || `Teacher ${a.teacherId}`}
-</div>
-              <div className="d-flex gap-2">
-                <button
-                  className="btn btn-outline-primary btn-sm"
-                  onClick={() => handleEditAnnouncement(a)}
-                  title="Edit announcement"
-                >
-                  ✏️ Edit
-                </button>
-                <button
-                  className="btn btn-outline-danger btn-sm"
-                  onClick={() => handleDeleteAnnouncement(a.id)}
-                  title="Delete announcement"
-                >
-                  🗑️ Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      ))
-    )}
-  </div>
-)}
-
-          {activeTab === "materials" && (
-            <div className="bg-white rounded shadow-sm p-4">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 className="fw-bold2 mb-3">Course Materials</h5>
-                <button
-                  className="btn btn-outline-primary btn-sm"
-                  onClick={() => setShowAddSection(!showAddSection)}
-                >
-                  <i className="bi bi-plus"></i> Add Section
-                </button>
-              </div>
-
-              {/* Add Section Form */}
-              {showAddSection && (
-                <div className="border p-3 mb-4 rounded">
-                  <h6>Create New Section</h6>
-                  <div className="mb-2">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Section Name"
-                      value={newSectionName}
-                      onChange={(e) => setNewSectionName(e.target.value)}
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <textarea
-                      className="form-control"
-                      rows="2"
-                      placeholder="Section Description (optional)"
-                      value={newSectionDescription}
-                      onChange={(e) => setNewSectionDescription(e.target.value)}
-                    />
-                  </div>
-                  <div className="d-flex gap-2">
-                    <button className="btn btn-primary btn-sm" onClick={handleCreateSection}>
-                      Create Section
-                    </button>
-                    <button className="btn btn-secondary btn-sm" onClick={() => setShowAddSection(false)}>
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <p className="text-muted mb-3">
-                Supported formats: PNG images, PDF documents, MP4/AVI/MOV/WMV/FLV/WEBM videos
-                <br />Maximum size: 50MB for images/PDFs, 200MB for videos
-              </p>
-
-              {/* Section Selection for Upload */}
-              <div className="mb-3">
-                <label className="form-label">Upload to Section:</label>
-                <select
-                  className="form-select"
-                  value={selectedSection || ''}
-                  onChange={(e) => setSelectedSection(e.target.value || null)}
-                >
-                  <option value="">Uncategorized</option>
-                  {sections && sections.length > 0 && sections.map((section) => (
-                    <option key={section.id} value={section.id}>
-                      {section.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Drag and Drop Upload Area */}
-              <div
-                className={`border-2 border-dashed p-4 mb-4 text-center ${
-                  dragActive ? 'border-primary bg-light' : 'border-secondary'
-                }`}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                style={{ minHeight: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                <div>
-                  <div className="mb-2">
-                    <i className="bi bi-cloud-upload" style={{ fontSize: '2rem', color: '#6c757d' }}></i>
-                  </div>
-                  <p className="mb-2">
-                    {dragActive ? 'Drop your file here' : 'Drag & drop files here, or click to select'}
-                  </p>
-                  <form onSubmit={handleFileUpload}>
-                    <input
-                      id="fileInput"
-                      type="file"
-                      className="form-control mb-3"
-                      accept=".png,.pdf,.mp4,.avi,.mov,.wmv,.flv,.webm"
-                      onChange={(e) => setFile(e.target.files[0])}
-                    />
-                    {file && (
-                      <div className="alert alert-info">
-                        <div>Selected: {file.name} ({formatFileSize(file.size)})</div>
-                        {selectedSection && (
-                          <div>Will be uploaded to: {getSectionName(parseInt(selectedSection))}</div>
+                                        </td>
+                                        <td>
+                                          {attempt.completedAt ?
+                                              new Date(attempt.completedAt).toLocaleString() :
+                                              'Not completed'
+                                          }
+                                        </td>
+                                        <td>
+                                          {attempt.completedAt && (
+                                              <button
+                                                  className="btn btn-outline-primary btn-sm"
+                                                  onClick={() => navigate(`/quiz/results/${attempt.id}`)}
+                                              >
+                                                <i className="bi bi-eye"></i> View Details
+                                              </button>
+                                          )}
+                                        </td>
+                                      </tr>
+                                  );
+                                })}
+                                </tbody>
+                              </table>
+                            </div>
                         )}
                       </div>
-                    )}
-                    <button
-                      type="submit"
-                      className="btn btn-success"
-                      disabled={!file || uploading}
-                    >
-                      {uploading ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                          Uploading...
-                        </>
-                      ) : (
-                        'Upload File'
-                      )}
-                    </button>
-                  </form>
+                  )}
                 </div>
-              </div>
+            )}
 
-              {/* Materials organized by sections */}
-              <h6 className="fw-bold2 mt-4 mb-3">Uploaded Materials</h6>
+            {activeTab === "announcements" && (
+                <div className="bg-white rounded shadow-sm p-4">
+                  <h5 className="fw-bold2 mb-3">Make an Announcement</h5>
+                  <input
+                      type="text"
+                      className="form-control mb-2"
+                      placeholder="Subject"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                  />
+                  <textarea
+                      className="form-control mb-3"
+                      rows="4"
+                      placeholder="Description"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                  ></textarea>
+                  <button className="btn btn-primary mb-4" onClick={handleAnnouncementSubmit}>
+                    Post Announcement
+                  </button>
 
-              {/* Uncategorized Materials */}
-              {getMaterialsBySection(null).length > 0 && (
-                <div className="mb-4">
-                  <h6 className="text-muted">📁 Uncategorized</h6>
-                  <div className="row">
-                    {getMaterialsBySection(null).map((material) => (
-                      <div key={material.id} className="col-md-6 col-lg-4 mb-3">
-                        <div className="card h-100">
-                          <div className="card-body">
-                            <div className="d-flex align-items-center mb-2">
-                              <span style={{ fontSize: '1.5rem' }} className="me-2">
-                                {getFileIcon(material.fileType)}
-                              </span>
-                              <h6 className="card-title mb-0" title={material.filename || material.fileName}>
-                                {(material.filename || material.fileName || 'Unknown').length > 20
-                                  ? (material.filename || material.fileName || 'Unknown').substring(0, 20) + '...'
-                                  : (material.filename || material.fileName || 'Unknown')}
-                              </h6>
-                            </div>
-                            <p className="card-text small text-muted">
-                              Size: {formatFileSize(material.fileSize)}
-                              <br />
-                              {material.uploadDate && `Uploaded: ${new Date(material.uploadDate).toLocaleDateString()}`}
-                            </p>
-                            <div className="d-flex gap-2">
-                              <a
-                                href={`${BACKEND_URL}/api/class/view/${material.id}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn btn-outline-primary btn-sm"
-                                title="View file"
-                              >
-                                <i className="bi bi-eye"></i> View
-                              </a>
-                              <a
-                                href={`${BACKEND_URL}/api/class/download/${material.id}`}
-                                className="btn btn-outline-success btn-sm"
-                                title="Download file"
-                              >
-                                <i className="bi bi-download"></i> Download
-                              </a>
-                              <button
-                                onClick={() => handleDeleteMaterial(material.id)}
-                                className="btn btn-outline-danger btn-sm"
-                                title="Delete file"
-                              >
-                                🗑️ Delete
-                              </button>
+                  <h6 className="fw-bold2">Existing Announcements</h6>
+                  {announcements.length === 0 ? (
+                      <p className="text-muted">There are no announcements.</p>
+                  ) : (
+                      announcements.map((a) => (
+                          <div key={a.id} className="border rounded p-3 mb-3 shadow-sm">
+                            <div className="d-flex justify-content-between align-items-start">
+                              <div className="flex-grow-1">
+                                <strong className="d-block mb-2">{a.title}</strong>
+                                <p className="mb-2">{a.content}</p>
+                                <small className="text-muted">
+                                  {a.createdAt && `Posted: ${new Date(a.createdAt).toLocaleString()}`}
+                                </small>
+                              </div>
+                              <div className="d-flex flex-column align-items-end ms-3">
+                                <div className="text-muted small mb-3">
+                                  <i className="bi bi-person-circle"></i> {a.realName || `Teacher ${a.teacherId}`}
+                                </div>
+                                <div className="d-flex gap-2">
+                                  <button
+                                      className="btn btn-outline-primary btn-sm"
+                                      onClick={() => handleEditAnnouncement(a)}
+                                      title="Edit announcement"
+                                  >
+                                    ✏️ Edit
+                                  </button>
+                                  <button
+                                      className="btn btn-outline-danger btn-sm"
+                                      onClick={() => handleDeleteAnnouncement(a.id)}
+                                      title="Delete announcement"
+                                  >
+                                    🗑️ Delete
+                                  </button>
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                      ))
+                  )}
+                </div>
+            )}
+
+            {activeTab === "materials" && (
+                <div className="bg-white rounded shadow-sm p-4">
+                  <h5 className="fw-bold mb-3">Course Materials</h5>
+
+                  {materials.length === 0 ? (
+                      <div className="text-center p-4">
+                        <i className="bi bi-folder-x" style={{fontSize: "3rem", color: "#6c757d"}}></i>
+                        <p className="text-muted mt-2">No materials uploaded yet.</p>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+                  ) : (
+                      <div className="row">
+                        {materials.map((material) => (
+                            <div key={material.id} className="col-md-6 col-lg-4 mb-3">
+                              <div className="material-card p-3 d-flex flex-column justify-content-between h-100">
+                                <div>
+                                  <div className="d-flex align-items-center mb-2">
+                <span className="file-icon me-2" style={{fontSize: "2rem"}}>
+                  {getFileIcon(material.fileType)}
+                </span>
+                                    <h6 className="material-card-title mb-0" title={material.fileName}>
+                                      {material.fileName.length > 18
+                                          ? material.fileName.slice(0, 18) + "..."
+                                          : material.fileName}
+                                    </h6>
+                                  </div>
 
-              {/* Materials by Section */}
-              {sections && sections.length > 0 && sections.map((section) => {
-                const sectionMaterials = getMaterialsBySection(section.id);
-                if (sectionMaterials.length === 0) return null;
+                                  <p className="small text-muted mb-3">
+                                    {formatFileSize(material.fileSize)} <br/>
+                                    {material.uploadDate &&
+                                        `Uploaded ${new Date(material.uploadDate).toLocaleDateString()}`}
+                                  </p>
+                                </div>
 
-                return (
-                  <div key={section.id} className="mb-4">
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <h6 className="text-primary2 mb-0">📚 {section.name}</h6>
-                      <button
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={() => handleDeleteSection(section.id)}
-                        title="Delete section"
-                      >
-                          Delete
-                      </button>
-                    </div>
-                    {section.description && (
-                      <p className="text-muted small mb-2">{section.description}</p>
-                    )}
-                    <div className="row">
-                      {sectionMaterials.map((material) => (
-                        <div key={material.id} className="col-md-6 col-lg-4 mb-3">
-                          <div className="card h-100">
-                            <div className="card-body">
-                              <div className="d-flex align-items-center mb-2">
-                                <span style={{ fontSize: '1.5rem' }} className="me-2">
-                                  {getFileIcon(material.fileType)}
-                                </span>
-                                <h6 className="card-title mb-0" title={material.filename || material.fileName}>
-                                  {(material.filename || material.fileName || 'Unknown').length > 20
-                                    ? (material.filename || material.fileName || 'Unknown').substring(0, 20) + '...'
-                                    : (material.filename || material.fileName || 'Unknown')}
-                                </h6>
-                              </div>
-                              <p className="card-text small text-muted">
-                                Size: {formatFileSize(material.fileSize)}
-                                <br />
-                                {material.uploadDate && `Uploaded: ${new Date(material.uploadDate).toLocaleDateString()}`}
-                              </p>
-                              <div className="d-flex gap-2">
-                                <a
-                                  href={`${BACKEND_URL}/api/class/view/${material.id}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btn btn-outline-primary btn-sm"
-                                  title="View file"
-                                >
-                                  <i className="bi bi-eye"></i> View
-                                </a>
-                                <a
-                                  href={`${BACKEND_URL}/api/class/download/${material.id}`}
-                                  className="btn btn-outline-success btn-sm"
-                                  title="Download file"
-                                >
-                                  <i className="bi bi-download"></i> Download
-                                </a>
-                                <button
-                                  onClick={() => handleDeleteMaterial(material.id)}
-                                  className="btn btn-outline-danger btn-sm"
-                                  title="Delete file"
-                                >
-                                  🗑️ Delete
-                                </button>
+                                <div className="d-flex gap-2">
+                                  <a
+                                      href={`${BACKEND_URL}/api/class/view/${material.id}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="btn-modern-secondary btn-sm"
+                                  >
+                                    View
+                                  </a>
+
+                                  <a
+                                      href={`${BACKEND_URL}/api/class/download/${material.id}`}
+                                      className="btn-modern-primary btn-sm"
+                                  >
+                                    Download
+                                  </a>
+
+                                  {isTeacher && (
+                                      <button
+                                          onClick={() => handleDeleteMaterial(material.id)}
+                                          className="btn-modern-danger btn-sm"
+                                      >
+                                        Delete
+                                      </button>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-
-
-
-              {/* Empty sections */}
-              {sections && sections.length > 0 && sections.filter(section => getMaterialsBySection(section.id).length === 0).map((section) => (
-                <div key={section.id} className="mb-3 p-3 border rounded bg-light">
-                  <div className="d-flex justify-content-between align-items-center">
-                    <div>
-                      <h6 className="text-muted mb-1">📚 {section.name}</h6>
-                      {section.description && (
-                        <p className="text-muted small mb-0">{section.description}</p>
-                      )}
-                      <p className="text-muted small mb-0">No materials uploaded yet</p>
-                    </div>
-                    <button
-                      className="btn btn-outline-danger btn-sm"
-                      onClick={() => handleDeleteSection(section.id)}
-                      title="Delete section"
-                    >
-                      🗑️ Delete
-                    </button>
-                  </div>
+                        ))}
+                      </div>
+                  )}
                 </div>
-              ))}
+            )}
 
-              {materials.length === 0 && sections.length === 0 && (
-                <div className="text-center p-4">
-                  <i className="bi bi-folder-x" style={{ fontSize: '3rem', color: '#6c757d' }}></i>
-                  <p className="text-muted mt-2">No materials uploaded yet. Create sections to organize your materials!</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeTab === "settings" && (
-          <div className="bg-white rounded shadow-sm p-4">
-            <h5 className="fw-bold2 mb-3">Course Settings</h5>
+            {activeTab === "settings" && (
+              <div className="bg-white rounded shadow-sm p-4">
+              <h5 className="fw-bold2 mb-3">Course Settings</h5>
 
             {/* Subject Section */}
             <div className="mb-4 p-3 border rounded">
               <h6 className="fw-bold2 mb-1">Course Subject</h6>
               {!editingSubject ? (
-                <div>
-                  <p className="text-muted mb-3"><strong>Currently: </strong>{classData?.subject || "Not set"}</p>
-                  <button
-                    className="btn btn-outline-primary btn-sm"
-                    onClick={() => setEditingSubject(true)}
-                  >
-                    Edit Subject
-                  </button>
-                </div>
-              ) : (
-                <div>
-                  <input
-                    type="text"
-                    className="form-control mb-2"
-                    value={newSubject}
-                    onChange={(e) => setNewSubject(e.target.value)}
-                    placeholder="Enter course subject"
-                  />
-                  <div className="d-flex gap-2">
+                  <div>
+                    <p className="text-muted mb-3"><strong>Currently: </strong>{classData?.subject || "Not set"}</p>
                     <button
-                      className="btn btn-primary btn-sm"
-                      onClick={handleUpdateSubject}
+                        className="btn btn-outline-primary btn-sm"
+                        onClick={() => setEditingSubject(true)}
                     >
-                      Save Subject
-                    </button>
-                    <button
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => {
-                        setEditingSubject(false);
-                        setNewSubject(classData?.subject || "");
-                      }}
-                    >
-                      Cancel
+                      Edit Subject
                     </button>
                   </div>
-                </div>
+              ) : (
+                  <div>
+                    <input
+                        type="text"
+                        className="form-control mb-2"
+                        value={newSubject}
+                        onChange={(e) => setNewSubject(e.target.value)}
+                        placeholder="Enter course subject"
+                    />
+                    <div className="d-flex gap-2">
+                      <button
+                          className="btn btn-primary btn-sm"
+                          onClick={handleUpdateSubject}
+                      >
+                        Save Subject
+                      </button>
+                      <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => {
+                            setEditingSubject(false);
+                            setNewSubject(classData?.subject || "");
+                          }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
               )}
             </div>
 
@@ -1255,42 +1044,42 @@ const handleEditAnnouncement = (announcement) => {
             <div className="mb-4 p-3 border rounded">
               <h6 className="fw-bold2 mb-1">Course Description</h6>
               {!editingDescription ? (
-                <div>
-                  <p className="text-muted mb-3"><strong>Currently:</strong> {classData?.description || "Not set"}</p>
-                  <button
-                    className="btn btn-outline-primary btn-sm"
-                    onClick={() => setEditingDescription(true)}
-                  >
-                    Edit Description
-                  </button>
-                </div>
-              ) : (
-                <div>
-                  <textarea
-                    className="form-control mb-2"
-                    rows="4"
-                    value={newDescription}
-                    onChange={(e) => setNewDescription(e.target.value)}
-                    placeholder="Enter course description"
-                  />
-                  <div className="d-flex gap-2">
+                  <div>
+                    <p className="text-muted mb-3"><strong>Currently:</strong> {classData?.description || "Not set"}</p>
                     <button
-                      className="btn btn-primary btn-sm"
-                      onClick={handleUpdateDescription}
+                        className="btn btn-outline-primary btn-sm"
+                        onClick={() => setEditingDescription(true)}
                     >
-                      Save Description
-                    </button>
-                    <button
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => {
-                        setEditingDescription(false);
-                        setNewDescription(classData?.description || "");
-                      }}
-                    >
-                      Cancel
+                      Edit Description
                     </button>
                   </div>
-                </div>
+              ) : (
+                  <div>
+                  <textarea
+                      className="form-control mb-2"
+                      rows="4"
+                      value={newDescription}
+                      onChange={(e) => setNewDescription(e.target.value)}
+                      placeholder="Enter course description"
+                  />
+                    <div className="d-flex gap-2">
+                      <button
+                          className="btn btn-primary btn-sm"
+                          onClick={handleUpdateDescription}
+                      >
+                        Save Description
+                      </button>
+                      <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => {
+                            setEditingDescription(false);
+                            setNewDescription(classData?.description || "");
+                          }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
               )}
             </div>
 
@@ -1299,19 +1088,20 @@ const handleEditAnnouncement = (announcement) => {
               <h6 className="fw-bold2 mb-1 text-danger">Danger Zone</h6>
               <p className="text-muted mb-3">Delete this course permanently. This action cannot be undone.</p>
               <button
-                className="btn btn-outline-danger"
-                onClick={() => handleUnenroll(classData.courseId)}
-                style={{ flexShrink: 0 }}
+                  className="btn btn-outline-danger"
+                  onClick={() => handleUnenroll(classData.courseId)}
+                  style={{flexShrink: 0}}
               >
                 🗑️ Delete Course
               </button>
             </div>
           </div>
-        )}
+          )}
         </div>
 
         {/* Delete Quiz Confirmation Modal */}
-        <div className="modal fade" id="deleteQuizModal" tabIndex="-1" aria-labelledby="deleteQuizModalLabel" aria-hidden="true">
+        <div className="modal fade" id="deleteQuizModal" tabIndex="-1" aria-labelledby="deleteQuizModalLabel"
+             aria-hidden="true">
           <div className="modal-dialog modal-dialog-centered modal-md">
             <div className="modal-content delete-quiz-modal shadow-lg">
               <div className="modal-header delete-modal-header">
@@ -1322,10 +1112,11 @@ const handleEditAnnouncement = (announcement) => {
                   </h5>
                 </div>
                 <button
-                  type="button"
-                  className="btn-close"
-                  data-bs-dismiss="modal"
-                  aria-label="Close">✕</button>
+                    type="button"
+                    className="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close">✕
+                </button>
               </div>
 
               <div className="modal-body delete-modal-body">
@@ -1337,7 +1128,7 @@ const handleEditAnnouncement = (announcement) => {
                         {quizToDelete.questionsCount || quizToDelete.questions?.length || 0} Questions
                       </span>
                       {quizToDelete.published && (
-                         <span className="badge bg-warning-subtle text-warning-emphasis mt-2">
+                          <span className="badge bg-warning-subtle text-warning-emphasis mt-2">
                            <i className="bi bi-exclamation-triangle me-1"></i>
                            Currently Published
                          </span>
@@ -1353,8 +1144,8 @@ const handleEditAnnouncement = (announcement) => {
               </div>
               <div className="modal-footer delete-modal-footer">
                 <button
-                  type="button"
-                  className="btn btn-outline-secondary"
+                    type="button"
+                    className="btn btn-outline-secondary"
                   data-bs-dismiss="modal"
                   onClick={() => setQuizToDelete(null)}>
                   Cancel

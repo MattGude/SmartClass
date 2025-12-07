@@ -497,7 +497,7 @@ const QuizTaking = () => {
                     Question {currentQuestionIndex + 1} of {quiz.questions.length}
                   </span>
                 </div>
-                <div className="progress mt-3" style={{ height: '6px' }}>
+                <div className="progress mt-3" style={{ height: '6px', background: 'var(--secondary-astral)' }}>
                   <div
                     className="progress-bar"
                     style={{ width: `${progress}%` }}

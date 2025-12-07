@@ -24,6 +24,11 @@
 .text-primary2 {
   color: var(--primary-700) !important;
 }
+.text-primary3 {
+  color: var(--gray-900) !important;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
 
 .mb-42 {
   margin-bottom: var(--space-xl) !important;
@@ -82,8 +87,16 @@
   border-radius: var(--radius-xl) !important;
   box-shadow: var(--shadow-md) !important;
   padding: var(--space-2xl) !important;
-  border: 1px solid var(--gray-200) !important;
+  border: 2px solid var(--gray-400) !important;
   margin-bottom: var(--space-lg) !important;
+}
+
+
+.bg-white.rounded.shadow-sm.p-4:hover {
+  transition: none !important;
+  box-shadow: var(--shadow-lg) !important;
+  border-color: var(--primary-700) !important;
+  transform: none !important;
 }
 
 .fw-bold.mb-3 {
@@ -113,14 +126,22 @@
   padding: var(--space-lg) !important;
   margin-bottom: var(--space-md) !important;
   box-shadow: var(--shadow-sm) !important;
-  background: var(--white);
+  background: #e3dfd0;
   transition: all var(--transition-base);
 }
 
 .border.rounded.p-3.mb-3.shadow-sm:hover {
-  border-color: var(--primary-300) !important;
+  border-color: var(--primary-700) !important;
   box-shadow: var(--shadow-md) !important;
-  transform: translateX(4px);
+}
+
+.p-4.bg-white.rounded.shadow-sm.mb-3.border.border-light.card {
+  background: #e3dfd0 !important;
+}
+
+.mb-4.p-3.border.rounded {
+  border-radius: var(--space-lg) !important;
+  background: #e3dfd0;
 }
 
 .form-control.mb-2,
@@ -147,7 +168,7 @@ textarea.form-control {
   border: 1px solid var(--gray-200) !important;
   border-radius: var(--radius-lg) !important;
   box-shadow: var(--shadow-sm) !important;
-  background: var(--white) !important;
+  background: #e3dfd0 !important;
   transition: all var(--transition-base) !important;
   overflow: hidden !important;
   display: inline-flex;
@@ -161,11 +182,21 @@ textarea.form-control {
 
 .card.h-100 {
   height: 100% !important;
-  display: inline-grid !important;
+  display: inline-flex !important;
+  gap: 1rem;
+}
+
+.card.h-100:hover {
+  transform: none !important;
 }
 
 .card-body {
-  padding: var(--space-lg) !important;
+  padding: var(--space-sm) !important;
+  background: #e3dfd0;
+}
+
+.card-body:hover {
+  border: 1px solid var(--primary-700) !important;
 }
 
 .card-title {
@@ -290,6 +321,11 @@ textarea.form-control {
   font-weight: 500 !important;
 }
 
+.btn.btn-link.text-dark.p-0.text-decoration-none {
+  min-width: fit-content !important;
+  background-color: #e3dfd0 !important;
+}
+
 .btn:disabled {
   opacity: 0.6 !important;
   cursor: not-allowed !important;
@@ -304,6 +340,23 @@ textarea.form-control {
   background: var(--white) !important;
   cursor: pointer !important;
 }
+
+.dropdown-item.dropdown-item-delete {
+  display: flex !important;
+}
+
+.dropdown-item.dropdown-item-edit:hover {
+  background: var(--success) !important;
+  transform: translateY(-2px) !important;
+  color: var(--gray-900) !important;
+}
+
+.dropdown-item.dropdown-item-delete:hover {
+  background: var(--danger) !important;
+  transform: translateY(-2px) !important;
+  color: var(--gray-900) !important;
+}
+
 
 .form-select:focus {
   border-color: var(--primary-500) !important;
@@ -322,6 +375,11 @@ textarea.form-control {
 .border-2.border-dashed.border-primary {
   border-color: var(--primary-500) !important;
   background: var(--primary-50) !important;
+}
+
+.border-bottom {
+  border-bottom: var(--space-lg) !important;
+  border-color: var(--gray-900) !important;
 }
 
 input[type="file"].form-control {
@@ -372,6 +430,7 @@ input[type="file"].form-control::-webkit-file-upload-button:hover {
 .col-md-6.mb-3 {
   margin-bottom: var(--space-md);
 }
+
 
 .table-responsive {
   overflow-x: auto;
@@ -496,6 +555,7 @@ input[type="file"].form-control::-webkit-file-upload-button:hover {
 
 .text-muted {
   color: var(--gray-500) !important;
+  font-size: 1rem !important;
 }
 
 .text-secondary {
@@ -580,6 +640,18 @@ input[type="file"].form-control::-webkit-file-upload-button:hover {
 
 .p-4 {
   padding: var(--space-lg) !important;
+}
+
+.material-card.p-3.d-flex.flex-column.justify-content-between.h-100 {
+  background: #e3dfd0;
+  border-radius: var(--space-lg);
+}
+
+.material-card.p-3.d-flex.flex-column.justify-content-between.h-100:hover {
+  background: #e3dfd0;
+  transform: translateY(-2px);
+  border: 1px solid var(--primary-900);
+  border-radius: var(--space-lg);
 }
 
 .delete-quiz-modal {

@@ -107,7 +107,7 @@ export default function DynamicBuilder() {
   return (
     <>
       <Navbar />
-      <div className="bg-light" style={{ minHeight: '100vh', paddingTop: '80px' }}>
+      <div className="bg-light3" style={{ minHeight: '100vh', paddingTop: '80px' }}>
         {error && (
           <div className="alert alert-danger m-3" role="alert">
             {error}
@@ -117,7 +117,6 @@ export default function DynamicBuilder() {
           <div className="d-flex justify-content-between align-items-center mb-4">
             <div>
               <h2 className="fw-bold text-primary">Quiz Creation</h2>
-              <p className="text-muted">Create a new quiz for your course</p>
             </div>
           </div>
 
@@ -165,7 +164,6 @@ export default function DynamicBuilder() {
 
           {/* Dropdown menu (auto-generated from questionTypes) */}
           <div className="d-flex align-items-center justify-content-center mb-4">
-            <h5 className="me-3 mb-0">Add Question</h5>
             <div className="dropdown">
               <button
                 className="btn btn-secondary btn-lg dropdown-toggle"
@@ -173,7 +171,7 @@ export default function DynamicBuilder() {
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                Select Type
+                Add Question
               </button>
               <ul className="dropdown-menu">
                 {Object.entries(questionTypes).map(([key, { label }]) => (

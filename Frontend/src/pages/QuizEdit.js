@@ -3,7 +3,6 @@ import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { BACKEND_URL } from "../config.js";
 import "../styles/QuizCreation.css";
-
 import MultipleChoiceBuilder from "../components/QuizCreation/MulipleChoiceBuilder.js";
 import MultiAnswerBuilder from "../components/QuizCreation/MultiAnswerBuilder.js";
 import TrueFalseBuilder from "../components/QuizCreation/TrueFalseBuilder.js";
@@ -189,7 +188,7 @@ export default function QuizEdit() {
 
   if (loading) {
     return (
-      <div className="bg-light min-vh-100 pt-5">
+      <div className="bg-light3 min-vh-100 pt-5">
         <Navbar />
         <div className="container py-5 mt-5 text-center">
           <div className="spinner-border text-primary" role="status">
@@ -202,7 +201,7 @@ export default function QuizEdit() {
   }
 
   return (
-    <div className="bg-light pt-5" style={{ minHeight: '100vh' }}>
+    <div className="bg-light3 pt-5" style={{ minHeight: '100vh' }}>
       <Navbar />
       {error && (
         <div className="alert alert-danger m-3" role="alert">
@@ -218,7 +217,6 @@ export default function QuizEdit() {
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h2 className="fw-bold text-primary">Edit Quiz</h2>
-            <p className="text-muted">Modify quiz questions and settings</p>
           </div>
         </div>
 

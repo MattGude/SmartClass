@@ -307,8 +307,8 @@ const StudentCourseView = () => {
                   };
 
                   return (
-                    <div key={material.id} className="col-md-6 col-lg-4 mb-3">
-                      <div className="card h-100">
+                    <div key={material.id} className="col-md-6 col-lg-4 mb-3 gap-1">
+                      <div className="card h-100 gap-1">
                         <div className="card-body">
                           <div className="d-flex align-items-center mb-2">
                             <span style={{ fontSize: '1.5rem' }} className="me-2">

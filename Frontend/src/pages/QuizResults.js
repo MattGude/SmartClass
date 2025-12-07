@@ -425,7 +425,7 @@ const QuizResults = () => {
   return (
     <>
       <Navbar />
-      <div style={{ minHeight: '100vh', paddingTop: '80px', paddingBottom: '50px' }}>
+      <div style={{ minHeight: '100vh', paddingTop: '80px', paddingBottom: '50px', background: 'var(--secondary-astral)' }}>
       <div className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-10">

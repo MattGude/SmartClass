@@ -229,7 +229,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
           <div
             key={postId}
             className="p-4 bg-white rounded shadow-sm mb-3 border border-light card"
-            style={{ marginLeft: `${level * 30}px` }}
+            style={{ marginLeft: window.innerWidth > 768 ? `${level * 30}px` : `${level * 10}px` }}
           >
           <div className="d-flex justify-content-between align-items-center">
             {editingPostId === postId ? (

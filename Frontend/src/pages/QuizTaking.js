@@ -189,7 +189,7 @@ const QuizTaking = () => {
         quiz.questions.findIndex(qq => qq.id === q.id) + 1
       ).join(', ');
       
-      setError(`Please answer the following question${unansweredQuestions.length > 1 ? 's' : ''}: ${questionNumbers}`);
+      setError(`Please answer the following question(s)${unansweredQuestions.length > 1 ? 's' : ''}: ${questionNumbers}`);
       return;
     }
 

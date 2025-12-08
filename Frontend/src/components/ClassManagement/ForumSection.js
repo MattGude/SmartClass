@@ -372,6 +372,17 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
                 )}
               </>
             )}
+            {isProfessor && post.parentId == null && (
+                <button
+                    className="btn btn-sm btn-success ms-2"
+                    onClick={() => {
+                      window.location.href =
+                          `${BACKEND_URL}/api/class/forum/${classId}/post/${postId}/participation/download`;
+                    }}
+                >
+                  <i className="bi bi-download"></i> Participation
+                </button>
+            )}
           </div>
           
           {showReplyBox[postId] && (

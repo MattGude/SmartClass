@@ -1,5 +1,6 @@
 package application.classmgmt.controllers;
 
+import application.classmgmt.services.ClassService;
 import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,12 +10,17 @@ import application.classmgmt.entities.ForumPost;
 import application.classmgmt.repositories.ForumPostRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping("/api/class/forum")
 public class ForumController {
 
     @Autowired
     private ForumPostRepository forumPostRepository;
+
+    @Autowired
+    private ClassService classService;
 
     @PostMapping(value = "/post", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> createForumPost(
@@ -67,6 +73,20 @@ public class ForumController {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage());
         }
+    }
+
+    @GetMapping("/{classId}/participation/download")
+    public ResponseEntity<byte[]> downloadDiscussionParticipation(@PathVariable Long classId,
+                                                                  @PathVariable Long postId) {
+        try {
+            byte[] file = classService.generatePostParticipationReport(classId, postId);
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "attachment; filename=post_" + postId + "_participation.xlsx")
+                    .body(file);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
     }
 
     @GetMapping("/image/{postId}")

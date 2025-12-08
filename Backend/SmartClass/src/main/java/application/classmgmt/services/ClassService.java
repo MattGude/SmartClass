@@ -8,11 +8,15 @@ import application.classmgmt.repositories.MaterialRepository;
 import application.classmgmt.repositories.ForumPostRepository;
 import application.classmgmt.repositories.SectionRepository;
 
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.Arrays;
 import java.util.stream.Collectors;
@@ -76,6 +80,49 @@ public class ClassService {
 
     public List<ForumPost> getForumPostsByClassId(Long classId) {
         return forumPostRepository.findByClassIdOrderByTimestampDesc(classId);
+    }
+
+    public byte[] generatePostParticipationReport(Long classId, Long postId) throws IOException {
+        List<ForumPost> threadPosts = forumPostRepository.findThreadPosts(classId, postId);
+
+        Map<Long, Long> postCountsByUser = threadPosts.stream()
+                .filter(p -> p.getUserId() != null)
+                .collect(Collectors.groupingBy(
+                        ForumPost::getUserId,
+                        Collectors.counting()
+                ));
+
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Participation");
+
+        String[] headers = {"Full Name", "ISU Net ID", "Post Count"};
+        Row header = sheet.createRow(0);
+
+        for (int i = 0; i < headers.length; i++) {
+            header.createCell(i).setCellValue(headers[i]);
+        }
+
+        int row = 1;
+        for (Map.Entry<Long, Long> entry : postCountsByUser.entrySet()) {
+            ForumPost sample = threadPosts.stream()
+                    .filter(p -> p.getUserId().equals(entry.getKey()))
+                    .findFirst()
+                    .orElse(null);
+
+            if (sample != null) {
+                Row r = sheet.createRow(row++);
+                r.createCell(0).setCellValue(sample.getRealName());
+                r.createCell(1).setCellValue(sample.getPostedBy());
+                r.createCell(2).setCellValue(entry.getValue());
+            }
+        }
+
+        for (int i = 0; i < headers.length; i++) sheet.autoSizeColumn(i);
+
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        workbook.write(stream);
+        workbook.close();
+        return stream.toByteArray();
     }
 
     // Material Management
@@ -221,6 +268,7 @@ public class ClassService {
         }
         return null;
     }
+
 
     public void deleteSection(Long sectionId) {
         sectionRepository.deleteById(sectionId);

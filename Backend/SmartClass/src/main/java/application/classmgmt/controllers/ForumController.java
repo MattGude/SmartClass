@@ -75,7 +75,7 @@ public class ForumController {
         }
     }
 
-    @GetMapping("/{classId}/participation/download")
+    @GetMapping("/{classId}/post/{postId}/participation/download")
     public ResponseEntity<byte[]> downloadDiscussionParticipation(@PathVariable Long classId,
                                                                   @PathVariable Long postId) {
         try {

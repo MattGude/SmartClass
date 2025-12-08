@@ -165,16 +165,31 @@ const QuizTaking = () => {
         hasText = answer.length > 0;
       }
 
-      if (q.questionType === "WRITEIN") {
-        // WRITE-IN requires text; file optional
-        return !hasText;
+      if ((q.questionType === "WRITEIN") || (q.type && q.type.toUpperCase() === "WRITEIN")) {
+        // WRITE-IN requires text only if no file is uploaded
+        return !(hasText || hasFile);
       }
 
       // Other types require some answer OR file
       return !hasText && !hasFile;
     });
     if (unansweredQuestions.length > 0) {
-      setError(`Please answer all questions before submitting. ${unansweredQuestions.length} questions remaining.`);
+      // Find the index of the first unanswered question
+      const firstUnansweredIndex = quiz.questions.findIndex(q => 
+        unansweredQuestions.some(uq => uq.id === q.id)
+      );
+      
+      // Navigate to the first unanswered question
+      if (firstUnansweredIndex !== -1) {
+        setCurrentQuestionIndex(firstUnansweredIndex);
+      }
+      
+      // Build error message with question numbers
+      const questionNumbers = unansweredQuestions.map(q => 
+        quiz.questions.findIndex(qq => qq.id === q.id) + 1
+      ).join(', ');
+      
+      setError(`Please answer the following question${unansweredQuestions.length > 1 ? 's' : ''}: ${questionNumbers}`);
       return;
     }
 
@@ -184,10 +199,15 @@ const QuizTaking = () => {
     try {
       // Convert answers to the format expected by backend
       const formattedAnswers = {};
-      for (const [questionId, answer] of Object.entries(answers)) {
-        const question = quiz.questions.find(q => q.id === parseInt(questionId));
+      
+      // Process all questions to ensure WRITEIN questions with only files are included
+      for (const question of quiz.questions) {
+        const questionId = question.id;
+        const answer = answers[questionId];
+        const hasFile = uploadedFiles[questionId];
         
-        if (!question) {
+        // Skip if no answer and no file
+        if (!answer && !hasFile) {
           continue;
         }
         
@@ -209,8 +229,8 @@ const QuizTaking = () => {
           const index = questionData.options.indexOf(answer);
           formattedAnswers[questionId] = JSON.stringify({ answer: index });
         } else {
-          // True/false and write-in: send the value directly
-          formattedAnswers[questionId] = JSON.stringify({ answer: answer });
+          // True/false and write-in: send the value directly (or empty string if only file)
+          formattedAnswers[questionId] = JSON.stringify({ answer: answer || "" });
         }
       }
 
@@ -450,7 +470,7 @@ const QuizTaking = () => {
     );
   }
 
-  if (error) {
+  if (error && loading === false && !quiz) {
     return (
       <div>
         <Navbar />
@@ -458,7 +478,14 @@ const QuizTaking = () => {
           <div className="alert alert-danger">
             <h5>Error</h5>
             <p>{error}</p>
-            <button className="btn btn-primary" onClick={() => navigate(-1)}>
+            <button className="btn btn-primary" onClick={() => {
+              setError("");
+              setLoading(true);
+              window.location.reload();
+            }}>
+              Try Again
+            </button>
+            <button className="btn btn-secondary ms-2" onClick={() => navigate(-1)}>
               Go Back
             </button>
           </div>

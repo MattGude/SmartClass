@@ -36,7 +36,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
   };
 
   const config = forumConfig[forumType] || forumConfig.discussion;
-  const canPost = isProfessor || config.allowStudentPosts;
+  const canPost = isProfessor;
 
   async function compressImage(file) {
     const options = {
@@ -475,8 +475,8 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
 
   return (
     <div className="bg-white rounded p-4 shadow-sm mb-5 border border-light">
-      <h4 className="fw-bold ms-1 mb-3">{config.title}</h4>
-      <p className="text-muted small ms-1 mb-3">{config.description}</p>
+      <h4 className="fw-bold ms-1 mb-3">Lecture Questions</h4>
+      <p className="text-muted small ms-1 mb-3">Answer Lecture Questions</p>
 
       {canPost && (
         <form onSubmit={handleSubmit} className="mb-4">

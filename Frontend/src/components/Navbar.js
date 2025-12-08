@@ -75,6 +75,18 @@ const Navbar = () => {
     window.location.reload();
   };
 
+  const closeNavbar = () => {
+    const navbarCollapse = document.getElementById('navbarContent');
+    if (navbarCollapse && navbarCollapse.classList.contains('show')) {
+      const bsCollapse = window.bootstrap?.Collapse?.getInstance(navbarCollapse);
+      if (bsCollapse) {
+        bsCollapse.hide();
+      } else {
+        navbarCollapse.classList.remove('show');
+      }
+    }
+  };
+
   const handleSettingsClick = () => {
     navigate("/settings");
   };
@@ -82,7 +94,7 @@ const Navbar = () => {
   return (
     <nav className="navbar navbar-expand-lg fixed-top">
       <div className="container-fluid">
-        <Link className="navbar-brand" to="/">
+        <Link className="navbar-brand" to="/" onClick={closeNavbar}>
           SmartClass
         </Link>
         <button
@@ -98,14 +110,14 @@ const Navbar = () => {
           <ul className="navbar-nav mr-auto">
             {userRole === "student" && (
               <li className="nav-item">
-                <Link className="nav-link" to="/student-dashboard">
+                <Link className="nav-link" to="/student-dashboard" onClick={closeNavbar}>
                   Student Dashboard
                 </Link>
               </li>
             )}
             {userRole === "professor" && (
               <li className="nav-item">
-                <Link className="nav-link" to="/teacher-dashboard">
+                <Link className="nav-link" to="/teacher-dashboard" onClick={closeNavbar}>
                   Teacher Dashboard
                 </Link>
               </li>
@@ -119,6 +131,7 @@ const Navbar = () => {
                   className="btn btn-primary-2"
                   data-bs-toggle="modal"
                   data-bs-target="#loginModal"
+                  onClick={closeNavbar}
                 >
                   Log In
                 </button>
@@ -126,6 +139,7 @@ const Navbar = () => {
                   className="btn btn-primary"
                   data-bs-toggle="modal"
                   data-bs-target="#registrationModal"
+                  onClick={closeNavbar}
                 >
                   Create Account
                 </button>
@@ -144,7 +158,10 @@ const Navbar = () => {
                   <li>
                     <button
                       className="dropdown-item"
-                      onClick={handleSettingsClick}
+                      onClick={() => {
+                          handleSettingsClick();
+                          closeNavbar();
+                      }}
                       style={{ cursor: "pointer" }}
                     >
                       Settings

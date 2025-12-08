@@ -27,7 +27,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.multipart.MultipartFile;
-
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -722,7 +724,30 @@ public class QuizService {
                 try {
                     answer.setFileName(file.getOriginalFilename());
                     answer.setFileType(file.getContentType());
-                    answer.setFileData(file.getBytes());
+                    byte[] fileBytes = file.getBytes();
+                    // If image, compress/resize
+                    if (file.getContentType() != null && file.getContentType().startsWith("image/")) {
+                        ByteArrayInputStream bais = new ByteArrayInputStream(fileBytes);
+                        BufferedImage originalImage = ImageIO.read(bais);
+                        if (originalImage != null) {
+                            int maxWidth = 1024;
+                            int maxHeight = 1024;
+                            int width = originalImage.getWidth();
+                            int height = originalImage.getHeight();
+                            if (width > maxWidth || height > maxHeight) {
+                                double scale = Math.min((double)maxWidth/width, (double)maxHeight/height);
+                                int newWidth = (int)(width * scale);
+                                int newHeight = (int)(height * scale);
+                                BufferedImage resizedImage = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_RGB);
+                                resizedImage.getGraphics().drawImage(originalImage, 0, 0, newWidth, newHeight, null);
+                                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                ImageIO.write(resizedImage, "jpg", baos);
+                                fileBytes = baos.toByteArray();
+                                answer.setFileType("image/jpeg");
+                            }
+                        }
+                    }
+                    answer.setFileData(fileBytes);
                     System.out.println("[QuizService] File attached to answer: " + file.getOriginalFilename());
                 } catch (Exception e) {
                     System.err.println("[QuizService] Error processing file: " + e.getMessage());

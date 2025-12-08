@@ -78,7 +78,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
   }, [classId, forumType]);
 
   // Auto-refresh forum posts when component is active
-  useEffect(() => {
+ /* useEffect(() => {
     if (isActive) {
       const interval = setInterval(() => {
         fetchForumPosts();
@@ -86,7 +86,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
 
       return () => clearInterval(interval);
     }
-  }, [isActive, classId]);
+  }, [isActive, classId]);*/
 
   const handleSubmit = async (e) => {
     e.preventDefault();

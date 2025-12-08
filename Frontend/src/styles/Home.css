@@ -337,7 +337,6 @@
     flex-direction: column !important;
     gap: var(--space-xl);
     padding: var(--space-xl) var(--space-lg);
-    background: #e3dfd0 !important;
   }
 
   .column-text {

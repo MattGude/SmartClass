@@ -18,6 +18,7 @@ public class QuestionResultDTO {
     private Long answerId;
     private String fileName;
     private boolean hasFile;
+    private String imageUrl;
 
     // Getters and setters
     public Long getQuestionId() {
@@ -106,5 +107,13 @@ public class QuestionResultDTO {
 
     public void setHasFile(boolean hasFile) {
         this.hasFile = hasFile;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

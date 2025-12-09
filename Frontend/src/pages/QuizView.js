@@ -22,6 +22,13 @@ export default function QuizView() {
         const response = await fetch(`${BACKEND_URL}/api/quiz/${quizId}`);
         if (response.ok) {
           const quizData = await response.json();
+          // Convert relative image URLs to absolute URLs
+          if (quizData.questions) {
+            quizData.questions = quizData.questions.map(q => ({
+              ...q,
+              image: q.image ? `${BACKEND_URL}${q.image}` : null
+            }));
+          }
           setQuiz(quizData);
         } else {
           setError("Failed to load quiz data.");
@@ -129,6 +136,17 @@ export default function QuizView() {
                         <label className="form-label fw-bold">Question:</label>
                         <p className="border rounded p-3 bg-light mb-0">{question.question}</p>
                       </div>
+
+                      {/* Display question image if exists */}
+                      {question.image && (
+                        <div className="mb-3">
+                          <img 
+                            src={question.image} 
+                            alt="Question" 
+                            style={{ maxWidth: '100%', maxHeight: '400px', display: 'block', border: '1px solid #dee2e6', borderRadius: '0.375rem' }}
+                          />
+                        </div>
+                      )}
 
                       {/* Display options for multiple choice and multi-select questions */}
                       {(question.type === 'mc' || question.type === 'multi') && question.options && question.options.length > 0 && (

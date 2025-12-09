@@ -27,6 +27,9 @@ public class QuestionDTO {
     // For multiple answers
     private int[] correctAnswers;
 
+    // Optional image (base64 encoded string)
+    private String image;
+
     // Getters and setters
     public String getType() {
         return type;
@@ -74,5 +77,13 @@ public class QuestionDTO {
 
     public void setCorrectAnswers(int[] correctAnswers) {
         this.correctAnswers = correctAnswers;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
     }
 }

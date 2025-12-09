@@ -411,4 +411,37 @@ public class QuizController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    /**
+     * Get image for a specific question
+     * 
+     * @param questionId the question ID
+     * @return image data
+     */
+    @GetMapping("/question/{questionId}/image")
+    public ResponseEntity<byte[]> getQuestionImage(@PathVariable Long questionId) {
+        try {
+            byte[] imageData = quizService.getQuestionImage(questionId);
+            
+            if (imageData == null) {
+                return ResponseEntity.notFound().build();
+            }
+            
+            // Get the stored image type and set correct content type
+            String imageType = quizService.getQuestionImageType(questionId);
+            HttpHeaders headers = new HttpHeaders();
+            if (imageType != null && !imageType.isEmpty()) {
+                headers.setContentType(MediaType.parseMediaType(imageType));
+            } else {
+                headers.setContentType(MediaType.IMAGE_JPEG); // Default fallback
+            }
+            
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(imageData);
+        } catch (Exception e) {
+            System.err.println("[QuizController] Error retrieving question image: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
 }

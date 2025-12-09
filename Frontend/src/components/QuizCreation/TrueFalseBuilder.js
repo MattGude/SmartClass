@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import QuestionImageUploader from "./QuestionImageUploader";
 
 export default function TrueFalseBuilder({ data, onChange }) {
   const [componentId] = useState(() => `tf-${Date.now()}-${Math.random()}`);
@@ -9,6 +10,7 @@ export default function TrueFalseBuilder({ data, onChange }) {
   const [optionExplanations, setOptionExplanations] = useState(
     data?.optionExplanations || ["", ""]
   );
+  const [image, setImage] = useState(data?.image || null);
 
   // Update state when data prop changes
   useEffect(() => {
@@ -16,6 +18,7 @@ export default function TrueFalseBuilder({ data, onChange }) {
       setQuestion(data.question || "");
       setCorrectAnswer(data.correctAnswer || null);
       setOptionExplanations(data.optionExplanations || ["", ""]);
+      setImage(data.image || null);
     }
   }, [data]);
 
@@ -23,14 +26,14 @@ export default function TrueFalseBuilder({ data, onChange }) {
     const newQuestion = e.target.value;
     setQuestion(newQuestion);
     if (onChange) {
-      onChange({ question: newQuestion, correctAnswer, optionExplanations });
+      onChange({ ...data, question: newQuestion, correctAnswer, optionExplanations, image });
     }
   };
 
   const handleAnswerChange = (answer) => {
     setCorrectAnswer(answer);
     if (onChange) {
-      onChange({ question, correctAnswer: answer, optionExplanations });
+      onChange({ ...data, question, correctAnswer: answer, optionExplanations, image });
     }
   };
 
@@ -39,7 +42,14 @@ export default function TrueFalseBuilder({ data, onChange }) {
     newExplanations[index] = value;
     setOptionExplanations(newExplanations);
     if (onChange) {
-      onChange({ question, correctAnswer, optionExplanations: newExplanations });
+      onChange({ ...data, question, correctAnswer, optionExplanations: newExplanations, image });
+    }
+  };
+
+  const handleImageChange = (newImage) => {
+    setImage(newImage);
+    if (onChange) {
+      onChange({ ...data, question, correctAnswer, optionExplanations, image: newImage });
     }
   };
 
@@ -57,6 +67,8 @@ export default function TrueFalseBuilder({ data, onChange }) {
           required
         />
       </div>
+
+      <QuestionImageUploader image={image} onChange={handleImageChange} />
 
       <label className="form-label">Correct Answer</label>
       <div className="mb-3">

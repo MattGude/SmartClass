@@ -196,6 +196,35 @@ public class QuizService {
                     System.out.println("No optionExplanations provided, cleared field");
                 }
                 
+                // Handle optional image
+                if (qDto.getImage() != null && !qDto.getImage().isEmpty()) {
+                    System.out.println("Processing image for question: " + qDto.getQuestion());
+                    System.out.println("Image data length: " + qDto.getImage().length());
+                    System.out.println("Image data starts with: " + qDto.getImage().substring(0, Math.min(50, qDto.getImage().length())));
+                    
+                    // Extract MIME type from base64 data
+                    String mimeType = "image/jpeg";
+                    if (qDto.getImage().startsWith("data:")) {
+                        int semicolonIndex = qDto.getImage().indexOf(';');
+                        if (semicolonIndex > 5) {
+                            mimeType = qDto.getImage().substring(5, semicolonIndex);
+                        }
+                    }
+                    
+                    byte[] compressedImage = compressQuestionImage(qDto.getImage());
+                    if (compressedImage != null) {
+                        question.setImageData(compressedImage);
+                        question.setImageType(mimeType);
+                        System.out.println("Saved question image: " + compressedImage.length + " bytes, type: " + mimeType);
+                    } else {
+                        System.err.println("Failed to compress image!");
+                    }
+                } else {
+                    question.setImageData(null);
+                    question.setImageType(null);
+                    System.out.println("No image provided for question");
+                }
+                
                 questionRepository.save(question);
             }
 
@@ -283,6 +312,22 @@ public class QuizService {
                 );
             }
 
+            // Store existing question images before deletion
+            java.util.Map<Integer, byte[]> existingImages = new java.util.HashMap<>();
+            java.util.Map<Integer, String> existingImageTypes = new java.util.HashMap<>();
+            java.util.List<Question> oldQuestions = new java.util.ArrayList<>(quiz.getQuestions());
+            System.out.println("Attempting to store images from " + oldQuestions.size() + " old questions");
+            for (int i = 0; i < oldQuestions.size(); i++) {
+                Question oldQ = oldQuestions.get(i);
+                System.out.println("Old question " + i + " (ID: " + oldQ.getId() + "): imageData=" + 
+                                 (oldQ.getImageData() != null ? oldQ.getImageData().length + " bytes" : "null"));
+                if (oldQ.getImageData() != null && oldQ.getImageData().length > 0) {
+                    existingImages.put(i, oldQ.getImageData());
+                    existingImageTypes.put(i, oldQ.getImageType());
+                    System.out.println("Stored image for old question at index " + i + ": " + oldQ.getImageData().length + " bytes");
+                }
+            }
+
             // Delete existing questions
             questionRepository.deleteAll(quiz.getQuestions());
             quiz.getQuestions().clear();
@@ -293,6 +338,8 @@ public class QuizService {
             // Create new questions
             int order = 0;
             for (QuestionDTO qDto : request.getQuestions()) {
+                int currentIndex = order; // Store current index before incrementing
+                
                 // Validate question data
                 if (qDto.getQuestion() == null || qDto.getQuestion().trim().isEmpty()) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Question text cannot be empty");
@@ -305,7 +352,7 @@ public class QuizService {
                 question.setQuiz(savedQuiz);
                 question.setQuestionType(mapQuestionType(qDto.getType()));
                 question.setQuestionText(qDto.getQuestion().trim());
-                question.setQuestionOrder(order++);
+                question.setQuestionOrder(order++); // Increment AFTER storing currentIndex
                 question.setCorrectPercent(0.0);
                 question.setLive(false);
                 question.setResponses(0L);
@@ -378,6 +425,42 @@ public class QuizService {
                     System.out.println("No optionExplanations provided, cleared field");
                 }
                 
+                // Handle optional image
+                if (qDto.getImage() != null && !qDto.getImage().isEmpty()) {
+                    if ("REMOVE_IMAGE".equals(qDto.getImage())) {
+                        // Explicitly remove the image
+                        question.setImageData(null);
+                        question.setImageType(null);
+                        System.out.println("Removed question image at index " + currentIndex);
+                    } else if (!qDto.getImage().startsWith("http")) {
+                        // New base64 image data - extract MIME type
+                        String mimeType = "image/jpeg"; // default
+                        if (qDto.getImage().startsWith("data:")) {
+                            int semicolonIndex = qDto.getImage().indexOf(';');
+                            if (semicolonIndex > 5) {
+                                mimeType = qDto.getImage().substring(5, semicolonIndex);
+                            }
+                        }
+                        
+                        byte[] compressedImage = compressQuestionImage(qDto.getImage());
+                        if (compressedImage != null) {
+                            question.setImageData(compressedImage);
+                            question.setImageType(mimeType);
+                            System.out.println("Set new question image at index " + currentIndex + ", type: " + mimeType);
+                        }
+                    }
+                } else {
+                    // null or empty = try to restore existing image from this position
+                    if (existingImages.containsKey(currentIndex)) {
+                        question.setImageData(existingImages.get(currentIndex));
+                        question.setImageType(existingImageTypes.get(currentIndex));
+                        System.out.println("Restored existing image at index " + currentIndex + ": " + 
+                                         existingImages.get(currentIndex).length + " bytes");
+                    } else {
+                        System.out.println("No existing image to restore at index " + currentIndex);
+                    }
+                }
+                
                 questionRepository.save(question);
             }
 
@@ -430,6 +513,13 @@ public class QuizService {
                     qDto.setQuestionType(q.getQuestionType().name());
                     qDto.setQuestionText(q.getQuestionText());
                     qDto.setQuestionData(q.getQuestionData());
+                    // Include image URL if image exists
+                    if (q.getImageData() != null && q.getImageData().length > 0) {
+                        qDto.setImageUrl("/api/quiz/question/" + q.getId() + "/image");
+                        System.out.println("QuizTaking: Question " + q.getId() + " has image (" + q.getImageData().length + " bytes), setting URL");
+                    } else {
+                        System.out.println("QuizTaking: Question " + q.getId() + " has no image");
+                    }
                     return qDto;
                 })
                 .collect(Collectors.toList());
@@ -568,6 +658,14 @@ public class QuizService {
                     // If parsing fails, just skip explanations
                 }
             }
+        }
+        
+        // Include image URL if image exists
+        if (question.getImageData() != null && question.getImageData().length > 0) {
+            dto.setImage("/api/quiz/question/" + question.getId() + "/image");
+            System.out.println("Question " + question.getId() + " has image, setting URL: /api/quiz/question/" + question.getId() + "/image");
+        } else {
+            System.out.println("Question " + question.getId() + " has no image data");
         }
 
         return dto;
@@ -1129,6 +1227,11 @@ public class QuizService {
         } else {
             dto.setHasFile(false);
         }
+        
+        // Add image URL if image exists
+        if (answer.getQuestion().getImageData() != null && answer.getQuestion().getImageData().length > 0) {
+            dto.setImageUrl("/api/quiz/question/" + answer.getQuestion().getId() + "/image");
+        }
 
         return dto;
     }
@@ -1277,5 +1380,121 @@ public class QuizService {
         workbook.close();
 
         return outputStream.toByteArray();
+    }
+
+    /**
+     * Universal image compression utility for quiz questions
+     * Compresses and resizes images to maximum 1024x1024 while maintaining aspect ratio
+     * Handles all image formats including WebP by storing original bytes if ImageIO can't process
+     * 
+     * @param imageBase64 base64 encoded image string
+     * @return compressed image bytes or null if compression fails
+     */
+    private byte[] compressQuestionImage(String imageBase64) {
+        if (imageBase64 == null || imageBase64.isEmpty()) {
+            return null;
+        }
+
+        try {
+            // Remove data URL prefix if present (e.g., "data:image/png;base64,")
+            String base64Data = imageBase64;
+            if (imageBase64.contains(",")) {
+                base64Data = imageBase64.split(",")[1];
+            }
+
+            // Decode base64 to bytes
+            byte[] imageBytes = java.util.Base64.getDecoder().decode(base64Data);
+            
+            // Try to process with ImageIO
+            ByteArrayInputStream bais = new ByteArrayInputStream(imageBytes);
+            BufferedImage originalImage = null;
+            try {
+                originalImage = ImageIO.read(bais);
+            } catch (Exception e) {
+                System.out.println("ImageIO couldn't process image format: " + e.getMessage());
+            }
+            
+            if (originalImage == null) {
+                // ImageIO can't handle this format (like WebP), store as-is if size is reasonable
+                if (imageBytes.length <= 5 * 1024 * 1024) {
+                    System.out.println("Storing image as-is (unsupported format): " + imageBytes.length + " bytes");
+                    return imageBytes;
+                } else {
+                    System.err.println("Image too large and format unsupported: " + imageBytes.length + " bytes");
+                    return null;
+                }
+            }
+
+            // Compress/resize if needed
+            int maxWidth = 1024;
+            int maxHeight = 1024;
+            int width = originalImage.getWidth();
+            int height = originalImage.getHeight();
+            
+            byte[] finalBytes;
+            if (width > maxWidth || height > maxHeight) {
+                // Calculate new dimensions maintaining aspect ratio
+                double scale = Math.min((double)maxWidth/width, (double)maxHeight/height);
+                int newWidth = (int)(width * scale);
+                int newHeight = (int)(height * scale);
+                
+                // Resize image
+                BufferedImage resizedImage = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_RGB);
+                resizedImage.getGraphics().drawImage(originalImage, 0, 0, newWidth, newHeight, null);
+                
+                // Convert to JPEG bytes
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                ImageIO.write(resizedImage, "jpg", baos);
+                finalBytes = baos.toByteArray();
+            } else {
+                // Image is small enough, just convert to JPEG for consistency
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                ImageIO.write(originalImage, "jpg", baos);
+                finalBytes = baos.toByteArray();
+            }
+            
+            System.out.println("Image compressed: original=" + imageBytes.length + " bytes, compressed=" + finalBytes.length + " bytes");
+            return finalBytes;
+            
+        } catch (Exception e) {
+            System.err.println("Error compressing question image: " + e.getMessage());
+            e.printStackTrace();
+            // Try to return original bytes if they're a reasonable size
+            try {
+                String base64Data = imageBase64;
+                if (imageBase64.contains(",")) {
+                    base64Data = imageBase64.split(",")[1];
+                }
+                byte[] imageBytes = java.util.Base64.getDecoder().decode(base64Data);
+                if (imageBytes.length <= 5 * 1024 * 1024) {
+                    System.out.println("Returning original image bytes as fallback: " + imageBytes.length + " bytes");
+                    return imageBytes;
+                }
+            } catch (Exception ex) {
+                System.err.println("Could not decode image at all: " + ex.getMessage());
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Get image data for a specific question
+     * 
+     * @param questionId the question ID
+     * @return image bytes or null if not found
+     */
+    public byte[] getQuestionImage(Long questionId) {
+        Question question = questionRepository.findById(questionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found"));
+        byte[] imageData = question.getImageData();
+        System.out.println("Retrieving image for question " + questionId + ": " + 
+                          (imageData != null ? imageData.length + " bytes" : "null"));
+        return imageData;
+    }
+
+    public String getQuestionImageType(Long questionId) {
+        Question question = questionRepository.findById(questionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found"));
+        return question.getImageType();
     }
 }

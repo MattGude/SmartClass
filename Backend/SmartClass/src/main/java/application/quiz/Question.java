@@ -80,4 +80,17 @@ public class Question {
      */
     @Column(name = "responses", nullable = false)
     private long responses = 0L;
+
+    /**
+     * Optional image data for the question (stored as compressed JPEG)
+     */
+    @Lob
+    @Column(length = 10000000)
+    @JsonIgnore
+    private byte[] imageData;
+
+    /**
+     * Image content type (e.g., "image/jpeg")
+     */
+    private String imageType;
 }

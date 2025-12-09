@@ -52,6 +52,8 @@ export default function QuizEdit() {
                   optionExplanations: q.optionExplanations || [],
                   correctAnswer: q.correctAnswer,
                   correctAnswers: q.correctAnswers || [],
+                  image: q.image ? (q.image.startsWith('http') ? q.image : `${BACKEND_URL}${q.image}`) : null,
+                  hadImage: !!q.image, // Track if this question originally had an image
                 },
               };
             });
@@ -121,6 +123,22 @@ export default function QuizEdit() {
       quizName: quizName.trim(),
       courseId: parseInt(courseId),
       questions: components.map((comp) => {
+        // Handle image: 
+        // - If it's a URL (existing image) -> send null to keep it
+        // - If it's base64 (new upload) -> send the base64
+        // - If it's null (removed) -> send "REMOVE_IMAGE" marker
+        let imageToSend = null;
+        if (comp.data.image) {
+          if (!comp.data.image.startsWith('http')) {
+            // It's base64 data (new image), send it
+            imageToSend = comp.data.image;
+          }
+          // else: it's a URL (existing image), send null (keep existing)
+        } else if (comp.data.image === null && comp.data.hadImage) {
+          // Image was explicitly removed
+          imageToSend = "REMOVE_IMAGE";
+        }
+        
         return {
           type: comp.type,
           question: comp.data.question || "",
@@ -132,6 +150,7 @@ export default function QuizEdit() {
               ? comp.data.correctAnswer
               : null,
           correctAnswers: comp.data.correctAnswers || [],
+          image: imageToSend,
         };
       }),
     };

@@ -10,6 +10,7 @@ public class QuestionTakingDTO {
     private String questionType;
     private String questionText;
     private String questionData; // JSON string with options, etc.
+    private String imageUrl; // Optional image URL
 
     public Long getId() {
         return id;
@@ -41,5 +42,13 @@ public class QuestionTakingDTO {
 
     public void setQuestionData(String questionData) {
         this.questionData = questionData;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

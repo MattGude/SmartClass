@@ -68,8 +68,17 @@ export default function DynamicBuilder() {
         optionExplanations: comp.data.optionExplanations || [],
         correctAnswer: comp.data.correctAnswer !== undefined && comp.data.correctAnswer !== null ? comp.data.correctAnswer : null,
         correctAnswers: comp.data.correctAnswers || [],
+        image: comp.data.image || null,
       })),
     };
+
+    console.log("Creating quiz with data:", {
+      ...quizData,
+      questions: quizData.questions.map(q => ({
+        ...q,
+        image: q.image ? `[base64 data, length: ${q.image.length}]` : null
+      }))
+    });
 
     try {
       const response = await fetch(BACKEND_URL + "/api/quiz/create", {

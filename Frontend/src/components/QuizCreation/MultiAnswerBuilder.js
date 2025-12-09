@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import QuestionImageUploader from "./QuestionImageUploader";
 
 export default function MultiAnswerBuilder({ data, onChange }) {
   const [componentId] = useState(() => `multi-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
@@ -10,6 +11,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
   const [correctAnswers, setCorrectAnswers] = useState(
     data?.correctAnswers || []
   ); // store indices of correct answers
+  const [image, setImage] = useState(data?.image || null);
 
   // Update state when data prop changes
   useEffect(() => {
@@ -24,6 +26,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
       setOptionExplanations(explanations);
       
       setCorrectAnswers(data.correctAnswers || []);
+      setImage(data.image || null);
     }
   }, [data]);
 
@@ -31,7 +34,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     const newQuestion = e.target.value;
     setQuestion(newQuestion);
     if (onChange) {
-      onChange({ question: newQuestion, options, optionExplanations, correctAnswers });
+      onChange({ ...data, question: newQuestion, options, optionExplanations, correctAnswers, image });
     }
   };
 
@@ -40,7 +43,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     newOptions[index] = value;
     setOptions(newOptions);
     if (onChange) {
-      onChange({ question, options: newOptions, optionExplanations, correctAnswers });
+      onChange({ ...data, question, options: newOptions, optionExplanations, correctAnswers, image });
     }
   };
 
@@ -49,7 +52,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     newExplanations[index] = value;
     setOptionExplanations(newExplanations);
     if (onChange) {
-      onChange({ question, options, optionExplanations: newExplanations, correctAnswers });
+      onChange({ ...data, question, options, optionExplanations: newExplanations, correctAnswers, image });
     }
   };
 
@@ -62,7 +65,7 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     }
     setCorrectAnswers(newCorrectAnswers);
     if (onChange) {
-      onChange({ question, options, optionExplanations, correctAnswers: newCorrectAnswers });
+      onChange({ ...data, question, options, optionExplanations, correctAnswers: newCorrectAnswers, image });
     }
   };
 
@@ -72,7 +75,14 @@ export default function MultiAnswerBuilder({ data, onChange }) {
     setOptions(newOptions);
     setOptionExplanations(newExplanations);
     if (onChange) {
-      onChange({ question, options: newOptions, optionExplanations: newExplanations, correctAnswers });
+      onChange({ ...data, question, options: newOptions, optionExplanations: newExplanations, correctAnswers, image });
+    }
+  };
+
+  const handleImageChange = (newImage) => {
+    setImage(newImage);
+    if (onChange) {
+      onChange({ ...data, question, options, optionExplanations, correctAnswers, image: newImage });
     }
   };
 
@@ -90,6 +100,8 @@ export default function MultiAnswerBuilder({ data, onChange }) {
           required
         />
       </div>
+
+      <QuestionImageUploader image={image} onChange={handleImageChange} />
 
       <label className="form-label">
         Options (select one or more correct answers)

@@ -34,6 +34,19 @@ const QuizTaking = () => {
           const quizResponse = await apiFetch(`/api/quiz/${quizId}/take`);
           if (quizResponse.ok) {
             const quizData = await quizResponse.json();
+            console.log("Quiz data received:", quizData);
+            // Convert relative image URLs to absolute URLs
+            if (quizData.questions) {
+              quizData.questions = quizData.questions.map(q => {
+                const fullUrl = q.imageUrl ? `${BACKEND_URL}${q.imageUrl}` : null;
+                console.log(`Question ${q.id}: imageUrl=${q.imageUrl}, fullUrl=${fullUrl}`);
+                return {
+                  ...q,
+                  imageUrl: fullUrl
+                };
+              });
+            }
+            console.log("Quiz data after URL conversion:", quizData);
             setQuiz(quizData);
           } else {
             setError("Failed to load quiz details");
@@ -411,7 +424,7 @@ const QuizTaking = () => {
             <textarea
               className="form-control"
               rows="4"
-              placeholder="Write your answer here (required) — upload is optional"
+              placeholder="Write your answer here..."
 
               value={answers[question.id] || ""}
               onChange={(e) => handleAnswerChange(question.id, e.target.value)}
@@ -508,6 +521,8 @@ const QuizTaking = () => {
   }
 
   const currentQuestion = quiz.questions[currentQuestionIndex];
+  console.log("Rendering question:", currentQuestionIndex, "Data:", currentQuestion);
+  console.log("Has imageUrl?", currentQuestion.imageUrl);
   const progress = ((currentQuestionIndex + 1) / quiz.questions.length) * 100;
 
   return (
@@ -535,6 +550,15 @@ const QuizTaking = () => {
               <div className="card-body">
                 <div className="question-container mb-4">
                   <h6 className="question-text">{currentQuestion.questionText || currentQuestion.question}</h6>
+                  {currentQuestion.imageUrl && (
+                    <div className="mb-3">
+                      <img 
+                        src={currentQuestion.imageUrl} 
+                        alt="Question" 
+                        style={{ maxWidth: '100%', maxHeight: '400px', display: 'block', marginTop: '10px' }}
+                      />
+                    </div>
+                  )}
                   {renderQuestion(currentQuestion)}
                 </div>
 

@@ -39,6 +39,13 @@ const QuizResults = () => {
         const response = await apiFetch(`/api/quiz/attempt/${attemptId}/results`);
         if (response.ok) {
           const data = await response.json();
+          // Convert relative image URLs to absolute URLs
+          if (data.questions) {
+            data.questions = data.questions.map(q => ({
+              ...q,
+              imageUrl: q.imageUrl ? `${BACKEND_URL}${q.imageUrl}` : null
+            }));
+          }
           setResults(data);
           // Extract courseId from the quiz data if available
           if (data.quizId) {
@@ -157,6 +164,18 @@ const QuizResults = () => {
               )}
             </div>
           </div>
+
+          {questionResult.imageUrl && (
+            <div className="mt-3">
+              <h6>Question Image:</h6>
+              <img 
+                src={questionResult.imageUrl} 
+                alt="Question" 
+                style={{ maxWidth: '100%', maxHeight: '400px', cursor: 'pointer' }}
+                onClick={() => setExpandedImage(questionResult.imageUrl)}
+              />
+            </div>
+          )}
 
           <div className="row mt-3">
             <div className="col-md-6">

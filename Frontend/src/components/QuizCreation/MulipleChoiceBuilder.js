@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import QuestionImageUploader from "./QuestionImageUploader";
 
 export default function MultipleChoiceBuilder({ data, onChange }) {
   const [componentId] = useState(() => `mc-${Date.now()}-${Math.random()}`);
@@ -14,6 +15,7 @@ export default function MultipleChoiceBuilder({ data, onChange }) {
       ? parseInt(data.correctAnswer)
       : null
   );
+  const [image, setImage] = useState(data?.image || null);
 
   // Update state when data prop changes
   useEffect(() => {
@@ -32,6 +34,7 @@ export default function MultipleChoiceBuilder({ data, onChange }) {
           ? parseInt(data.correctAnswer)
           : null
       );
+      setImage(data.image || null);
     }
   }, [data]);
 
@@ -39,7 +42,7 @@ export default function MultipleChoiceBuilder({ data, onChange }) {
     const newQuestion = e.target.value;
     setQuestion(newQuestion);
     if (onChange) {
-      onChange({ question: newQuestion, options, optionExplanations, correctAnswer });
+      onChange({ ...data, question: newQuestion, options, optionExplanations, correctAnswer, image });
     }
   };
 
@@ -49,7 +52,7 @@ export default function MultipleChoiceBuilder({ data, onChange }) {
     newOptions[index] = value;
     setOptions(newOptions);
     if (onChange) {
-      onChange({ question, options: newOptions, optionExplanations, correctAnswer });
+      onChange({ ...data, question, options: newOptions, optionExplanations, correctAnswer, image });
     }
   };
 
@@ -58,14 +61,14 @@ export default function MultipleChoiceBuilder({ data, onChange }) {
     newExplanations[index] = value;
     setOptionExplanations(newExplanations);
     if (onChange) {
-      onChange({ question, options, optionExplanations: newExplanations, correctAnswer });
+      onChange({ ...data, question, options, optionExplanations: newExplanations, correctAnswer, image });
     }
   };
 
   const handleCorrectAnswerChange = (index) => {
     setCorrectAnswer(index);
     if (onChange) {
-      onChange({ question, options, optionExplanations, correctAnswer: index });
+      onChange({ ...data, question, options, optionExplanations, correctAnswer: index, image });
     }
   };
 
@@ -76,7 +79,14 @@ export default function MultipleChoiceBuilder({ data, onChange }) {
     setOptions(newOptions);
     setOptionExplanations(newExplanations);
     if (onChange) {
-      onChange({ question, options: newOptions, optionExplanations: newExplanations, correctAnswer });
+      onChange({ ...data, question, options: newOptions, optionExplanations: newExplanations, correctAnswer, image });
+    }
+  };
+
+  const handleImageChange = (newImage) => {
+    setImage(newImage);
+    if (onChange) {
+      onChange({ ...data, question, options, optionExplanations, correctAnswer, image: newImage });
     }
   };
 
@@ -94,6 +104,8 @@ export default function MultipleChoiceBuilder({ data, onChange }) {
           required
         />
       </div>
+
+      <QuestionImageUploader image={image} onChange={handleImageChange} />
 
       <label className="form-label">Options</label>
       {options.map((option, index) => (

@@ -284,7 +284,7 @@ const LiveClass = () => {
       <Navbar />
       <div style={{ marginTop: 60 }} />
       <div className="container mt-5" style={{ marginBottom: 100 }}>
-        <h2 className="mb-4">Chatroom</h2>
+        <h2 className="mb-4" style={{ color: "white" }}>Chatroom</h2>
         <div className="d-flex mb-3" style={{ gap: 6 }}>
           <button
             className="btn btn-outline-secondary"
@@ -301,17 +301,17 @@ const LiveClass = () => {
             <FaArrowLeft />
           </button>
           {baseRole === "PROFESSOR" && !recording && (
-            <button className="btn btn-danger btn-sm" onClick={handleRecord}>Record Lecture</button>
+            <button className="btn btn-success btn-sm" onClick={handleRecord}>Record Lecture</button>
           )}
           {baseRole === "PROFESSOR" && recording && (
-            <button className="btn btn-warning btn-sm" onClick={handleStopRecord}>Stop Recording</button>
+            <button className="btn btn-danger btn-sm" onClick={handleStopRecord}>Stop Recording</button>
           )}
           {/* Clear Chat button removed */}
-          <button className="btn btn-secondary btn-sm" onClick={() => { setShowPastLectures((v) => !v); if (!showPastLectures) fetchPastLectures(); }}>
+          <button className="btn btn-info btn-sm" onClick={() => { setShowPastLectures((v) => !v); if (!showPastLectures) fetchPastLectures(); }}>
             Past Lectures
           </button>
         </div>
-        <div className="border p-3 mb-3" style={{ height: "300px", overflowY: "scroll" }} ref={messagesContainerRef}>
+        <div className="border p-3 mb-3" style={{ height: "300px", overflowY: "scroll", backgroundColor: "#f1e9d2" }} ref={messagesContainerRef}>
           {messages.map((msg, idx) => {
             // If it's an object with file, show file (local only)
             if (msg && typeof msg === "object" && msg.file) {
@@ -420,12 +420,28 @@ const LiveClass = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && sendMessage()}
             placeholder="Type a message..."
-            style={{ marginLeft: 5 }}
+            style={{ 
+              marginLeft: 5,
+              backgroundColor: '#f1e9d2',
+              border: '1px solid var(--primary-200)',
+              borderRadius: 'var(--radius-md)',
+              padding: '0.75rem',
+              transition: 'all var(--transition-base)',
+              boxShadow: 'var(--shadow-sm)'
+            }}
+            onFocus={(e) => {
+              e.target.style.borderColor = 'var(--primary-600)';
+              e.target.style.boxShadow = 'var(--shadow-md)';
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = 'var(--primary-200)';
+              e.target.style.boxShadow = 'var(--shadow-sm)';
+            }}
           />
           <button className="btn btn-primary" onClick={sendMessage}>
             Send
           </button>
-          <button className="btn btn-primary" style={{ marginLeft: 5 }} onClick={() => setAnonymous(prev => !prev)}>
+          <button className={`btn ${anonymous ? 'btn-success' : 'btn-warning'}`} style={{ marginLeft: 5 }} onClick={() => setAnonymous(prev => !prev)}>
             {anonymous ? "Anonymous: On" : "Anonymous: Off"}
           </button>
         </div>

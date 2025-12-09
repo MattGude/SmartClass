@@ -626,16 +626,21 @@ const handleEditAnnouncement = (announcement) => {
                           aria-label="Close"></button>
                 </div>
             )}
-            <div className="d-flex justify-content-between align-items-center mb-42">
-              <h2 className="fw-bold2 text-primary2 mb-0">
-                {classData?.courseName || "Class Name"}
-                {classData?.courseCode && (
-                    <span className="ms-3 text-secondary"
-                          style={{fontSize: '2rem', fontWeight: 700, verticalAlign: 'middle'}}>
-                  Join Code: <span style={{fontFamily: 'monospace', fontSize: '0.95em'}}>{classData.courseCode}</span>
-                </span>
-                )}
-              </h2>
+            <div className="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h2 className="fw-bold2 text-primary2 mb-0">
+                  {classData?.courseName || "Class Name"}
+                  {classData?.courseCode && (
+                      <span className="ms-3 text-secondary"
+                            style={{fontSize: '2rem', fontWeight: 700, verticalAlign: 'middle'}}>
+                    Join Code: <span style={{fontFamily: 'monospace', fontSize: '0.95em'}}>{classData.courseCode}</span>
+                  </span>
+                  )}
+                </h2>
+              </div>
+              <Link to={`/class/${courseId}/live-chat/${courseId}`} className="btn btn-primary" style={{ whiteSpace: 'nowrap' }}>
+                <i className="bi bi-chat-dots"></i> Live Chat
+              </Link>
             </div>
 
             <ul className="nav nav-tabs mb-3">

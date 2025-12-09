@@ -181,6 +181,9 @@ const StudentCourseView = () => {
         <div className="container py-5 mt-5">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h2 className="fw-bold2 text-primary2">{classData.courseName || "Class Name"}</h2>
+          <Link to={`/class/${courseId}/live-chat/${courseId}`} className="btn btn-primary">
+            <i className="bi bi-chat-dots"></i> Live Chat
+          </Link>
         </div>
 
         <ul className="nav nav-tabs mb-3">

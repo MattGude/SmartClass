@@ -16,9 +16,26 @@
   .about-container {
     padding: 80px 20px;
     text-align: center;
+    background: var(--secondary-10);
+  }
+  
+  .about-container h1 {
+    font-size: 2.5rem;
+    color: var(--gray-700);
+    margin-bottom: 20px;
+  }
+  
+  .about-container p {
+    font-size: 1.125rem;
+    color: var(--gray-600);
+    line-height: 1.7;
+    max-width: 800px;
+    margin: 0 auto 20px;
   }
   
   .section-title {
+    font-size: 1.875rem;
+    color: var(--gray-700);
     margin-top: 30px;
     font-weight: bold;
   }
@@ -29,6 +46,18 @@
     max-width: 800px;
     margin-left: auto;
     margin-right: auto;
+  }
+  
+  .section-content p {
+    font-size: 1.125rem;
+    color: var(--gray-600);
+    line-height: 1.7;
+  }
+  
+  .section-content ul {
+    color: var(--gray-600);
+    font-size: 1.125rem;
+    line-height: 1.7;
   }
   
   /* Modal */

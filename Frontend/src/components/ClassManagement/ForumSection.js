@@ -91,7 +91,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!questionText.trim()) return;
+    if (!questionText.trim() && !imageFile) return;
 
     const formData = new FormData();
     formData.append("classId", classId);
@@ -131,7 +131,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
   const handleReplySubmit = async (e, parentId) => {
     e.preventDefault();
 
-    if (!replyText[parentId]?.trim()) return;
+    if (!replyText[parentId]?.trim() && !replyImageFile[parentId]) return;
 
     const formData = new FormData();
     formData.append("classId", classId);
@@ -242,7 +242,9 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
             ) : (
               <>
                 <div>
-                  <h5 className="fw-bold">{post.content}</h5>
+                  {post.content && post.content.trim() && (
+                    <h5 className="fw-bold">{post.content}</h5>
+                  )}
                   {post.imageUrl && (
                     <div className="mb-2 d-flex justify-content-center">
                       <img
@@ -389,7 +391,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
             <form onSubmit={(e) => handleReplySubmit(e, postId)}>
               <textarea
                 className="form-control mb-2"
-                placeholder="Write a reply..."
+                placeholder={replyImageFile[postId] ? "Add text (optional is an image is uploaded)" : "Write a reply..."}
                 value={replyText[postId] || ""}
                 onChange={(e) =>
                   setReplyText({ ...replyText, [postId]: e.target.value })
@@ -482,7 +484,7 @@ const ForumSection = ({ classId, isActive = true, forumType = "discussion" }) =>
         <form onSubmit={handleSubmit} className="mb-4">
           <textarea
             className="form-control mb-2"
-            placeholder={config.placeholder}
+            placeholder={imageFile ? "Add text (optional since image is uploaded)" : config.placeholder}
             value={questionText}
             onChange={(e) => setQuestionText(e.target.value)}
             rows={3}

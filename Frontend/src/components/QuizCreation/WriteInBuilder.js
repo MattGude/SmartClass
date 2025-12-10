@@ -36,10 +36,10 @@ const WriteInBuilder = ({ data, onChange }) => {
         <input
           type="text"
           className="form-control"
-          placeholder="Enter your question"
+          placeholder="Enter your question (optional if image is uploaded)"
           value={question}
           onChange={handleChange}
-          required
+          required={!image}
         />
       </div>
       <QuestionImageUploader image={image} onChange={handleImageChange} />

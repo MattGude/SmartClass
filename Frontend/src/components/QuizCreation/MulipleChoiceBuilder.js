@@ -98,10 +98,10 @@ export default function MultipleChoiceBuilder({ data, onChange }) {
         <input
           type="text"
           className="form-control"
-          placeholder="Enter your question"
+          placeholder="Enter your question (optional if image is uploaded)"
           value={question}
           onChange={handleQuestionChange}
-          required
+          required={!image}
         />
       </div>
 

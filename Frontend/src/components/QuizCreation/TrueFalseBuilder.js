@@ -61,10 +61,10 @@ export default function TrueFalseBuilder({ data, onChange }) {
         <input
           type="text"
           className="form-control"
-          placeholder="Enter your true/false question"
+          placeholder="Enter your true/false question (optional if image is uploaded)"
           value={question}
           onChange={handleQuestionChange}
-          required
+          required={!image}
         />
       </div>
 

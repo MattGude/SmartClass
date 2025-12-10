@@ -16,7 +16,11 @@ export default function TrueFalseBuilder({ data, onChange }) {
   useEffect(() => {
     if (data) {
       setQuestion(data.question || "");
-      setCorrectAnswer(data.correctAnswer || null);
+      // Normalize correctAnswer to string
+      const normalizedAnswer = data.correctAnswer === true ? "true" : 
+                              data.correctAnswer === false ? "false" : 
+                              data.correctAnswer || null;
+      setCorrectAnswer(normalizedAnswer);
       setOptionExplanations(data.optionExplanations || ["", ""]);
       setImage(data.image || null);
     }
